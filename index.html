@@ -129,6 +129,7 @@
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="daily_plan.js"></script>
+<script src="luther_postil.js"></script>
 
 <script>
     const seasonZhMap = {
@@ -362,6 +363,8 @@
         return `<div class="section-title">全年讀經</div><div class="data-list">${rows}${calendarLine}</div>`;
     }
 
+    window._lastRenderedArgs = null;
+
     window.onload = function() {
         const todayObj = new Date();
         const todayStr = getLocalDateString(todayObj);
@@ -369,6 +372,14 @@
         document.getElementById('keywordInput').value = ''; 
         
         handleSearch();
+
+        if (typeof LutherPostilManager !== 'undefined') {
+            LutherPostilManager.loadQuotes().then(() => {
+                if (window._lastRenderedArgs) {
+                    renderData(window._lastRenderedArgs.events, window._lastRenderedArgs.targetDateObj);
+                }
+            });
+        }
     }
 
     function handleSearch() {
@@ -468,6 +479,7 @@
     }
 
     function renderData(events, targetDateObj) {
+        window._lastRenderedArgs = { events, targetDateObj };
         const alertBox = document.getElementById('alertBox');
         if (alertBox) alertBox.style.display = 'none';
 
@@ -540,6 +552,12 @@
             }
             
             html += `</div>`; 
+
+            if (typeof LutherPostilManager !== 'undefined') {
+                html += LutherPostilManager.renderSectionHTML(dataItem, targetDateObj);
+            } else {
+                html += `<div class="section-title">馬丁路德金句</div><div class="data-list"><div style="color:#94a3b8;">[陸續更新中...]</div></div>`;
+            }
             
 			if (dataItem.meaning) {
                 if (!allMeanings.has(dataItem.meaning)) {
