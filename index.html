@@ -16,12 +16,12 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <style>
 		body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; line-height: 1.6; background-color: #f8fafc; color: #1e293b; }
-        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card { background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: background-color 0.35s ease; }
 		.search-area { display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 20px; }
-        #dateInput { flex: 2; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; }
-        #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; }
-        .search-area button { padding: 10px 12px; background-color: #f1f5f9; color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
-        .search-area button:hover { background-color: #e2e8f0; }
+        #dateInput { flex: 2; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
+        .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
         .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }        
         .header-area { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
         h2 { color: #0f172a; margin: 0; }
@@ -30,7 +30,7 @@
         
         .season-meaning-header { font-size: 0.95rem; color: #64748b; margin-bottom: 20px; line-height: 1.8; }
 
-        .section-title { font-weight: bold; color: #334155; margin-top: 20px; background: #f1f5f9; padding: 5px 10px; border-radius: 4px; }
+        .section-title { font-weight: bold; color: #334155; margin-top: 20px; background: rgba(15, 23, 42, 0.045); padding: 5px 10px; border-radius: 4px; }
         .data-list { padding-left: 20px; margin-top: 10px; }
         .meta { margin-top: 20px; font-size: 0.95rem; border-top: 1px dashed #cbd5e1; padding-top: 15px; }
         a { color: #2563eb; text-decoration: none; word-break: break-all; }
@@ -47,21 +47,15 @@
             opacity: 0.9;
         }
 
-        /* 完讀日曆與年度計畫下載列樣式 */
+        /* 完讀日曆列樣式 */
         .cal-sync-line {
             margin-top: 10px;
             font-size: 0.9rem;
             color: #475569;
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
             align-items: center;
             gap: 6px 12px;
-        }
-        .cal-sync-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
         }
         .cal-sync-line a {
             color: #2563eb;
@@ -72,31 +66,15 @@
         .cal-sync-line a:hover {
             color: #1d4ed8;
         }
-        .cal-mini-icon {
-            width: 16px;
-            height: 16px;
-            border-radius: 3px;
-        }
-        .year-select {
-            padding: 1px 4px;
-            font-size: 0.85rem;
-            color: #1e293b;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 4px;
+
+        /* 頁尾極簡灰色連結樣式 */
+        .footer-link {
+            color: #94a3b8;
+            text-decoration: underline;
             cursor: pointer;
         }
-        .plan-gen-btn {
-            padding: 2px 8px;
-            font-size: 0.85rem;
-            background-color: #f1f5f9;
-            color: #334155;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        .plan-gen-btn:hover {
-            background-color: #e2e8f0;
+        .footer-link:hover {
+            color: #64748b;
         }
     </style>
 </head>
@@ -104,10 +82,7 @@
 
 <div class="card">
 	<div class="header-area">
-		<h2 style="display: flex; align-items: center; gap: 10px;">
-			三代經課
-			<img src="favicon.png" alt="logo" style="width: 32px; height: 32px; border-radius: 6px;">
-		</h2>
+		<h2>三代經課</h2>
 		<a href="about_church_year.html" class="about-link">關於教會年</a>
 	</div>
     
@@ -121,14 +96,18 @@
     <div id="alertBox" class="alert"></div>
 	<div id="resultContent">載入引擎中...</div>    
 	<div style="margin-top: 30px; text-align: center; font-size: 0.75rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 15px; line-height: 1.6;">
+        <div style="margin-bottom: 8px;">
+            產生<a href="#" onclick="downloadAnnualPlan('this'); return false;" class="footer-link">今年</a>/<a href="#" onclick="downloadAnnualPlan('next'); return false;" class="footer-link">明年</a>讀經計畫
+        </div>
         經課經文編排源自 CCT：<br>
-        The Lectionary scripture citations are based on the <i>Revised Common Lectionary</i>, copyright © 1992 Consultation on Common Texts. Used by permission. <a href="http://www.commontexts.org" target="_blank" style="color: #94a3b8; text-decoration: underline;">www.commontexts.org</a>.<br>
+        The Lectionary scripture citations are based on the <i>Revised Common Lectionary</i>, copyright © 1992 Consultation on Common Texts. Used by permission. <a href="http://www.commontexts.org" target="_blank" class="footer-link">www.commontexts.org</a>.<br>
         <span style="display: inline-block; margin-top: 5px; color: #94a3b8;">教會年曆節期推算依循大公教會傳統，全年讀經計畫與聖詩建議為本系統另行增編，均非屬 CCT 授權範圍。</span>
     </div>
 </div>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="daily_plan.js"></script>
+<script src="classical_hymns.js"></script>
 <script src="luther_postil.js"></script>
 
 <script>
@@ -136,6 +115,18 @@
         "Advent": "將臨期", "Christmas": "聖誕期", "Epiphany": "顯現期",
         "Lent": "預苦期", "Holy Week": "聖週", "Easter": "復活期",
         "Pentecost": "聖靈降臨期", "Ordinary Time": "常年期"
+    };
+
+    // 依大節期（不細分單一節日）設定系統主卡片 (.card) 淡色背景
+    const seasonBgMap = {
+        "Advent": "#eef4ff",        // 將臨期：淡藍色
+        "Christmas": "#fdfaf0",     // 聖誕期：淡暖白色
+        "Epiphany": "#eef8f1",      // 顯現期：淡綠色
+        "Lent": "#f4effc",          // 預苦期：淡紫色
+        "Holy Week": "#fdf0f0",     // 聖週：淡紅色
+        "Easter": "#fdfaf0",        // 復活期：淡暖白色
+        "Pentecost": "#fdf0f0",     // 聖靈降臨期：淡紅色
+        "Ordinary Time": "#eef8f1"  // 常年期：淡綠色
     };
 
     window._currentDailyReading = null;
@@ -228,23 +219,40 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function getLiturgicalSeasonZh(dt) {
-        const y = dt.getFullYear();
-        const m = dt.getMonth() + 1;
-        const d = dt.getDate();
+    function getLiturgicalSeasonKey(dt) {
+        const cleanDt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const y = cleanDt.getFullYear();
+        const m = cleanDt.getMonth() + 1;
+        const d = cleanDt.getDate();
         const anchors = LectionaryEngine.getAnchors(y);
 
-        if (dt >= anchors.advent1) {
-            if (m === 12 && d >= 25) return seasonZhMap["Christmas"];
-            return seasonZhMap["Advent"];
+        if (cleanDt >= anchors.advent1) {
+            if (m === 12 && d >= 24) return "Christmas";
+            return "Advent";
         }
-        if (m === 1 && d < 6) return seasonZhMap["Christmas"];
-        if (dt < anchors.ash_wednesday) return seasonZhMap["Epiphany"];
-        if (dt < anchors.palm_sunday) return seasonZhMap["Lent"];
-        if (dt < anchors.easter) return seasonZhMap["Holy Week"];
-        if (dt < anchors.pentecost) return seasonZhMap["Easter"];
-        if (dt < anchors.trinity) return seasonZhMap["Pentecost"];
-        return seasonZhMap["Ordinary Time"];
+        if (m === 1 && d < 6) return "Christmas";
+        if (cleanDt < anchors.ash_wednesday) return "Epiphany";
+        if (cleanDt < anchors.palm_sunday) return "Lent";
+        if (cleanDt < anchors.easter) return "Holy Week";
+        if (cleanDt < anchors.pentecost) return "Easter";
+        if (cleanDt < anchors.trinity) return "Pentecost";
+        return "Ordinary Time";
+    }
+
+    function getLiturgicalSeasonZh(dt) {
+        const key = getLiturgicalSeasonKey(dt);
+        return seasonZhMap[key] || seasonZhMap["Ordinary Time"];
+    }
+
+    function applySeasonBackground(dt) {
+        const cardEl = document.querySelector('.card');
+        if (!cardEl) return;
+        if (!dt) {
+            cardEl.style.backgroundColor = "#ffffff";
+            return;
+        }
+        const key = getLiturgicalSeasonKey(dt);
+        cardEl.style.backgroundColor = seasonBgMap[key] || "#ffffff";
     }
 
     function getLiturgicalDayOrSeason(dt) {
@@ -258,11 +266,9 @@
         return getLiturgicalSeasonZh(dt);
     }
 
-    function downloadAnnualPlan() {
+    function downloadAnnualPlan(choice = 'this') {
         if (typeof DailyReadingPlan === 'undefined' || typeof LectionaryEngine === 'undefined') return;
 
-        const selectEl = document.getElementById('planYearSelect');
-        const choice = selectEl ? selectEl.value : 'this';
         const currentYear = new Date().getFullYear();
         const targetChurchYear = (choice === 'next') ? currentYear + 1 : currentYear;
         const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
@@ -348,15 +354,9 @@
 
         if (!rows) return '';
 
-        const yearOptions = `
-            <option value="this" selected>今年</option>
-            <option value="next">明年</option>
-        `;
-
         const calendarLine = `
             <div class="cal-sync-line">
-                <span class="cal-sync-item"><img src="favicon.png" alt="" class="cal-mini-icon"> 讀完記錄至 <a href="#" onclick="addToGoogleCalendar(); return false;">Google</a> / <a href="#" onclick="addToAppleCalendar(); return false;">Apple</a> 日曆 <img src="favicon.png" alt="" class="cal-mini-icon"></span>
-                <span class="cal-sync-item"><img src="favicon.png" alt="" class="cal-mini-icon"> <button type="button" class="plan-gen-btn" onclick="downloadAnnualPlan()">產生</button> <select id="planYearSelect" class="year-select" aria-label="選擇年份">${yearOptions}</select> 讀經計畫 <img src="favicon.png" alt="" class="cal-mini-icon"></span>
+                <span>讀完記錄至 <a href="#" onclick="addToGoogleCalendar(); return false;">Google</a> / <a href="#" onclick="addToAppleCalendar(); return false;">Apple</a> 日曆</span>
             </div>
         `;
 
@@ -373,12 +373,18 @@
         
         handleSearch();
 
+        const reRenderIfReady = () => {
+            if (window._lastRenderedArgs) {
+                renderData(window._lastRenderedArgs.events, window._lastRenderedArgs.targetDateObj);
+            }
+        };
+
+        if (typeof ClassicalHymnsManager !== 'undefined') {
+            ClassicalHymnsManager.loadHymns().then(reRenderIfReady);
+        }
+
         if (typeof LutherPostilManager !== 'undefined') {
-            LutherPostilManager.loadQuotes().then(() => {
-                if (window._lastRenderedArgs) {
-                    renderData(window._lastRenderedArgs.events, window._lastRenderedArgs.targetDateObj);
-                }
-            });
+            LutherPostilManager.loadQuotes().then(reRenderIfReady);
         }
     }
 
@@ -444,6 +450,7 @@
             alertBox.style.color = '#1e40af';
             alertBox.style.border = '1px solid #bfdbfe';
         } else {
+            applySeasonBackground(null);
             alertBox.style.display = 'block';
             alertBox.innerHTML = `找不到「${keyword}」相關的主日或節日名稱。`;
             alertBox.style.backgroundColor = '#fee2e2';
@@ -473,6 +480,7 @@
         if (events) {
             renderData(events, originalDate);
         } else {
+            applySeasonBackground(originalDate);
             document.getElementById('resultContent').innerHTML = "<p>找不到該日期的經課資料。</p>";
             document.getElementById('seasonMeaningHeader').innerHTML = "";
         }
@@ -482,6 +490,8 @@
         window._lastRenderedArgs = { events, targetDateObj };
         const alertBox = document.getElementById('alertBox');
         if (alertBox) alertBox.style.display = 'none';
+
+        applySeasonBackground(targetDateObj);
 
         let html = '';
         let allMeanings = new Map();
@@ -535,8 +545,14 @@
             let hasHymns = false;
             let hymnsListHTML = '';
 
-            if (dataItem.classical_hymns && dataItem.classical_hymns.length > 0) {
-                dataItem.classical_hymns.forEach(hymn => hymnsListHTML += `<li>${hymn}</li>`);
+            // 若有設定 Google Sheet 傳統聖詩連結，則取代 data.js 中的傳統聖詩；未設定時保留 data.js 作為備援
+            let classicalHymns = dataItem.classical_hymns || [];
+            if (typeof ClassicalHymnsManager !== 'undefined' && ClassicalHymnsManager.isEnabled()) {
+                classicalHymns = ClassicalHymnsManager.getHymnsForEvent(dataItem);
+            }
+
+            if (classicalHymns.length > 0) {
+                classicalHymns.forEach(hymn => hymnsListHTML += `<li>${hymn}</li>`);
                 hasHymns = true;
             }
             
