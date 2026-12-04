@@ -108,6 +108,7 @@
 <script src="engine.js"></script>
 <script src="daily_plan.js"></script>
 <script src="classical_hymns.js"></script>
+<script src="modern_hymns.js"></script>
 <script src="luther_postil.js"></script>
 
 <script>
@@ -382,7 +383,11 @@
         if (typeof ClassicalHymnsManager !== 'undefined') {
             ClassicalHymnsManager.loadHymns().then(reRenderIfReady);
         }
-
+		
+		if (typeof ModernHymnsManager !== 'undefined') {
+			ModernHymnsManager.loadHymns().then(reRenderIfReady);
+		}
+		
         if (typeof LutherPostilManager !== 'undefined') {
             LutherPostilManager.loadQuotes().then(reRenderIfReady);
         }
@@ -556,8 +561,13 @@
                 hasHymns = true;
             }
             
-            if (dataItem.modern_hymns && dataItem.modern_hymns.length > 0) {
-                dataItem.modern_hymns.forEach(hymn => hymnsListHTML += `<li>${hymn}</li>`);
+            let modernHymns = dataItem.modern_hymns || [];
+            if (typeof ModernHymnsManager !== 'undefined' && ModernHymnsManager.isEnabled()) {
+                modernHymns = ModernHymnsManager.getHymnsForEvent(dataItem);
+            }
+
+            if (modernHymns.length > 0) {
+                modernHymns.forEach(hymn => hymnsListHTML += `<li>${hymn}</li>`);
                 hasHymns = true;
             }
 
