@@ -466,7 +466,7 @@
         }
     }
 
-    function findClosestData(targetDateStr) {
+	function findClosestData(targetDateStr) {
         const parts = targetDateStr.split('-');
         const originalDate = new Date(parts[0], parts[1] - 1, parts[2]);
         let searchDate = new Date(originalDate.valueOf());
@@ -477,9 +477,23 @@
             return;
         }
 
+        const origSeason = getLiturgicalSeasonKey(originalDate);
         let dayOfWeek = searchDate.getDay();
         let diffToSunday = dayOfWeek === 0 ? 0 : dayOfWeek;
         searchDate.setDate(searchDate.getDate() - diffToSunday); 
+
+        // 若回推到上週日卻跨回前一個節期（如 12/26 退回將臨期、1/7 退回聖誕期、聖灰日後退回顯現期），
+        // 改從查詢日逐日往前找本節期的起始聖日（聖誕節、主顯日或聖灰日）
+        if (getLiturgicalSeasonKey(searchDate) !== origSeason) {
+            for (let step = 1; step <= 6; step++) {
+                const candDate = new Date(originalDate.getFullYear(), originalDate.getMonth(), originalDate.getDate() - step);
+                const candEvents = LectionaryEngine.getLectionary(candDate);
+                if (candEvents && candEvents.some(e => e.season === origSeason)) {
+                    renderData(candEvents, originalDate);
+                    return;
+                }
+            }
+        }
         
         events = LectionaryEngine.getLectionary(searchDate);
         if (events) {
