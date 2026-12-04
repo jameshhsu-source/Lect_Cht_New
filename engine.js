@@ -65,11 +65,15 @@ class LectionaryEngine {
             if (["Epiphany", "First Sunday", "Transfiguration", "Presentation"].includes(sunday)) return "白色";
             return "綠色";
         }
-        if (["Lent", "Holy Week"].includes(season)) {
-            if (["Palm Sunday", "Maundy Thursday"].includes(sunday)) return "紅色";
-            if (["Good Friday", "Holy Saturday"].includes(sunday)) return "黑色";
+        if (season === "Lent") {
+																					 
+																				   
             if (sunday === "Annunciation") return "白色";
             return "紫色";
+        }
+        if (season === "Holy Week") {
+            if (sunday === "Good Friday") return "黑色";
+            return "紅色";
         }
         if (season === "Easter") return "白色";
         if (["Pentecost", "Ordinary Time"].includes(season)) {
@@ -211,8 +215,13 @@ class LectionaryEngine {
                 unique.push(e);
             }
         });
-        unique.sort((a, b) => (a[1].includes("Evening") ? 1 : 0) - (b[1].includes("Evening") ? 1 : 0));
-        return unique.length > 0 ? unique : null;
+        // 若當天落在聖週（棕枝主日至聖週六），聖週原則優先，完全取代同日撞期的其他節日（如 3/25 天使報喜日）
+        const resolved = unique.some(e => e[0] === "Holy Week")
+            ? unique.filter(e => e[0] === "Holy Week")
+            : unique;
+
+        resolved.sort((a, b) => (a[1].includes("Evening") ? 1 : 0) - (b[1].includes("Evening") ? 1 : 0));
+        return resolved.length > 0 ? resolved : null;
     }
 
     static getLectionary(dateObj) {
