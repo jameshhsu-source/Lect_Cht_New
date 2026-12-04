@@ -1,4 +1,3 @@
-
 class LectionaryEngine {
     static addDays(dateObj, days) {
         let d = new Date(dateObj.valueOf());
@@ -66,8 +65,6 @@ class LectionaryEngine {
             return "綠色";
         }
         if (season === "Lent") {
-																					 
-																				   
             if (sunday === "Annunciation") return "白色";
             return "紫色";
         }
@@ -155,53 +152,53 @@ class LectionaryEngine {
         if (this.isSameDay(dt, anchors.easter)) events.push(["Easter", "Easter Evening", "復活節黃昏"]);
 
         // 3. 週日判定
-        if (dt.getDay() !== 0) return events.length > 0 ? events : null;
-
-        if (this.isSameDay(dt, anchors.easter)) events.push(["Easter", "Easter Sunday", "復活節"]);
-        else if (this.isSameDay(dt, anchors.pentecost)) events.push(["Pentecost", "Pentecost Sunday", "聖靈降臨主日"]);
-        else if (this.isSameDay(dt, anchors.trinity)) events.push(["Ordinary Time", "Trinity Sunday", "三一主日"]);
-        else if (this.isSameDay(dt, anchors.christ_the_king)) events.push(["Ordinary Time", "Christ the King", "基督君王主日"]);
-        
-        else if (dt >= anchors.advent1 && dt <= this.addDays(anchors.advent1, 21)) {
-            const idx = Math.floor(this.diffDays(anchors.advent1, dt) / 7);
-            events.push(["Advent", `${ords[idx]} Sunday`, `將臨期${zh_ords[idx]}主日`]);
-        } 
-        else {
-            const prev_xmas = m === 1 ? new Date(dt.getFullYear() - 1, 11, 25) : new Date(dt.getFullYear(), 11, 25);
-            if ((dt > prev_xmas && dt < anchors.epiphany) || (dt > new Date(dt.getFullYear(), 11, 25) && dt <= new Date(dt.getFullYear(), 11, 31))) {
-                const idx = Math.floor(this.diffDays(prev_xmas, dt) / 7);
-                events.push(["Christmas", `${ords[idx]} Sunday`, `聖誕期${zh_ords[idx]}主日`]);
-            }
-            else if (dt > anchors.epiphany && dt < anchors.ash_wednesday) {
-                if (this.addDays(dt, 7) >= anchors.ash_wednesday) {
-                    events.push(["Epiphany", "Transfiguration", "登山變像主日"]);
-                } else {
-                    const epDay = anchors.epiphany.getDay();
-                    const base_sun = this.addDays(anchors.epiphany, epDay !== 0 ? (7 - epDay) : 7);
-                    const idx = Math.floor(this.diffDays(base_sun, dt) / 7);
-                    if (idx === 0) events.push(["Epiphany", "First Sunday", "耶穌受洗主日"]);
-                    else events.push(["Epiphany", `${ords[idx]} Sunday`, `顯現後${zh_ords[idx]}主日`]);
+        if (dt.getDay() === 0) {
+            if (this.isSameDay(dt, anchors.easter)) events.push(["Easter", "Easter Sunday", "復活節"]);
+            else if (this.isSameDay(dt, anchors.pentecost)) events.push(["Pentecost", "Pentecost Sunday", "聖靈降臨主日"]);
+            else if (this.isSameDay(dt, anchors.trinity)) events.push(["Ordinary Time", "Trinity Sunday", "三一主日"]);
+            else if (this.isSameDay(dt, anchors.christ_the_king)) events.push(["Ordinary Time", "Christ the King", "基督君王主日"]);
+            
+            else if (dt >= anchors.advent1 && dt <= this.addDays(anchors.advent1, 21)) {
+                const idx = Math.floor(this.diffDays(anchors.advent1, dt) / 7);
+                events.push(["Advent", `${ords[idx]} Sunday`, `將臨期${zh_ords[idx]}主日`]);
+            } 
+            else {
+                const prev_xmas = m === 1 ? new Date(dt.getFullYear() - 1, 11, 25) : new Date(dt.getFullYear(), 11, 25);
+                if ((dt > prev_xmas && dt < anchors.epiphany) || (dt > new Date(dt.getFullYear(), 11, 25) && dt <= new Date(dt.getFullYear(), 11, 31))) {
+                    const idx = Math.floor(this.diffDays(prev_xmas, dt) / 7);
+                    events.push(["Christmas", `${ords[idx]} Sunday`, `聖誕期${zh_ords[idx]}主日`]);
                 }
-            }
-            else if (dt > anchors.ash_wednesday && dt < anchors.palm_sunday) {
-                const base_sun = this.addDays(anchors.ash_wednesday, 7 - anchors.ash_wednesday.getDay());
-                const idx = Math.floor(this.diffDays(base_sun, dt) / 7);
-                events.push(["Lent", `${ords[idx]} Sunday`, `預苦期${zh_ords[idx]}主日`]);
-            }
-            else if (dt > anchors.easter && dt < anchors.pentecost) {
-                const idx = Math.floor(this.diffDays(anchors.easter, dt) / 7);
-                events.push(["Easter", `${ords[idx]} Sunday`, `復活期${zh_ords[idx]}主日`]);
-            }
-            else if (dt > anchors.trinity && dt < anchors.christ_the_king) {
-                const weeks_before_advent = Math.floor(this.diffDays(dt, anchors.advent1) / 7);
-                const proper_num = 30 - weeks_before_advent;
-                if (proper_num > 0) {
-                    const zhNum = arabic_to_zh[proper_num.toString()] || proper_num.toString();
-                    
-                    const weeks_after_pentecost = Math.floor(this.diffDays(anchors.pentecost, dt) / 7);
-                    const zhPentNum = arabic_to_zh[weeks_after_pentecost.toString()] || weeks_after_pentecost.toString();
-                    
-                    events.push(["Ordinary Time", `Proper ${proper_num}`, `常年期第${zhNum}組經課 (聖靈降臨後第${zhPentNum}主日)`]);
+                else if (dt > anchors.epiphany && dt < anchors.ash_wednesday) {
+                    if (this.addDays(dt, 7) >= anchors.ash_wednesday) {
+                        events.push(["Epiphany", "Transfiguration", "登山變像主日"]);
+                    } else {
+                        const epDay = anchors.epiphany.getDay();
+                        const base_sun = this.addDays(anchors.epiphany, epDay !== 0 ? (7 - epDay) : 7);
+                        const idx = Math.floor(this.diffDays(base_sun, dt) / 7);
+                        if (idx === 0) events.push(["Epiphany", "First Sunday", "耶穌受洗主日"]);
+                        else events.push(["Epiphany", `${ords[idx]} Sunday`, `顯現後${zh_ords[idx]}主日`]);
+                    }
+                }
+                else if (dt > anchors.ash_wednesday && dt < anchors.palm_sunday) {
+                    const base_sun = this.addDays(anchors.ash_wednesday, 7 - anchors.ash_wednesday.getDay());
+                    const idx = Math.floor(this.diffDays(base_sun, dt) / 7);
+                    events.push(["Lent", `${ords[idx]} Sunday`, `預苦期${zh_ords[idx]}主日`]);
+                }
+                else if (dt > anchors.easter && dt < anchors.pentecost) {
+                    const idx = Math.floor(this.diffDays(anchors.easter, dt) / 7);
+                    events.push(["Easter", `${ords[idx]} Sunday`, `復活期${zh_ords[idx]}主日`]);
+                }
+                else if (dt > anchors.trinity && dt < anchors.christ_the_king) {
+                    const weeks_before_advent = Math.floor(this.diffDays(dt, anchors.advent1) / 7);
+                    const proper_num = 30 - weeks_before_advent;
+                    if (proper_num > 0) {
+                        const zhNum = arabic_to_zh[proper_num.toString()] || proper_num.toString();
+                        
+                        const weeks_after_pentecost = Math.floor(this.diffDays(anchors.pentecost, dt) / 7);
+                        const zhPentNum = arabic_to_zh[weeks_after_pentecost.toString()] || weeks_after_pentecost.toString();
+                        
+                        events.push(["Ordinary Time", `Proper ${proper_num}`, `常年期第${zhNum}組經課 (聖靈降臨後第${zhPentNum}主日)`]);
+                    }
                 }
             }
         }
