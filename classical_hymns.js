@@ -7,6 +7,7 @@
  * 3. 若有「中文歌名」，顯示為「英文歌名 (中文歌名)」
  * 4. 忽略「出處」與「重點」欄位
  * 5. 未對應到特定節期或節日的詩歌，自動平均分配到「常年期」各主日
+ * 6. 優先使用「詩歌連結」欄位網址；若留白或連結失效，自動退回原 YouTube 搜尋方式
  */
 class ClassicalHymnsManager {
     // =========================================================================
@@ -19,6 +20,8 @@ class ClassicalHymnsManager {
     static CACHE_TTL_MS = 5 * 60 * 1000;
     static _hymns = null;
     static _fetchPromise = null;
+    static _ytStatusCache = new Map();
+    static _verifyScheduled = false;
 
     // 大節期關鍵字對照（對應 engine.js 的 season 代碼）
     static SEASON_RULES = [
@@ -195,25 +198,157 @@ class ClassicalHymnsManager {
         };
     }
 
-    // 解析試算表列：僅保留有「英文歌名」者，忽略「出處」與「重點」
+    // 解析並驗證「詩歌連結」欄位網址（若格式無效則回傳 null，自動退回原搜尋方式）
+    static parseCustomLink(rawLink) {
+        const text = String(rawLink || "").trim();
+        if (!text) return null;
+
+        const urlMatch = text.match(/https?:\/\/[^\s,;；)）"'<>]+/i);
+        let candidate = urlMatch ? urlMatch[0] : "";
+        if (!candidate && /^(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(text)) {
+            candidate = "https://" + text.split(/[\s,;；)）"'<>]/)[0];
+        }
+        if (!candidate) return null;
+
+        let urlObj;
+        try {
+            urlObj = new URL(candidate);
+        } catch (_) {
+            return null;
+        }
+        if (!/^https?:$/i.test(urlObj.protocol) || !urlObj.hostname.includes(".")) {
+            return null;
+        }
+
+        const host = urlObj.hostname.toLowerCase();
+        const isYt = host === "youtu.be" || host.endsWith(".youtu.be") ||
+                     host === "youtube.com" || host.endsWith(".youtube.com") ||
+                     host === "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com");
+        if (!isYt) {
+            return { url: urlObj.href, ytVideoId: "" };
+        }
+
+        const segments = urlObj.pathname.split("/").filter(Boolean);
+        let videoId = "";
+        let requiresVideoId = false;
+
+        if (host === "youtu.be" || host.endsWith(".youtu.be")) {
+            requiresVideoId = true;
+            videoId = segments[0] || "";
+        } else if (segments[0] === "watch") {
+            videoId = urlObj.searchParams.get("v") || "";
+            requiresVideoId = !urlObj.searchParams.get("list");
+        } else if (["live", "shorts", "embed", "v"].includes(segments[0])) {
+            requiresVideoId = true;
+            videoId = segments[1] || "";
+        }
+
+        if (videoId) {
+            if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+            return { url: urlObj.href, ytVideoId: videoId };
+        }
+        if (requiresVideoId) {
+            return null;
+        }
+        return { url: urlObj.href, ytVideoId: "" };
+    }
+
+    // 檢測指定 YouTube 影片是否仍有效（若已被下架、刪除或設為私人，回傳 false 以退回原搜尋方式）
+    static async checkYouTubeVideoAlive(videoId) {
+        if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return false;
+        if (this._ytStatusCache.has(videoId)) {
+            return this._ytStatusCache.get(videoId);
+        }
+
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            return true;
+        }
+
+        let isAlive = true;
+        let decidedByOembed = false;
+
+        try {
+            const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
+            const res = await fetch(oembedUrl);
+            if (res.status === 200) {
+                isAlive = true;
+                decidedByOembed = true;
+            } else if (res.status === 404 || res.status === 400) {
+                isAlive = false;
+                decidedByOembed = true;
+            }
+        } catch (_) {}
+
+        if (!decidedByOembed) {
+            isAlive = await new Promise(resolve => {
+                const img = new Image();
+                const timer = setTimeout(() => resolve(true), 4000);
+                img.onload = () => {
+                    clearTimeout(timer);
+                    // 正常影片 mqdefault 必為 320x180；失效、刪除或私人影片會回傳 120x90 預設圖
+                    resolve(img.naturalWidth > 120);
+                };
+                img.onerror = () => {
+                    clearTimeout(timer);
+                    resolve(typeof navigator !== "undefined" && navigator.onLine === false);
+                };
+                img.src = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+            });
+        }
+
+        if (typeof navigator === "undefined" || navigator.onLine !== false) {
+            this._ytStatusCache.set(videoId, isAlive);
+        }
+        return isAlive;
+    }
+
+    static scheduleLinkVerification() {
+        if (this._verifyScheduled || typeof document === "undefined") return;
+        this._verifyScheduled = true;
+        setTimeout(() => {
+            this._verifyScheduled = false;
+            this.verifyRenderedLinks();
+        }, 0);
+    }
+
+    static async verifyRenderedLinks() {
+        if (typeof document === "undefined") return;
+        const anchors = Array.from(document.querySelectorAll("a[data-classical-yt-id][data-fallback-href]"));
+        if (anchors.length === 0) return;
+
+        await Promise.all(anchors.map(async (el) => {
+            const vid = el.getAttribute("data-classical-yt-id");
+            const fallbackHref = el.getAttribute("data-fallback-href");
+            el.removeAttribute("data-classical-yt-id");
+            if (!vid || !fallbackHref) return;
+
+            const alive = await this.checkYouTubeVideoAlive(vid);
+            if (!alive) {
+                el.href = fallbackHref;
+            }
+        }));
+    }
+
+    // 解析試算表列：僅保留有「英文歌名」者，忽略「出處」與「重點」，讀取「詩歌連結」
     static normalizeRows(rows) {
         if (!rows || rows.length === 0) return [];
 
         let headerIdx = -1;
-        let colMap = { en: 0, zh: 1, season: 3 };
+        let colMap = { en: 0, zh: 1, season: 3, link: 5 };
 
         const firstRow = rows[0].map(c => c.replace(/\s+/g, ""));
         const looksLikeHeader = firstRow.some(c =>
-            /英文歌名|英文|中文歌名|中文|節期|節日|用途/.test(c)
+            /英文歌名|英文|中文歌名|中文|節期|節日|用途|詩歌連結/.test(c)
         );
 
         if (looksLikeHeader) {
             headerIdx = 0;
-            colMap = { en: -1, zh: -1, season: -1 };
+            colMap = { en: -1, zh: -1, season: -1, link: -1 };
             firstRow.forEach((h, idx) => {
                 if (/英文/.test(h) && colMap.en === -1) colMap.en = idx;
                 else if (/中文/.test(h) && colMap.zh === -1) colMap.zh = idx;
                 else if (/節期|節日|用途/.test(h) && colMap.season === -1) colMap.season = idx;
+                else if (/詩歌連結|連結|網址/.test(h) && colMap.link === -1) colMap.link = idx;
             });
         }
 
@@ -229,6 +364,8 @@ class ClassicalHymnsManager {
 
             const zh = colMap.zh >= 0 ? (r[colMap.zh] || "").trim() : "";
             const rawSeason = colMap.season >= 0 ? (r[colMap.season] || "").trim() : "";
+            const rawLink = colMap.link >= 0 ? (r[colMap.link] || "").trim() : "";
+            const customLink = this.parseCustomLink(rawLink);
             const { seasons, holyDays } = this.classifySeasonAndDays(rawSeason);
             const isUnmapped = seasons.length === 0 && holyDays.length === 0;
 
@@ -238,6 +375,9 @@ class ClassicalHymnsManager {
                 if (zh && !existing.zhList.includes(zh)) {
                     existing.zhList.push(zh);
                 }
+                if (customLink && !existing.customLink) {
+                    existing.customLink = customLink;
+                }
                 seasons.forEach(s => existing.seasons.add(s));
                 holyDays.forEach(d => existing.holyDays.add(d));
                 if (!isUnmapped) existing.isUnmapped = false;
@@ -245,6 +385,7 @@ class ClassicalHymnsManager {
                 dedupMap.set(enKey, {
                     en,
                     zhList: zh ? [zh] : [],
+                    customLink,
                     seasons: new Set(seasons),
                     holyDays: new Set(holyDays),
                     isUnmapped
@@ -265,6 +406,7 @@ class ClassicalHymnsManager {
                 en: entry.en,
                 zh: zhCombined,
                 display,
+                customLink: entry.customLink || null,
                 seasons: Array.from(entry.seasons),
                 holyDays: Array.from(entry.holyDays),
                 isUnmapped,
@@ -282,7 +424,7 @@ class ClassicalHymnsManager {
             return this._hymns;
         }
 
-        const cacheKey = `classical_hymns_cache_${this.SHEET_URL}`;
+        const cacheKey = `classical_hymns_cache_v2_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);
@@ -324,15 +466,39 @@ class ClassicalHymnsManager {
         return this._fetchPromise;
     }
 
-    static wrapYtLink(displayText) {
-        const searchKw = encodeURIComponent(displayText.replace(/：/g, " "));
-        const ytUrl = `https://www.youtube.com/results?search_query=${searchKw}`;
-        const safeText = String(displayText || "")
+    static escapeHtml(str) {
+																			  
+																				 
+        return String(str || "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;");
-        return `<a href="${ytUrl}" target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${safeText}</a>`;
+    }
+
+    static wrapYtLink(displayText, customLink = null) {
+        const searchKw = encodeURIComponent(displayText.replace(/：/g, " "));
+        const fallbackUrl = `https://www.youtube.com/results?search_query=${searchKw}`;
+        const safeText = this.escapeHtml(displayText);
+
+        let targetUrl = fallbackUrl;
+        let extraAttrs = "";
+
+        if (customLink && customLink.url) {
+            const vid = customLink.ytVideoId || "";
+            if (vid && this._ytStatusCache.get(vid) === false) {
+                targetUrl = fallbackUrl;
+            } else {
+                targetUrl = customLink.url;
+                if (vid && !this._ytStatusCache.has(vid)) {
+                    extraAttrs = ` data-classical-yt-id="${this.escapeHtml(vid)}" data-fallback-href="${this.escapeHtml(fallbackUrl)}"`;
+                    this.scheduleLinkVerification();
+                }
+            }
+        }
+
+        const safeHref = this.escapeHtml(targetUrl);
+        return `<a href="${safeHref}"${extraAttrs} target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${safeText}</a>`;
     }
 
     static getOrdinaryBucketForTitle(title) {
@@ -365,6 +531,6 @@ class ClassicalHymnsManager {
             return false;
         });
 
-        return matched.map(item => this.wrapYtLink(item.display));
+        return matched.map(item => this.wrapYtLink(item.display, item.customLink));
     }
 }
