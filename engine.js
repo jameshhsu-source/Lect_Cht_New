@@ -81,25 +81,172 @@ class LectionaryEngine {
         return "";
     }
 
-    static processScriptureLinks(text) {
-        return text.replace(/([一-龥]+)\s*(\d+)(?::([\d\-a-z, \(\)]+))?/g, (match, book, chapter, verses) => {
-            const target = LectionaryData.sigao_book_map[book];
-            if (target) {
-                const platform = target[0];
-                const code = target[1];
-                if (platform === "wdb") {
-                    let url = `https://wdbible.com/tw/bible/${code}.${chapter}.cunpt`;
-                    if (verses) {
-                        const vMatch = verses.match(/\d+(?:-\d+)?/);
-                        if (vMatch) url += `#${vMatch[0]}`;
-                    }
-                    return `<a href="${url}" target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${match}</a>`;
-                } else if (platform === "sigao") {
-                    let url = `https://www.ccreadbible.org/chinesebible/sigao/${code}_bible_Ch_${chapter}_.html`;
-                    return `<a href="${url}" target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${match}</a> <span style="font-size: 0.85em; color: #64748b;">(次經)</span>`;
-                }
+    static FHL_BOOK_MAP = {
+        "創世記": "創", "出埃及記": "出", "利未記": "利", "民數記": "民", "申命記": "申",
+        "約書亞記": "書", "士師記": "士", "路得記": "得", "撒母耳記上": "撒上", "撒母耳記下": "撒下",
+        "列王紀上": "王上", "列王紀下": "王下", "歷代志上": "代上", "歷代志下": "代下",
+        "以斯拉記": "拉", "尼希米記": "尼", "以斯帖記": "斯", "約伯記": "伯", "詩篇": "詩",
+        "箴言": "箴", "傳道書": "傳", "雅歌": "歌", "以賽亞書": "賽", "耶利米書": "耶",
+        "耶利米哀歌": "哀", "以西結書": "結", "但以理書": "但", "何西阿書": "何", "約珥書": "珥",
+        "阿摩司書": "摩", "俄巴底亞書": "俄", "約拿書": "拿", "彌迦書": "彌", "那鴻書": "鴻",
+        "哈巴谷書": "哈", "西番雅書": "番", "哈該書": "該", "撒迦利亞書": "亞", "瑪拉基書": "瑪",
+        "馬太福音": "太", "馬可福音": "可", "路加福音": "路", "約翰福音": "約", "使徒行傳": "徒",
+        "羅馬書": "羅", "哥林多前書": "林前", "哥林多後書": "林後", "加拉太書": "加", "以弗所書": "弗",
+        "腓立比書": "腓", "歌羅西書": "西", "帖撒羅尼迦前書": "帖前", "帖撒羅尼迦後書": "帖後",
+        "提摩太前書": "提前", "提摩太後書": "提後", "提多書": "多", "腓利門書": "門",
+        "希伯來書": "來", "雅各書": "雅", "彼得前書": "彼前", "彼得後書": "彼後",
+        "約翰一書": "約一", "約翰二書": "約二", "約翰三書": "約三", "猶大書": "猶", "啟示錄": "啟"
+    };
+
+    static SINGLE_CHAPTER_BOOKS = new Set(["俄巴底亞書", "腓利門書", "約翰二書", "約翰三書", "猶大書"]);
+
+    static normalizeFhlSec(rawSec) {
+        const parts = String(rawSec || "").split(",").map(p => p.trim()).filter(Boolean);
+        const ranges = [];
+        parts.forEach(p => {
+            const nums = p.match(/\d+/g);
+            if (!nums) return;
+            const s = parseInt(nums[0], 10);
+            const e = nums.length > 1 ? parseInt(nums[1], 10) : s;
+            if (ranges.length > 0 && s <= ranges[ranges.length - 1][1]) {
+                ranges[ranges.length - 1][1] = Math.max(ranges[ranges.length - 1][1], e);
+            } else {
+                ranges.push([s, e]);
             }
-            return match;
+        });
+        return ranges.map(([s, e]) => (s !== e ? `${s}-${e}` : `${s}`)).join(",");
+    }
+
+    static buildFhlUrl(book, chap1, sec1 = "", chap2 = "", sec2 = "") {
+        const abbr = encodeURIComponent(this.FHL_BOOK_MAP[book] || book);
+        let url = `https://bible.fhl.net/new/read.php?VERSION1=unv&strongflag=0&SSS=0&TABFLAG=0&chineses=${abbr}&chap=${chap1}`;
+        if (chap2 && sec2) {
+            const s1 = (String(sec1).match(/\d+/) || ["1"])[0];
+            const s2 = (String(sec2).match(/\d+/) || ["1"])[0];
+            return `${url}&sec=${s1}&chap2=${chap2}&sec2=${s2}`;
+        }
+        if (sec1) {
+            const cleanSec = this.normalizeFhlSec(sec1);
+            if (cleanSec) return `${url}&sec=${cleanSec}`;
+        }
+        return url;
+    }
+
+    static wrapScriptureAnchor(url, label, suffix = "") {
+        return `<a href="${url}" target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${label}</a>${suffix}`;
+    }
+
+    static processScriptureLinks(text) {
+        if (!text || typeof LectionaryData === "undefined" || !LectionaryData.sigao_book_map) return text;
+
+        if (!this._scriptureRegex) {
+            const books = Object.keys(LectionaryData.sigao_book_map).sort((a, b) => b.length - a.length);
+            const escaped = books.map(b => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+            this._scriptureRegex = new RegExp(`(${escaped})(\\s*)(\\d[\\d:,\\-;\\sa-zA-Z]*)`, "g");
+        }
+
+        return String(text).replace(this._scriptureRegex, (fullMatch, book, spaceAfterBook, rawRest) => {
+            const target = LectionaryData.sigao_book_map[book];
+            if (!target) return fullMatch;
+
+            const trailingMatch = rawRest.match(/\s+$/);
+            const trailingWs = trailingMatch ? trailingMatch[0] : "";
+            const expr = trailingWs ? rawRest.slice(0, -trailingWs.length) : rawRest;
+
+            const platform = target[0];
+            const code = target[1];
+
+            if (platform === "sigao") {
+                const chapMatch = expr.match(/^(\d+)/);
+                const chap = chapMatch ? chapMatch[1] : "1";
+                const url = `https://www.ccreadbible.org/chinesebible/sigao/${code}_bible_Ch_${chap}_.html`;
+                return this.wrapScriptureAnchor(
+                    url,
+                    `${book}${spaceAfterBook}${expr}`,
+                    ` <span style="font-size: 0.85em; color: #64748b;">(次經)</span>`
+                ) + trailingWs;
+            }
+
+            if (platform === "wdb") {
+                const semiTokens = expr.split(/(\s*;\s*)/);
+                const outParts = [];
+                let currChap = null;
+                let isFirstUnit = true;
+
+                semiTokens.forEach(tok => {
+                    if (!tok) return;
+                    if (/^\s*;\s*$/.test(tok)) {
+                        outParts.push(tok);
+                        return;
+                    }
+
+                    const commaItems = tok.split(/(\s*,\s*)/);
+                    const grouped = [];
+                    let bufText = "";
+                    let bufHasCross = false;
+
+                    for (let i = 0; i < commaItems.length; i += 2) {
+                        const cItem = commaItems[i];
+                        const sepBefore = i > 0 ? commaItems[i - 1] : "";
+                        const isCrossItem = /\d+[a-z]?-\s*\d+:\d+/i.test(cItem);
+                        const startsNewChap = i > 0 && cItem.includes(":");
+
+                        if (i === 0) {
+                            bufText = cItem;
+                            bufHasCross = isCrossItem;
+                        } else if (bufHasCross || isCrossItem || startsNewChap) {
+                            grouped.push({ kind: "unit", val: bufText });
+                            grouped.push({ kind: "sep", val: sepBefore });
+                            bufText = cItem;
+                            bufHasCross = isCrossItem;
+                        } else {
+                            bufText += sepBefore + cItem;
+                        }
+                    }
+                    if (bufText) grouped.push({ kind: "unit", val: bufText });
+
+                    grouped.forEach(g => {
+                        if (g.kind === "sep") {
+                            outParts.push(g.val);
+                            return;
+                        }
+
+                        const val = g.val;
+                        const trimmed = val.trim();
+                        const label = isFirstUnit ? `${book}${spaceAfterBook}${val}` : val;
+                        isFirstUnit = false;
+
+                        let url = "";
+                        let m;
+                        if ((m = trimmed.match(/^(\d+):(\d+[a-z]?)-\s*(\d+):(\d+[a-z]?)$/i))) {
+                            url = this.buildFhlUrl(book, m[1], m[2], m[3], m[4]);
+                            currChap = m[3];
+                        } else if (currChap && (m = trimmed.match(/^(\d+[a-z]?)-\s*(\d+):(\d+[a-z]?)$/i))) {
+                            url = this.buildFhlUrl(book, currChap, m[1], m[2], m[3]);
+                            currChap = m[2];
+                        } else if ((m = trimmed.match(/^(\d+):([\d,\-\sa-zA-Z]+)$/))) {
+                            url = this.buildFhlUrl(book, m[1], m[2]);
+                            currChap = m[1];
+                        } else if ((m = trimmed.match(/^(\d+)$/))) {
+                            url = this.buildFhlUrl(book, m[1]);
+                            currChap = m[1];
+                        } else if ((m = trimmed.match(/^([\d,\-\sa-zA-Z]+)$/))) {
+                            if (this.SINGLE_CHAPTER_BOOKS.has(book) && !currChap) currChap = "1";
+                            url = this.buildFhlUrl(book, currChap || "1", m[1]);
+                        } else {
+                            const chapM = trimmed.match(/^(\d+)/);
+                            const c1 = chapM ? chapM[1] : (currChap || "1");
+                            url = this.buildFhlUrl(book, c1);
+                        }
+
+                        outParts.push(this.wrapScriptureAnchor(url, label));
+                    });
+                });
+
+                return outParts.join("") + trailingWs;
+            }
+
+            return fullMatch;
         });
     }
 
