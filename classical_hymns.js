@@ -3,8 +3,8 @@
  * 取代 data.js 中的 classical_hymns_map，只要在 Google Sheet 新增或修改一列，網站即自動更新。
  * 規則：
  * 1. 不區分甲、乙、丙年（全年度通用）
- * 2. 僅使用有填寫「英文歌名」的詩歌
- * 3. 若有「中文歌名」，顯示為「英文歌名 (中文歌名)」
+ * 2. 僅使用「詩歌連結」有填寫有效 YouTube 連結的詩歌（不論有無英文歌名）
+ * 3. 若同時有英文與中文歌名，顯示為「英文歌名 (中文歌名)」；僅其一則直接顯示該歌名
  * 4. 忽略「出處」與「重點」欄位
  * 5. 未對應到特定節期或節日的詩歌，自動平均分配到「常年期」各主日
  * 6. 優先使用「詩歌連結」欄位網址；若留白或連結失效，自動退回原 YouTube 搜尋方式
@@ -225,7 +225,7 @@ class ClassicalHymnsManager {
                      host === "youtube.com" || host.endsWith(".youtube.com") ||
                      host === "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com");
         if (!isYt) {
-            return { url: urlObj.href, ytVideoId: "" };
+            return { url: urlObj.href, ytVideoId: "", isYt: false };
         }
 
         const segments = urlObj.pathname.split("/").filter(Boolean);
@@ -245,12 +245,12 @@ class ClassicalHymnsManager {
 
         if (videoId) {
             if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
-            return { url: urlObj.href, ytVideoId: videoId };
+            return { url: urlObj.href, ytVideoId: videoId, isYt: true };
         }
         if (requiresVideoId) {
             return null;
         }
-        return { url: urlObj.href, ytVideoId: "" };
+        return { url: urlObj.href, ytVideoId: "", isYt: true };
     }
 
     // 檢測指定 YouTube 影片是否仍有效（若已被下架、刪除或設為私人，回傳 false 以退回原搜尋方式）
@@ -329,7 +329,7 @@ class ClassicalHymnsManager {
         }));
     }
 
-    // 解析試算表列：僅保留有「英文歌名」者，忽略「出處」與「重點」，讀取「詩歌連結」
+    // 解析試算表列：僅保留有填寫有效 YouTube 連結者（不論有無英文歌名），忽略「出處」與「重點」
     static normalizeRows(rows) {
         if (!rows || rows.length === 0) return [];
 
@@ -359,17 +359,23 @@ class ClassicalHymnsManager {
             if (!r || r.every(c => !c)) continue;
 
             const en = colMap.en >= 0 ? (r[colMap.en] || "").trim() : "";
-            // 規則：有英文歌名的詩歌才使用
-            if (!en) continue;
+														 
+							  
 
             const zh = colMap.zh >= 0 ? (r[colMap.zh] || "").trim() : "";
+            if (!en && !zh) continue;
+
             const rawSeason = colMap.season >= 0 ? (r[colMap.season] || "").trim() : "";
             const rawLink = colMap.link >= 0 ? (r[colMap.link] || "").trim() : "";
             const customLink = this.parseCustomLink(rawLink);
+            // 規則：有填寫 YouTube 連結的詩歌才顯示（不論有無英文歌名）
+            if (!customLink || !customLink.isYt) continue;
+
             const { seasons, holyDays } = this.classifySeasonAndDays(rawSeason);
             const isUnmapped = seasons.length === 0 && holyDays.length === 0;
 
-            const enKey = en.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const cleanEn = en.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const enKey = cleanEn ? cleanEn : `zh:${zh.replace(/\s+/g, "")}`;
             if (dedupMap.has(enKey)) {
                 const existing = dedupMap.get(enKey);
                 if (zh && !existing.zhList.includes(zh)) {
@@ -398,9 +404,9 @@ class ClassicalHymnsManager {
 
         for (const entry of dedupMap.values()) {
             const zhCombined = entry.zhList.join(" / ");
-            const display = zhCombined ? `${entry.en} (${zhCombined})` : entry.en;
+            const display = (entry.en && zhCombined) ? `${entry.en} (${zhCombined})` : (entry.en || zhCombined);
             const isUnmapped = entry.seasons.size === 0 && entry.holyDays.size === 0;
-            const ordinaryBucket = isUnmapped ? (this.hashString(entry.en) % totalBuckets) : -1;
+            const ordinaryBucket = isUnmapped ? (this.hashString(entry.en || zhCombined) % totalBuckets) : -1;
 
             items.push({
                 en: entry.en,
