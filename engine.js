@@ -100,36 +100,155 @@ class LectionaryEngine {
 
     static SINGLE_CHAPTER_BOOKS = new Set(["俄巴底亞書", "腓利門書", "約翰二書", "約翰三書", "猶大書"]);
 
-    static normalizeFhlSec(rawSec) {
-        const parts = String(rawSec || "").split(",").map(p => p.trim()).filter(Boolean);
-        const ranges = [];
-        parts.forEach(p => {
-            const nums = p.match(/\d+/g);
-            if (!nums) return;
-            const s = parseInt(nums[0], 10);
-            const e = nums.length > 1 ? parseInt(nums[1], 10) : s;
-            if (ranges.length > 0 && s <= ranges[ranges.length - 1][1]) {
-                ranges[ranges.length - 1][1] = Math.max(ranges[ranges.length - 1][1], e);
+    static buildFhlRwdUrl(book, expr) {
+        const abbr = this.FHL_BOOK_MAP[book] || book;
+        const encAbbr = encodeURIComponent(abbr);
+        const isSingleChap = this.SINGLE_CHAPTER_BOOKS.has(book);
+
+        const units = [];
+        const semiParts = String(expr || "").split(/\s*;\s*/).filter(Boolean);
+        let currChap = null;
+        let lastMode = null; // "chapter" | "verse"
+
+        semiParts.forEach((semi, sIdx) => {
+            if (sIdx > 0 && lastMode === "chapter") {
+                currChap = null;
+            }
+
+            const commaParts = semi.split(/\s*,\s*/).filter(Boolean);
+            commaParts.forEach(rawPart => {
+                const cleaned = rawPart.replace(/[()\[\]]/g, "").trim();
+                if (!cleaned) return;
+
+                let m;
+                // 1. 跨章範圍：1:1-2:4a
+                if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
+                    const c1 = parseInt(m[1], 10), s1 = parseInt(m[2], 10);
+                    const c2 = parseInt(m[3], 10), s2 = parseInt(m[4], 10);
+                    if (c1 === c2) {
+                        units.push({ type: "sec", chap: c1, start: s1, end: s2 });
+                    } else {
+                        units.push({ type: "cross", c1, s1, c2, s2 });
+                    }
+                    currChap = c2;
+                    lastMode = "verse";
+                    return;
+                }
+
+                // 2. 延續前一章的跨章範圍：25-3:8
+                if (currChap !== null && (m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
+                    const c1 = currChap, s1 = parseInt(m[1], 10);
+                    const c2 = parseInt(m[2], 10), s2 = parseInt(m[3], 10);
+                    if (c1 === c2) {
+                        units.push({ type: "sec", chap: c1, start: s1, end: s2 });
+                    } else {
+                        units.push({ type: "cross", c1, s1, c2, s2 });
+                    }
+                    currChap = c2;
+                    lastMode = "verse";
+                    return;
+                }
+
+                // 3. 指定章與節（單節或範圍）：85:1-2 或 7:24
+                if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?(?:\s*-\s*(\d+)[a-zA-Z]?)?$/))) {
+                    const chap = parseInt(m[1], 10);
+                    const s1 = parseInt(m[2], 10);
+                    const s2 = m[3] ? parseInt(m[3], 10) : s1;
+                    units.push({ type: "sec", chap, start: s1, end: s2 });
+                    currChap = chap;
+                    lastMode = "verse";
+                    return;
+                }
+
+                // 4. 無冒號範圍：8-13（同章跳節、單章書卷節範圍、或多章書卷整章範圍）
+                if ((m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+)[a-zA-Z]?$/))) {
+                    const n1 = parseInt(m[1], 10), n2 = parseInt(m[2], 10);
+                    if (isSingleChap && currChap === null) {
+                        currChap = 1;
+                        lastMode = "verse";
+                        units.push({ type: "sec", chap: 1, start: n1, end: n2 });
+                    } else if (currChap !== null && lastMode === "verse") {
+                        units.push({ type: "sec", chap: currChap, start: n1, end: n2 });
+                    } else {
+                        const startChap = Math.min(n1, n2), endChap = Math.max(n1, n2);
+                        units.push({ type: "chap_range", c1: startChap, c2: endChap });
+                        currChap = endChap;
+                        lastMode = "chapter";
+                    }
+                    return;
+                }
+
+                // 5. 單一數字：整章（如「詩篇 118」、「腓利門書 1」）或同章單節（如「8:1, 6」）
+                if ((m = cleaned.match(/^(\d+)[a-zA-Z]?$/))) {
+                    const num = parseInt(m[1], 10);
+                    if (currChap !== null && lastMode === "verse") {
+                        units.push({ type: "sec", chap: currChap, start: num, end: num });
+                    } else if (isSingleChap) {
+                        currChap = 1;
+                        if (num === 1) {
+                            lastMode = "chapter";
+                            units.push({ type: "chap", chap: 1 });
+                        } else {
+                            lastMode = "verse";
+                            units.push({ type: "sec", chap: 1, start: num, end: num });
+                        }
+                    } else {
+                        currChap = num;
+                        lastMode = "chapter";
+                        units.push({ type: "chap", chap: num });
+                    }
+                }
+            });
+        });
+
+        // 合併同章重疊或緊鄰的節範圍（例如 58:1-9a, 9b-12 -> 58:1-12）
+        const merged = [];
+        units.forEach(u => {
+            if (u.type === "sec") {
+                const s = Math.min(u.start, u.end);
+                const e = Math.max(u.start, u.end);
+                const prev = merged.length > 0 ? merged[merged.length - 1] : null;
+                if (prev && prev.type === "sec" && prev.chap === u.chap && s <= prev.end + 1) {
+                    prev.end = Math.max(prev.end, e);
+                } else {
+                    merged.push({ type: "sec", chap: u.chap, start: s, end: e });
+                }
             } else {
-                ranges.push([s, e]);
+                merged.push(u);
             }
         });
-        return ranges.map(([s, e]) => (s !== e ? `${s}-${e}` : `${s}`)).join(",");
-    }
+																				  
+	 
 
-    static buildFhlUrl(book, chap1, sec1 = "", chap2 = "", sec2 = "") {
-        const abbr = encodeURIComponent(this.FHL_BOOK_MAP[book] || book);
-        let url = `https://bible.fhl.net/new/read.php?VERSION1=unv&strongflag=0&SSS=0&TABFLAG=0&chineses=${abbr}&chap=${chap1}`;
-        if (chap2 && sec2) {
-            const s1 = (String(sec1).match(/\d+/) || ["1"])[0];
-            const s2 = (String(sec2).match(/\d+/) || ["1"])[0];
-            return `${url}&sec=${s1}&chap2=${chap2}&sec2=${s2}`;
+        if (merged.length === 0) {
+																		 
+            return `https://bible.fhl.net/NNUI/_rwd/#/bible/${encAbbr}1`;
+							
+															   
+															   
+																
+		 
+				   
+														
+														  
         }
-        if (sec1) {
-            const cleanSec = this.normalizeFhlSec(sec1);
-            if (cleanSec) return `${url}&sec=${cleanSec}`;
-        }
-        return url;
+
+        const tokens = merged.map(u => {
+            if (u.type === "cross") {
+                return `${encAbbr}${u.c1}:${u.s1}-${u.c2}:${u.s2}`;
+            }
+            if (u.type === "chap_range") {
+                return u.c1 === u.c2 ? `${encAbbr}${u.c1}` : `${encAbbr}${u.c1}-${u.c2}`;
+            }
+            if (u.type === "chap") {
+                return `${encAbbr}${u.chap}`;
+            }
+            return u.start === u.end
+                ? `${encAbbr}${u.chap}:${u.start}`
+                : `${encAbbr}${u.chap}:${u.start}-${u.end}`;
+        });
+
+        return `https://bible.fhl.net/NNUI/_rwd/#/bible/${tokens.join(".")}`;
     }
 
     static wrapScriptureAnchor(url, label, suffix = "") {
@@ -142,16 +261,17 @@ class LectionaryEngine {
         if (!this._scriptureRegex) {
             const books = Object.keys(LectionaryData.sigao_book_map).sort((a, b) => b.length - a.length);
             const escaped = books.map(b => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-            this._scriptureRegex = new RegExp(`(${escaped})(\\s*)(\\d[\\d:,\\-;\\sa-zA-Z]*)`, "g");
+            this._scriptureRegex = new RegExp(`(${escaped})(\\s*)(\\d(?:[\\d:,\\-;\\sa-zA-Z]|\\([\\d:,\\-;\\sa-zA-Z]+\\)|\\[[\\d:,\\-;\\sa-zA-Z]+\\])*)`, "g");
         }
 
         return String(text).replace(this._scriptureRegex, (fullMatch, book, spaceAfterBook, rawRest) => {
             const target = LectionaryData.sigao_book_map[book];
             if (!target) return fullMatch;
 
-            const trailingMatch = rawRest.match(/\s+$/);
-            const trailingWs = trailingMatch ? trailingMatch[0] : "";
-            const expr = trailingWs ? rawRest.slice(0, -trailingWs.length) : rawRest;
+            const trailingMatch = rawRest.match(/[,;\s]+$/);
+            const trailingSuffix = trailingMatch ? trailingMatch[0] : "";
+            const expr = trailingSuffix ? rawRest.slice(0, -trailingSuffix.length) : rawRest;
+            if (!expr) return fullMatch;
 
             const platform = target[0];
             const code = target[1];
@@ -164,86 +284,86 @@ class LectionaryEngine {
                     url,
                     `${book}${spaceAfterBook}${expr}`,
                     ` <span style="font-size: 0.85em; color: #64748b;">(次經)</span>`
-                ) + trailingWs;
+                ) + trailingSuffix;
             }
 
             if (platform === "wdb") {
-                const semiTokens = expr.split(/(\s*;\s*)/);
-                const outParts = [];
-                let currChap = null;
-                let isFirstUnit = true;
+                const url = this.buildFhlRwdUrl(book, expr);
+                return this.wrapScriptureAnchor(url, `${book}${spaceAfterBook}${expr}`) + trailingSuffix;
+									
+									   
 
-                semiTokens.forEach(tok => {
-                    if (!tok) return;
-                    if (/^\s*;\s*$/.test(tok)) {
-                        outParts.push(tok);
-                        return;
-                    }
+										   
+									 
+												
+										   
+							   
+					 
 
-                    const commaItems = tok.split(/(\s*,\s*)/);
-                    const grouped = [];
-                    let bufText = "";
-                    let bufHasCross = false;
+															  
+									   
+									 
+											
 
-                    for (let i = 0; i < commaItems.length; i += 2) {
-                        const cItem = commaItems[i];
-                        const sepBefore = i > 0 ? commaItems[i - 1] : "";
-                        const isCrossItem = /\d+[a-z]?-\s*\d+:\d+/i.test(cItem);
-                        const startsNewChap = i > 0 && cItem.includes(":");
+																									  
+													
+																		 
+																				
+																		   
 
-                        if (i === 0) {
-                            bufText = cItem;
-                            bufHasCross = isCrossItem;
-                        } else if (bufHasCross || isCrossItem || startsNewChap) {
-                            grouped.push({ kind: "unit", val: bufText });
-                            grouped.push({ kind: "sep", val: sepBefore });
-                            bufText = cItem;
-                            bufHasCross = isCrossItem;
-                        } else {
-                            bufText += sepBefore + cItem;
-                        }
-                    }
-                    if (bufText) grouped.push({ kind: "unit", val: bufText });
+									  
+											
+													  
+																				 
+																		 
+																		  
+											
+													  
+								
+														 
+						 
+					 
+																			  
 
-                    grouped.forEach(g => {
-                        if (g.kind === "sep") {
-                            outParts.push(g.val);
-                            return;
-                        }
+										  
+											   
+												 
+								   
+						 
 
-                        const val = g.val;
-                        const trimmed = val.trim();
-                        const label = isFirstUnit ? `${book}${spaceAfterBook}${val}` : val;
-                        isFirstUnit = false;
+										  
+												   
+																						   
+											
 
-                        let url = "";
-                        let m;
-                        if ((m = trimmed.match(/^(\d+):(\d+[a-z]?)-\s*(\d+):(\d+[a-z]?)$/i))) {
-                            url = this.buildFhlUrl(book, m[1], m[2], m[3], m[4]);
-                            currChap = m[3];
-                        } else if (currChap && (m = trimmed.match(/^(\d+[a-z]?)-\s*(\d+):(\d+[a-z]?)$/i))) {
-                            url = this.buildFhlUrl(book, currChap, m[1], m[2], m[3]);
-                            currChap = m[2];
-                        } else if ((m = trimmed.match(/^(\d+):([\d,\-\sa-zA-Z]+)$/))) {
-                            url = this.buildFhlUrl(book, m[1], m[2]);
-                            currChap = m[1];
-                        } else if ((m = trimmed.match(/^(\d+)$/))) {
-                            url = this.buildFhlUrl(book, m[1]);
-                            currChap = m[1];
-                        } else if ((m = trimmed.match(/^([\d,\-\sa-zA-Z]+)$/))) {
-                            if (this.SINGLE_CHAPTER_BOOKS.has(book) && !currChap) currChap = "1";
-                            url = this.buildFhlUrl(book, currChap || "1", m[1]);
-                        } else {
-                            const chapM = trimmed.match(/^(\d+)/);
-                            const c1 = chapM ? chapM[1] : (currChap || "1");
-                            url = this.buildFhlUrl(book, c1);
-                        }
+									 
+							  
+																																										
+																				 
+											
+																											
+																					 
+											
+																					   
+																									   
+											
+																									  
+															   
+											
+																				 
+																								 
+																				
+								
+																  
+																			
+															 
+						 
 
-                        outParts.push(this.wrapScriptureAnchor(url, label));
-                    });
-                });
+																			
+					   
+				   
 
-                return outParts.join("") + trailingWs;
+													  
             }
 
             return fullMatch;
@@ -425,7 +545,7 @@ class LectionaryEngine {
             results.push({
                 date: dateObj.toISOString().split('T')[0],
                 title: rawName,
-				cycleName: cycleZhMap[cycle] || "",
+                cycleName: cycleZhMap[cycle] || "",
                 scriptures: structScriptures,
                 classical_hymns: cHymns,
                 modern_hymns: mHymns,
