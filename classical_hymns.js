@@ -14,7 +14,7 @@ class ClassicalHymnsManager {
     // 【唯一設定處】請將您的傳統聖詩 Google Sheet 網址貼在下方引號內（一般分享連結或發佈 CSV 連結皆可）
     // 提醒：Google Sheet 右上角「共用」請設為「知道連結的人均可檢視」
     // =========================================================================
-    static SHEET_URL = "https://docs.google.com/spreadsheets/d/1c74U20DLAH2duB9R6CHtf5etW81yBF8IgRVJi2-hNHs/edit?usp=sharing";
+    static SHEET_URL = "https://docs.google.com/spreadsheets/d/15lQxfBPdrz7sRofjjIsHcyqRhyGV6v1Ed0JARLW-O3U/edit?usp=sharing";
 
     // 快取時間（毫秒）：預設 5 分鐘
     static CACHE_TTL_MS = 5 * 60 * 1000;
