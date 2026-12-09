@@ -80,9 +80,9 @@
         /* 搜尋列下方固定譯本對照開關樣式 */
         .version-toggle-bar {
             display: flex;
-            justify-content: flex-end;
-            margin-top: -10px;
-            margin-bottom: 16px;
+            justify-content: flex-start;
+            margin-top: -8px;
+            margin-bottom: -6px;
         }
         .version-toggle-btn {
             font-size: 0.78rem;
@@ -164,9 +164,6 @@
         <input type="date" id="dateInput" oninput="document.getElementById('keywordInput').value=''" title="選擇日期">
         <input type="text" id="keywordInput" placeholder="節日關鍵字" oninput="document.getElementById('dateInput').value=''">
         <button onclick="handleSearch()">查詢</button>
-    </div>
-    <div class="version-toggle-bar">
-        <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button>
     </div>
     <div id="alertBox" class="alert"></div>
     <div id="resultContent">載入引擎中...</div>    
@@ -875,6 +872,10 @@
 
             let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
             html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
+			
+			if (index === 0) {
+             html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button></div>`;
+			}
             
             html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
             
@@ -981,6 +982,7 @@
         }
 
         document.getElementById('resultContent').innerHTML = html;
+		syncMultiVersionBtn();
     }
 </script>
 
