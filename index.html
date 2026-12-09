@@ -100,11 +100,53 @@
             border-color: #94a3b8;
             color: #1e293b;
         }
-        .version-toggle-btn.active {
-            background-color: #2563eb;
-            border-color: #1d4ed8;
-            color: #ffffff;
+		.version-toggle-btn.active {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
             font-weight: 600;
+        }
+        /* 經文朗讀圖示按鈕樣式 */
+        .section-title-tts {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tts-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #475569;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .tts-btn:hover {
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+		.tts-btn.playing {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+        .tts-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            display: block;
+        }
+        .tts-status {
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: 2px;
         }
     </style>
 </head>
@@ -124,7 +166,7 @@
         <button onclick="handleSearch()">查詢</button>
     </div>
     <div class="version-toggle-bar">
-        <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">FHL和合本｜ESV｜中文標準譯本</button>
+        <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button>
     </div>
     <div id="alertBox" class="alert"></div>
     <div id="resultContent">載入引擎中...</div>    
@@ -174,6 +216,7 @@
     }
 
     function toggleMultiVersion() {
+        stopSectionTts();
         if (typeof LectionaryEngine === 'undefined' || !LectionaryEngine.setMultiVersionEnabled) return;
         const nextState = !LectionaryEngine.isMultiVersionEnabled();
         LectionaryEngine.setMultiVersionEnabled(nextState);
@@ -187,6 +230,218 @@
             if (alertBox) alertBox.style.display = prevAlertDisplay;
         }
     }
+
+    const TTS_ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    const TTS_ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+
+    window._ttsState = {
+        activeBtn: null,
+        activeKey: '',
+        sessionId: 0,
+        utterance: null
+    };
+
+    function buildTtsButtonHTML(label, key) {
+        return `<button type="button" class="tts-btn" data-tts-key="${key}" onclick="toggleSectionTts(this)" title="朗讀${label}" aria-label="朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}</button><span class="tts-status"></span>`;
+    }
+
+    function resolveLiveTtsBtn(btn, key) {
+        if (btn && btn.isConnected) return btn;
+        if (key) {
+            const found = document.querySelector(`.tts-btn[data-tts-key="${key}"]`);
+            if (found) return found;
+        }
+        return btn;
+    }
+
+    function setTtsBtnVisual(btn, isPlaying, statusText = '', key = '') {
+        const liveBtn = resolveLiveTtsBtn(btn, key || (btn && btn.dataset ? btn.dataset.ttsKey : ''));
+        if (!liveBtn) return null;
+        liveBtn.classList.toggle('playing', isPlaying);
+        liveBtn.setAttribute('aria-pressed', String(isPlaying));
+        liveBtn.innerHTML = isPlaying ? TTS_ICON_STOP : TTS_ICON_PLAY;
+        const statusEl = liveBtn.nextElementSibling;
+        if (statusEl && statusEl.classList.contains('tts-status')) {
+            statusEl.textContent = statusText;
+        }
+        return liveBtn;
+    }
+
+    function stopSectionTts() {
+        const hadActive = Boolean(window._ttsState.activeKey);
+        window._ttsState.sessionId++;
+        window._ttsState.utterance = null;
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (window._ttsState.activeBtn || window._ttsState.activeKey) {
+            setTtsBtnVisual(window._ttsState.activeBtn, false, '', window._ttsState.activeKey);
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+        }
+        return hadActive;
+    }
+
+    function pickZhVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
+               voices.find(v => /^zh[-_](HK|Hant)/i.test(v.lang)) ||
+               voices.find(v => /^zh/i.test(v.lang)) ||
+               voices.find(v => /chinese|mandarin|中文/i.test(v.name)) ||
+               null;
+    }
+
+    function collectSectionReadingUnits(dataListEl) {
+        const units = [];
+        if (!dataListEl) return units;
+
+        const leafDivs = Array.from(dataListEl.querySelectorAll('div')).filter(el => {
+            if (el.classList.contains('cal-sync-line')) return false;
+            return el.querySelector('div') === null;
+        });
+
+        leafDivs.forEach(div => {
+            const rawText = (div.textContent || '').trim();
+            if (!rawText) return;
+            if (rawText === '【半連續式】' || rawText === '【呼應式】') {
+                units.push({ type: 'cue', text: rawText.replace(/[【】]/g, '') });
+                return;
+            }
+            const refs = LectionaryEngine.extractScriptureRefs(rawText);
+            refs.forEach(r => units.push({ type: 'ref', book: r.book, expr: r.expr }));
+        });
+        return units;
+    }
+
+    async function toggleSectionTts(btn) {
+        if (!btn) return;
+        const btnKey = (btn.dataset && btn.dataset.ttsKey) || '';
+        const wasSameActive = Boolean(btnKey && window._ttsState.activeKey === btnKey) || (window._ttsState.activeBtn === btn);
+        const hadPrevActive = stopSectionTts();
+        if (wasSameActive) return;
+
+        if (!('speechSynthesis' in window)) {
+            setTtsBtnVisual(btn, false, '此瀏覽器不支援語音朗讀', btnKey);
+            return;
+        }
+
+        const titleEl = btn.closest('.section-title');
+        const dataListEl = titleEl ? titleEl.nextElementSibling : null;
+        const units = collectSectionReadingUnits(dataListEl);
+        if (units.length === 0) {
+            setTtsBtnVisual(btn, false, '無可朗讀之和合本經文', btnKey);
+            return;
+        }
+
+        const sessionId = ++window._ttsState.sessionId;
+        window._ttsState.activeBtn = btn;
+        window._ttsState.activeKey = btnKey;
+        const needLoadBible = !LectionaryEngine._bibleIndex;
+        setTtsBtnVisual(btn, true, needLoadBible ? '載入經文中...' : '準備朗讀...', btnKey);
+
+        // 首次動態載入 bible.js 前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
+        if (needLoadBible) {
+            try {
+                const unlockUtter = new SpeechSynthesisUtterance(' ');
+                unlockUtter.lang = 'zh-TW';
+                unlockUtter.volume = 0;
+                unlockUtter.rate = 10;
+                window.speechSynthesis.speak(unlockUtter);
+            } catch (e) {}
+        }
+
+        let queue = [];
+        try {
+            await LectionaryEngine.ensureBibleLoaded();
+            if (sessionId !== window._ttsState.sessionId) return;
+
+            for (const u of units) {
+                if (u.type === 'cue') {
+                    queue.push({ text: u.text, label: u.text });
+                    continue;
+                }
+                const verses = await LectionaryEngine.getScriptureContent(u.book, u.expr);
+                if (!verses || verses.length === 0) continue;
+
+                let lastChap = null;
+                verses.forEach((v, vIdx) => {
+                    if (vIdx === 0) {
+                        const chapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
+                            ? u.book
+                            : `${u.book}，第${v.chap}章`;
+                        queue.push({ text: chapCue, label: `${u.book} ${v.chap}` });
+                        lastChap = v.chap;
+                    } else if (v.chap !== lastChap) {
+                        queue.push({ text: `第${v.chap}章`, label: `${u.book} ${v.chap}` });
+                        lastChap = v.chap;
+                    }
+                    queue.push({ text: v.text, label: v.ref });
+                });
+            }
+        } catch (err) {
+            if (sessionId !== window._ttsState.sessionId) return;
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+            setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
+            return;
+        }
+
+        if (sessionId !== window._ttsState.sessionId) return;
+        if (queue.length === 0) {
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+            setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
+            return;
+        }
+
+        let idx = 0;
+        const speakNext = () => {
+            if (sessionId !== window._ttsState.sessionId) return;
+            if (idx >= queue.length) {
+                setTtsBtnVisual(window._ttsState.activeBtn, false, '', btnKey);
+                window._ttsState.activeBtn = null;
+                window._ttsState.activeKey = '';
+                window._ttsState.utterance = null;
+                return;
+            }
+            const item = queue[idx];
+            const utter = new SpeechSynthesisUtterance(item.text);
+            const zhVoice = pickZhVoice();
+            utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
+            if (zhVoice) utter.voice = zhVoice;
+            utter.rate = 1.0;
+
+            utter.onstart = () => {
+                if (sessionId !== window._ttsState.sessionId) return;
+                window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
+            };
+            utter.onend = () => {
+                if (sessionId !== window._ttsState.sessionId) return;
+                idx++;
+                speakNext();
+            };
+            utter.onerror = (ev) => {
+                if (sessionId !== window._ttsState.sessionId) return;
+                if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+                setTtsBtnVisual(window._ttsState.activeBtn, false, '語音播放中斷', btnKey);
+                window._ttsState.activeBtn = null;
+                window._ttsState.activeKey = '';
+                window._ttsState.utterance = null;
+            };
+
+            window._ttsState.utterance = utter;
+            window.speechSynthesis.speak(utter);
+        };
+
+        if (hadPrevActive && !needLoadBible) {
+            setTimeout(speakNext, 60);
+        } else {
+            speakNext();
+        }
+    }
+
+    window.addEventListener('pagehide', stopSectionTts);
 
     function getLocalDateString(dateObj) {
         const tzOffset = dateObj.getTimezoneOffset() * 60000;
@@ -417,7 +672,7 @@
             </div>
         `;
 
-        return `<div class="section-title">全年讀經</div><div class="data-list">${rows}${calendarLine}</div>`;
+        return `<div class="section-title section-title-tts"><span>全年讀經</span>${buildTtsButtonHTML('全年讀經', 'daily')}</div><div class="data-list">${rows}${calendarLine}</div>`;
     }
 
     window._lastRenderedArgs = null;
@@ -451,6 +706,7 @@
     }
 
     function handleSearch() {
+        stopSectionTts();
         const dateVal = document.getElementById('dateInput').value;
         const keywordVal = document.getElementById('keywordInput').value.trim();
 
@@ -581,7 +837,7 @@
             let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
             html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
             
-            html += `<div class="section-title">經課經文</div><div class="data-list">`;
+            html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
             
             const scripts = dataItem.scriptures;
             

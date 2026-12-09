@@ -176,7 +176,7 @@ class LectionaryEngine {
                 if (!cleaned) return;
 
                 let m;
-											 
+			
                 if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
                     const c1 = parseInt(m[1], 10), s1 = parseInt(m[2], 10);
                     const c2 = parseInt(m[3], 10), s2 = parseInt(m[4], 10);
@@ -190,7 +190,7 @@ class LectionaryEngine {
                     return;
                 }
 
-															 
+				
                 if (currChap !== null && (m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
                     const c1 = currChap, s1 = parseInt(m[1], 10);
                     const c2 = parseInt(m[2], 10), s2 = parseInt(m[3], 10);
@@ -204,7 +204,7 @@ class LectionaryEngine {
                     return;
                 }
 
-									  
+		   
                 if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?(?:\s*-\s*(\d+)[a-zA-Z]?)?$/))) {
                     const chap = parseInt(m[1], 10);
                     const s1 = parseInt(m[2], 10);
@@ -215,7 +215,7 @@ class LectionaryEngine {
                     return;
                 }
 
-																																						  
+																																				  
                 if ((m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+)[a-zA-Z]?$/))) {
                     const n1 = parseInt(m[1], 10), n2 = parseInt(m[2], 10);
                     if (isSingleChap && currChap === null) {
@@ -233,7 +233,7 @@ class LectionaryEngine {
                     return;
                 }
 
-																															   
+																			
                 if ((m = cleaned.match(/^(\d+)[a-zA-Z]?$/))) {
                     const num = parseInt(m[1], 10);
                     if (currChap !== null && lastMode === "verse") {
@@ -256,7 +256,7 @@ class LectionaryEngine {
             });
         });
 
-											
+		   
         const merged = [];
         units.forEach(u => {
             if (u.type === "sec") {
@@ -272,20 +272,20 @@ class LectionaryEngine {
                 merged.push(u);
             }
         });
-																		 
+																							  
   
 
         if (merged.length === 0) {
-																							  
+																				  
             return `https://bible.fhl.net/NNUI/_rwd/#/bible/${encAbbr}1`;
-	   
-				  
-				  
-				
+	
+	  
+	  
+	
    
-	   
-			  
-				
+	
+	 
+	
         }
 
         const tokens = merged.map(u => {
@@ -308,6 +308,234 @@ class LectionaryEngine {
 
     static wrapScriptureAnchor(url, label, suffix = "") {
         return `<a href="${url}" target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${label}</a>${suffix}`;
+    }
+
+    static _bibleIndex = null;
+    static _bibleLoadPromise = null;
+
+    static buildBibleIndex(arr) {
+        const index = {};
+        const re = /^([^\d:]+)(\d+):(\d+)\s/;
+        for (let i = 0; i < arr.length; i++) {
+            const line = arr[i];
+            const m = re.exec(line);
+            if (!m) continue;
+            const abbr = m[1], chap = m[2], vNum = parseInt(m[3], 10);
+            if (!index[abbr]) index[abbr] = {};
+            if (!index[abbr][chap]) index[abbr][chap] = {};
+            index[abbr][chap][vNum] = { seq: i, raw: line };
+        }
+        return index;
+    }
+
+    static ensureBibleLoaded() {
+        if (this._bibleIndex) return Promise.resolve(this._bibleIndex);
+        if (typeof window !== "undefined" && Array.isArray(window.profiles) && window.profiles.length > 0) {
+            this._bibleIndex = this.buildBibleIndex(window.profiles);
+            try { window.profiles = null; } catch (e) {}
+            return Promise.resolve(this._bibleIndex);
+        }
+        if (this._bibleLoadPromise) return this._bibleLoadPromise;
+
+        this._bibleLoadPromise = new Promise((resolve, reject) => {
+            if (typeof window !== "undefined" && !("profiles" in window)) {
+                window.profiles = null;
+            }
+            const script = document.createElement("script");
+            script.src = "bible.js";
+            script.async = true;
+            script.onload = () => {
+                if (Array.isArray(window.profiles) && window.profiles.length > 0) {
+                    this._bibleIndex = this.buildBibleIndex(window.profiles);
+                    try { window.profiles = null; } catch (e) {}
+                    resolve(this._bibleIndex);
+                } else {
+                    this._bibleLoadPromise = null;
+                    reject(new Error("bible.js 未定義 profiles 經文陣列"));
+                }
+            };
+            script.onerror = () => {
+                this._bibleLoadPromise = null;
+                if (script.parentNode) script.parentNode.removeChild(script);
+                reject(new Error("無法載入 bible.js"));
+            };
+            document.head.appendChild(script);
+        });
+
+        return this._bibleLoadPromise;
+    }
+
+    static parseScriptureSegments(book, expr) {
+        const segments = [];
+        const isSingleChap = this.SINGLE_CHAPTER_BOOKS.has(book);
+        const semiParts = String(expr || "").split(/\s*;\s*/).filter(Boolean);
+
+        let currChap = null;
+        let lastMode = null;
+
+        semiParts.forEach((semi, sIdx) => {
+            if (sIdx > 0 && lastMode === "chapter") {
+                currChap = null;
+            }
+
+            const commaParts = semi.split(/\s*,\s*/).filter(Boolean);
+            commaParts.forEach(rawPart => {
+                const cleaned = rawPart.replace(/[()\[\]]/g, "").trim();
+                if (!cleaned) return;
+
+                let m;
+                if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
+                    const c1 = parseInt(m[1], 10), s1 = parseInt(m[2], 10);
+                    const c2 = parseInt(m[3], 10), s2 = parseInt(m[4], 10);
+                    if (c1 === c2) {
+                        segments.push({ chap: String(c1), start: s1, end: s2 });
+                    } else if (c1 < c2) {
+                        segments.push({ chap: String(c1), start: s1, end: Infinity });
+                        for (let c = c1 + 1; c < c2; c++) segments.push({ chap: String(c), all: true });
+                        segments.push({ chap: String(c2), start: 1, end: s2 });
+                    }
+                    currChap = String(c2);
+                    lastMode = "verse";
+                    return;
+                }
+
+                if (currChap && (m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
+                    const c1 = parseInt(currChap, 10), s1 = parseInt(m[1], 10);
+                    const c2 = parseInt(m[2], 10), s2 = parseInt(m[3], 10);
+                    if (c1 === c2) {
+                        segments.push({ chap: String(c1), start: s1, end: s2 });
+                    } else if (c1 < c2) {
+                        segments.push({ chap: String(c1), start: s1, end: Infinity });
+                        for (let c = c1 + 1; c < c2; c++) segments.push({ chap: String(c), all: true });
+                        segments.push({ chap: String(c2), start: 1, end: s2 });
+                    }
+                    currChap = String(c2);
+                    lastMode = "verse";
+                    return;
+                }
+
+                if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?(?:\s*-\s*(\d+)[a-zA-Z]?)?$/))) {
+                    const chap = m[1];
+                    const s1 = parseInt(m[2], 10);
+                    const s2 = m[3] ? parseInt(m[3], 10) : s1;
+                    segments.push({ chap, start: s1, end: s2 });
+                    currChap = chap;
+                    lastMode = "verse";
+                    return;
+                }
+
+                if ((m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+)[a-zA-Z]?$/))) {
+                    const n1 = parseInt(m[1], 10), n2 = parseInt(m[2], 10);
+                    if (isSingleChap && !currChap) {
+                        currChap = "1";
+                        lastMode = "verse";
+                        segments.push({ chap: "1", start: n1, end: n2 });
+                    } else if (currChap && lastMode === "verse") {
+                        segments.push({ chap: currChap, start: n1, end: n2 });
+                    } else {
+                        const startChap = Math.min(n1, n2), endChap = Math.max(n1, n2);
+                        for (let c = startChap; c <= endChap; c++) segments.push({ chap: String(c), all: true });
+                        currChap = String(endChap);
+                        lastMode = "chapter";
+                    }
+                    return;
+                }
+
+                if ((m = cleaned.match(/^(\d+)[a-zA-Z]?$/))) {
+                    const num = parseInt(m[1], 10);
+                    if (currChap && lastMode === "verse") {
+                        segments.push({ chap: currChap, start: num, end: num });
+                    } else if (isSingleChap) {
+                        currChap = "1";
+                        if (num === 1) {
+                            lastMode = "chapter";
+                            segments.push({ chap: "1", all: true });
+                        } else {
+                            lastMode = "verse";
+                            segments.push({ chap: "1", start: num, end: num });
+                        }
+                    } else {
+                        currChap = String(num);
+                        lastMode = "chapter";
+                        segments.push({ chap: String(num), all: true });
+                    }
+                }
+            });
+        });
+
+        return segments;
+    }
+
+    static extractScriptureRefs(text) {
+        if (!text) return [];
+        if (!this._ttsBookRegex) {
+            const books = Object.keys(this.FHL_BOOK_MAP).sort((a, b) => b.length - a.length);
+            const escaped = books.map(b => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+            this._ttsBookRegex = new RegExp(`(${escaped})(\\s*)(\\d(?:[\\d:,\\-;\\sa-zA-Z]|\\([\\d:,\\-;\\sa-zA-Z]+\\)|\\[[\\d:,\\-;\\sa-zA-Z]+\\])*)`, "g");
+        }
+        const refs = [];
+        this._ttsBookRegex.lastIndex = 0;
+        let m;
+        while ((m = this._ttsBookRegex.exec(String(text))) !== null) {
+            const book = m[1];
+            const expr = m[3].replace(/[,;\s]+$/, "").trim();
+            if (expr) refs.push({ book, expr });
+        }
+        return refs;
+    }
+
+    static async getScriptureContent(book, expr) {
+        const index = await this.ensureBibleLoaded();
+        const abbr = this.FHL_BOOK_MAP[book] || book;
+        const bookData = index[abbr];
+        if (!bookData) return [];
+
+        const segments = this.parseScriptureSegments(book, expr);
+        if (!segments || segments.length === 0) return [];
+
+        const verses = [];
+        const seenSeq = new Set();
+        let prevSeq = null;
+
+        segments.forEach(seg => {
+            const chapObj = bookData[String(seg.chap)];
+            if (!chapObj) return;
+
+            const allVerseNums = Object.keys(chapObj)
+                .map(k => parseInt(k, 10))
+                .filter(n => !Number.isNaN(n))
+                .sort((a, b) => a - b);
+
+            if (allVerseNums.length === 0) return;
+
+            const minV = seg.all ? allVerseNums[0] : seg.start;
+            const maxV = (seg.all || seg.end === Infinity) ? allVerseNums[allVerseNums.length - 1] : seg.end;
+            const picked = allVerseNums.filter(v => v >= minV && v <= maxV);
+
+            picked.forEach(vNum => {
+                const entry = chapObj[vNum];
+                if (!entry || seenSeq.has(entry.seq)) return;
+                seenSeq.add(entry.seq);
+
+                const hasGapBefore = prevSeq !== null && entry.seq !== prevSeq + 1;
+                prevSeq = entry.seq;
+
+                const spaceIdx = entry.raw.indexOf(" ");
+                const ref = spaceIdx !== -1 ? entry.raw.slice(0, spaceIdx) : `${abbr}${seg.chap}:${vNum}`;
+                const text = spaceIdx !== -1 ? entry.raw.slice(spaceIdx + 1) : entry.raw;
+
+                verses.push({
+                    chap: String(seg.chap),
+                    num: vNum,
+                    ref,
+                    text,
+                    raw: entry.raw,
+                    hasGapBefore
+                });
+            });
+        });
+
+        return verses;
     }
 
     static processScriptureLinks(text) {
@@ -349,14 +577,14 @@ class LectionaryEngine {
                     const url = this.buildFhlRwdUrl(book, expr);
                     return this.wrapScriptureAnchor(url, `${book}${spaceAfterBook}${expr}`) + trailingSuffix;
                 }
-			
+   
 
                 const semiTokens = expr.split(/(\s*;\s*)/);
                 const outParts = [];
                 let currChap = null;
                 let isFirstUnit = true;
-		  
-	  
+	
+   
 
                 semiTokens.forEach(tok => {
                     if (!tok) return;
@@ -369,21 +597,21 @@ class LectionaryEngine {
                     const grouped = [];
                     let bufText = "";
                     let bufHasCross = false;
-																									   
+																							  
 
                     for (let i = 0; i < commaItems.length; i += 2) {
                         const cItem = commaItems[i];
                         const sepBefore = i > 0 ? commaItems[i - 1] : "";
                         const isCrossItem = /\d+[a-z]?-\s*\d+:\d+/i.test(cItem);
                         const startsNewChap = i > 0 && cItem.includes(":");
-																									
-		   
-			   
-		
-			   
-	   
+																				  
+	 
 	  
-																									   
+  
+	  
+	
+   
+																							  
 
                         if (i === 0) {
                             bufText = cItem;
@@ -409,24 +637,24 @@ class LectionaryEngine {
                         const trimmed = val.replace(/[()\[\]]/g, "").trim();
                         const label = isFirstUnit ? `${book}${spaceAfterBook}${val}` : val;
                         isFirstUnit = false;
-		   
-																						  
-																		 
-		   
+	 
 																				 
 																							  
-		   
-																						  
-				  
-		   
-																									   
+	 
+																	 
 																				  
-																									
-		
-				  
+	 
+																				 
+	  
+	 
 																							  
-				
-	   
+																		 
+																				  
+  
+	  
+																				  
+	
+	
 
                         let url = "";
                         let m;
