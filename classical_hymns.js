@@ -521,16 +521,20 @@ class ClassicalHymnsManager {
         const baseTitle = title.split(" (")[0].trim();
         const ordinaryBucket = this.getOrdinaryBucketForTitle(baseTitle);
 
+		const isHolyDay = this.HOLY_DAY_RULES.some(rule =>
+            rule.titles.some(d => baseTitle === d || baseTitle.includes(d))
+        );
+
         const matched = this._hymns.filter(item => {
+            // 若當天為特定節日／主日，只顯示該節日專屬詩歌，不混入所屬大節期詩歌
+            if (isHolyDay) {
+                return item.holyDays.some(d => baseTitle === d || baseTitle.includes(d));
+            }
             // 1. 對應到大節期（將臨期、聖誕期、顯現期、預苦期、聖週、復活期、聖靈降臨期）
             if (season && item.seasons.includes(season)) {
                 return true;
             }
-            // 2. 對應到特定節日或主日（如棕枝主日、受難日、復活節、聖誕節、三一主日、諸聖日、基督君王主日等）
-            if (item.holyDays.some(d => baseTitle === d || baseTitle.includes(d))) {
-                return true;
-            }
-            // 3. 未對應到節期或節日的詩歌，平均分配到常年期各主日（常年期第 1～30 組經課）
+            // 2. 未對應到節期或節日的詩歌，平均分配到常年期各主日（常年期第 1～30 組經課）
             if (item.isUnmapped && season === "Ordinary Time" && ordinaryBucket >= 0) {
                 return item.ordinaryBucket === ordinaryBucket;
             }
