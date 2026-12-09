@@ -525,7 +525,7 @@ class ModernHymnsManager {
                 return true;
             }
             // 2. 未對應到節期或節日的詩歌，平均分配到常年期各主日（常年期第 1～30 組經課）
-            if (item.isUnmapped && season === "Ordinary Time" && ordinaryBucket >= 0) {
+            if (item.isOrdinaryPool && season === "Ordinary Time" && ordinaryBucket >= 0) {
                 return item.ordinaryBucket === ordinaryBucket;
             }
             return false;
