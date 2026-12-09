@@ -238,8 +238,35 @@
         activeBtn: null,
         activeKey: '',
         sessionId: 0,
-        utterance: null
+        utterance: null,
+        wakeLock: null
     };
+
+    async function acquireTtsWakeLock(sessionId) {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock || !navigator.wakeLock.request) return;
+        if (window._ttsState.wakeLock && !window._ttsState.wakeLock.released) return;
+        try {
+            const sentinel = await navigator.wakeLock.request('screen');
+            if (sessionId !== window._ttsState.sessionId || !window._ttsState.activeKey) {
+                try { await sentinel.release(); } catch (e) {}
+                return;
+            }
+            window._ttsState.wakeLock = sentinel;
+            sentinel.addEventListener('release', () => {
+                if (window._ttsState.wakeLock === sentinel) {
+                    window._ttsState.wakeLock = null;
+                }
+            });
+        } catch (e) {}
+    }
+
+    function releaseTtsWakeLock() {
+        const sentinel = window._ttsState.wakeLock;
+        window._ttsState.wakeLock = null;
+        if (sentinel) {
+            try { sentinel.release().catch(() => {}); } catch (e) {}
+        }
+    }
 
     function buildTtsButtonHTML(label, key) {
         return `<button type="button" class="tts-btn" data-tts-key="${key}" onclick="toggleSectionTts(this)" title="朗讀${label}" aria-label="朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}</button><span class="tts-status"></span>`;
@@ -271,6 +298,7 @@
         const hadActive = Boolean(window._ttsState.activeKey);
         window._ttsState.sessionId++;
         window._ttsState.utterance = null;
+        releaseTtsWakeLock();
         if ('speechSynthesis' in window) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
         }
@@ -339,6 +367,7 @@
         window._ttsState.activeKey = btnKey;
         const needLoadBible = !LectionaryEngine._bibleIndex;
         setTtsBtnVisual(btn, true, needLoadBible ? '載入經文中...' : '準備朗讀...', btnKey);
+        acquireTtsWakeLock(sessionId);
 
         // 首次動態載入 bible.js 前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
         if (needLoadBible) {
@@ -383,6 +412,7 @@
             if (sessionId !== window._ttsState.sessionId) return;
             window._ttsState.activeBtn = null;
             window._ttsState.activeKey = '';
+            releaseTtsWakeLock();
             setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
             return;
         }
@@ -391,6 +421,7 @@
         if (queue.length === 0) {
             window._ttsState.activeBtn = null;
             window._ttsState.activeKey = '';
+            releaseTtsWakeLock();
             setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
             return;
         }
@@ -403,6 +434,7 @@
                 window._ttsState.activeBtn = null;
                 window._ttsState.activeKey = '';
                 window._ttsState.utterance = null;
+                releaseTtsWakeLock();
                 return;
             }
             const item = queue[idx];
@@ -428,6 +460,7 @@
                 window._ttsState.activeBtn = null;
                 window._ttsState.activeKey = '';
                 window._ttsState.utterance = null;
+                releaseTtsWakeLock();
             };
 
             window._ttsState.utterance = utter;
@@ -440,6 +473,12 @@
             speakNext();
         }
     }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && window._ttsState.activeKey) {
+            acquireTtsWakeLock(window._ttsState.sessionId);
+        }
+    });
 
     window.addEventListener('pagehide', stopSectionTts);
 
