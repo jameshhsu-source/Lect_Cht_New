@@ -164,15 +164,15 @@ class ClassicalHymnsManager {
         return rows;
     }
 
-    // 確定性雜湊函式（讓未標節期的詩歌穩定分散到常年期各主日，重整頁面不會亂跳）
-    static hashString(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-            h ^= str.charCodeAt(i);
-            h = Math.imul(h, 16777619);
-        }
-        return h >>> 0;
-    }
+																													  
+							
+						   
+											  
+								   
+									   
+		 
+					   
+	 
 
     static classifySeasonAndDays(rawSeasonField) {
         const text = String(rawSeasonField || "").trim();
@@ -399,14 +399,14 @@ class ClassicalHymnsManager {
             }
         }
 
-        const totalBuckets = this.ORDINARY_PROPER_LABELS.length;
+																
         const items = [];
 
         for (const entry of dedupMap.values()) {
             const zhCombined = entry.zhList.join(" / ");
             const display = (entry.en && zhCombined) ? `${entry.en} (${zhCombined})` : (entry.en || zhCombined);
             const isUnmapped = entry.seasons.size === 0 && entry.holyDays.size === 0;
-            const ordinaryBucket = isUnmapped ? (this.hashString(entry.en || zhCombined) % totalBuckets) : -1;
+																											  
 
             items.push({
                 en: entry.en,
@@ -415,8 +415,8 @@ class ClassicalHymnsManager {
                 customLink: entry.customLink || null,
                 seasons: Array.from(entry.seasons),
                 holyDays: Array.from(entry.holyDays),
-                isUnmapped,
-                ordinaryBucket
+                isUnmapped
+							  
             });
         }
 
@@ -507,10 +507,47 @@ class ClassicalHymnsManager {
         return `<a href="${safeHref}"${extraAttrs} target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${safeText}</a>`;
     }
 
+    // 五大節期各主日清單（用於將該節期詩歌平均分配至各主日）
+    static SEASON_SUNDAY_MAP = {
+        "Advent": ["將臨期第一主日", "將臨期第二主日", "將臨期第三主日", "將臨期第四主日"],
+        "Christmas": ["聖誕期第一主日", "聖誕期第二主日"],
+        "Epiphany": ["顯現後第二主日", "顯現後第三主日", "顯現後第四主日", "顯現後第五主日", "顯現後第六主日", "顯現後第七主日", "顯現後第八主日"],
+        "Lent": ["預苦期第一主日", "預苦期第二主日", "預苦期第三主日", "預苦期第四主日", "預苦期第五主日"],
+        "Easter": ["復活期第二主日", "復活期第三主日", "復活期第四主日", "復活期第五主日", "復活期第六主日", "復活期第七主日"]
+    };
+
+    static getSeasonBucketInfo(season, title) {
+        const labels = this.SEASON_SUNDAY_MAP[season];
+        if (!labels) return null;
+        const idx = labels.indexOf(title);
+        if (idx === -1) return null;
+        return { index: idx, total: labels.length };
+    }
+
     static getOrdinaryBucketForTitle(title) {
         const m = String(title || "").match(/^常年期第([一二三四五六七八九十]+)組經課/);
         if (!m) return -1;
         return this.ORDINARY_PROPER_LABELS.indexOf(m[1]);
+    }
+
+    // 按歌名排序後輪流發牌（同主日內保留試算表原始上下順序）
+    static pickRoundRobin(pool, bucketIndex, totalBuckets) {
+        if (!pool || pool.length === 0 || bucketIndex < 0 || totalBuckets <= 0) return [];
+        const sorted = pool.slice().sort((a, b) => {
+            const rawA = a.en || a.zh || a.display || "";
+            const rawB = b.en || b.zh || b.display || "";
+            const ka = rawA.toLowerCase();
+            const kb = rawB.toLowerCase();
+            if (ka !== kb) return ka < kb ? -1 : 1;
+            return rawA < rawB ? -1 : (rawA > rawB ? 1 : 0);
+        });
+        if (sorted.length < totalBuckets) {
+            return [sorted[bucketIndex % sorted.length]];
+        }
+        const pickedSet = new Set(
+            sorted.filter((_, idx) => (idx % totalBuckets) === bucketIndex)
+        );
+        return pool.filter(item => pickedSet.has(item));
     }
 
     static getHymnsForEvent(dataItem) {
@@ -525,18 +562,42 @@ class ClassicalHymnsManager {
             rule.titles.some(d => baseTitle === d || baseTitle.includes(d))
         );
 
+        // 若當天為特定節日／主日，只顯示該節日專屬詩歌，不混入所屬大節期詩歌
+        if (isHolyDay) {
+            const holyMatched = this._hymns.filter(item =>
+                item.holyDays.some(d => baseTitle === d || baseTitle.includes(d))
+            );
+            return holyMatched.map(item => this.wrapYtLink(item.display, item.customLink));
+        }
+
+        // 將臨期、聖誕期、顯現期、預苦期、復活期：按歌名排序後輪流分配至各主日
+        const seasonBucket = this.getSeasonBucketInfo(season, baseTitle);
+        if (seasonBucket) {
+            const seasonPool = this._hymns.filter(item => item.seasons.includes(season));
+            const pickedItems = this.pickRoundRobin(seasonPool, seasonBucket.index, seasonBucket.total);
+            return pickedItems.map(item => this.wrapYtLink(item.display, item.customLink));
+        }
+
+        const ordinaryPickedSet = (season === "Ordinary Time" && ordinaryBucket >= 0)
+            ? new Set(this.pickRoundRobin(
+                this._hymns.filter(item => item.isUnmapped),
+                ordinaryBucket,
+                this.ORDINARY_PROPER_LABELS.length
+            ))
+            : null;
+
         const matched = this._hymns.filter(item => {
-            // 若當天為特定節日／主日，只顯示該節日專屬詩歌，不混入所屬大節期詩歌
-            if (isHolyDay) {
-                return item.holyDays.some(d => baseTitle === d || baseTitle.includes(d));
-            }
-            // 1. 對應到大節期（將臨期、聖誕期、顯現期、預苦期、聖週、復活期、聖靈降臨期）
+            // 1. 其他未分桶的大節期（如聖週平日）
+							
+																						 
+			 
+																																										
             if (season && item.seasons.includes(season)) {
                 return true;
             }
             // 2. 未對應到節期或節日的詩歌，平均分配到常年期各主日（常年期第 1～30 組經課）
-            if (item.isUnmapped && season === "Ordinary Time" && ordinaryBucket >= 0) {
-                return item.ordinaryBucket === ordinaryBucket;
+            if (item.isUnmapped && ordinaryPickedSet) {
+                return ordinaryPickedSet.has(item);
             }
             return false;
         });
