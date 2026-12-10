@@ -836,14 +836,46 @@
         return hadActive && hadSpoken;
     }
 
+    // 頁面載入時先喚醒瀏覽器語音清單，確保線上高音質語音來得及載入
+    if ('speechSynthesis' in window) {
+        try {
+            window.speechSynthesis.getVoices();
+            if (typeof window.speechSynthesis.addEventListener === 'function') {
+                window.speechSynthesis.addEventListener('voiceschanged', () => {
+                    window.speechSynthesis.getVoices();
+                });
+            }
+        } catch (e) {}
+    }
+																															 
     function pickZhVoice() {
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
-        return voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
-               voices.find(v => /^zh[-_](HK|Hant)/i.test(v.lang)) ||
-               voices.find(v => /^zh/i.test(v.lang)) ||
-               voices.find(v => /chinese|mandarin|中文/i.test(v.name)) ||
-               null;
+        const zhVoices = voices.filter(v =>
+            /^zh[-_](TW|HK|Hant)/i.test(v.lang) ||
+            /^zh/i.test(v.lang) ||
+            /chinese|mandarin|中文|國語/i.test(v.name)
+        );
+        if (zhVoices.length === 0) return null;
+
+        const scoreVoice = (v) => {
+            let s = 0;
+            const lang = v.lang || '';
+            const name = v.name || '';
+            // 1. 優先台灣繁體口音
+            if (/^zh[-_]TW/i.test(lang) || /Taiwan|臺灣|台灣/i.test(name)) s += 100;
+            else if (/^zh[-_](HK|Hant)/i.test(lang)) s += 40;
+            // 2. 優先 AI 神經網路與高音質語音（Edge 的 Natural、Apple 的 Enhanced/Premium）
+            if (/Natural|Neural/i.test(name)) s += 50;
+            if (/Online|Premium|Enhanced|高音質|進階|Siri/i.test(name)) s += 25;
+            // 3. 次選 Chrome 的 Google 線上語音（避開 Windows 舊版離線 Hanhan/Yating）
+            if (/Google/i.test(name)) s += 20;
+            // 4. 同分時優先微軟曉臻（女聲，讀經語氣較溫和自然）
+            if (/HsiaoChen|曉臻/i.test(name)) s += 5;
+            return s;
+        };
+
+        return zhVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
     }
 
     function collectSectionReadingUnits(dataListEl) {
