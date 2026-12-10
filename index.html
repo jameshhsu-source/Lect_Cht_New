@@ -36,7 +36,8 @@
         a { color: #2563eb; text-decoration: none; word-break: break-all; }
         .hymn-list { margin-top: 5px; }
         .hymn-list ul { list-style: none; padding-left: 0px; margin: 5px 0; }
-        .hymn-list li { margin-bottom: 4px; }
+        .hymn-list li { margin-bottom: 4px; word-break: normal; overflow-wrap: break-word; }
+        .hymn-list a { word-break: normal; overflow-wrap: break-word; }
 
         /* 讓有顏色的節期標籤滑鼠移上去時有手指圖示，並移除連結的底線 */
         .season-badge-link {
@@ -177,7 +178,7 @@
             gap: 12px;
         }
         .tts-overlay-back {
-            color: #2563eb;
+            color: #000000;
             text-decoration: underline;
             font-weight: 600;
             font-size: 0.95rem;
@@ -185,7 +186,7 @@
             flex-shrink: 0;
         }
         .tts-overlay-back:hover {
-            color: #1d4ed8;
+            color: #334155;
         }
         .tts-overlay-meta {
             flex: 1;
@@ -326,6 +327,78 @@
         .tts-verse-item.active .tts-verse-num {
             color: #b45309;
         }
+        .bilingual-web-line {
+            margin-top: 2px;
+            font-size: 0.94rem;
+            line-height: 1.55;
+            color: #475569;
+            font-style: italic;
+        }
+        .bilingual-share-bar {
+            max-width: 600px;
+            margin: 8px auto 0;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .bilingual-share-bar.open {
+            display: flex;
+        }
+        .bilingual-share-hint {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.82rem;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bilingual-share-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .bilingual-clear-btn {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .bilingual-clear-btn:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        .bilingual-copy-btn {
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .bilingual-copy-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+        .bilingual-copy-btn.copied {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
     </style>
 </head>
 <body>
@@ -362,6 +435,13 @@
             <div id="ttsOverlayMeta" class="tts-overlay-meta"></div>
             <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" aria-pressed="false" onclick="togglePauseTts()">暫停</button>
         </div>
+        <div id="bilingualShareBar" class="bilingual-share-bar">
+            <span id="bilingualShareLabel" class="bilingual-share-hint"></span>
+            <div class="bilingual-share-actions">
+                <button type="button" id="bilingualClearBtn" class="bilingual-clear-btn" style="display: none;" onmousedown="event.preventDefault()" onclick="clearBilingualSelection()">重選</button>
+                <button type="button" id="bilingualCopyBtn" class="bilingual-copy-btn" onmousedown="event.preventDefault()" onclick="copySelectedBilingualVerse()">複製經文</button>
+            </div>
+        </div>
     </div>
     <div id="ttsOverlayBody" class="tts-overlay-body">
         <div id="ttsOverlayContent" class="tts-overlay-content"></div>
@@ -395,27 +475,296 @@
 
     window._currentDailyReading = null;
 
+    window._bilingualWebEnabled = false;
+    const _webVerseCache = new Map();
+    const _webBookOrder = [
+        "創世記", "出埃及記", "利未記", "民數記", "申命記",
+        "約書亞記", "士師記", "路得記", "撒母耳記上", "撒母耳記下",
+        "列王紀上", "列王紀下", "歷代志上", "歷代志下", "以斯拉記",
+        "尼希米記", "以斯帖記", "約伯記", "詩篇", "箴言",
+        "傳道書", "雅歌", "以賽亞書", "耶利米書", "耶利米哀歌",
+        "以西結書", "但以理書", "何西阿書", "約珥書", "阿摩司書",
+        "俄巴底亞書", "約拿書", "彌迦書", "那鴻書", "哈巴谷書",
+        "西番雅書", "哈該書", "撒迦利亞書", "瑪拉基書",
+        "馬太福音", "馬可福音", "路加福音", "約翰福音", "使徒行傳",
+        "羅馬書", "哥林多前書", "哥林多後書", "加拉太書", "以弗所書",
+        "腓立比書", "歌羅西書", "帖撒羅尼迦前書", "帖撒羅尼迦後書", "提摩太前書",
+        "提摩太後書", "提多書", "腓利門書", "希伯來書", "雅各書",
+        "彼得前書", "彼得後書", "約翰一書", "約翰二書", "約翰三書",
+        "猶大書", "啟示錄"
+    ];
+    const _webBookEnNames = [
+        "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
+        "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel",
+        "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra",
+        "Nehemiah", "Esther", "Job", "Psalms", "Proverbs",
+        "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations",
+        "Ezekiel", "Daniel", "Hosea", "Joel", "Amos",
+        "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk",
+        "Zephaniah", "Haggai", "Zechariah", "Malachi",
+        "Matthew", "Mark", "Luke", "John", "Acts",
+        "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians",
+        "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy",
+        "2 Timothy", "Titus", "Philemon", "Hebrews", "James",
+        "1 Peter", "2 Peter", "1 John", "2 John", "3 John",
+        "Jude", "Revelation"
+    ];
+    const _webBookAbbrevs = [
+        "創", "出", "利", "民", "申",
+        "書", "士", "得", "撒上", "撒下",
+        "王上", "王下", "代上", "代下", "拉",
+        "尼", "斯", "伯", "詩", "箴",
+        "傳", "歌", "賽", "耶", "哀",
+        "結", "但", "何", "珥", "摩",
+        "俄", "拿", "彌", "鴻", "哈",
+        "番", "該", "亞", "瑪",
+        "太", "可", "路", "約", "徒",
+        "羅", "林前", "林後", "加", "弗",
+        "腓", "西", "帖前", "帖後", "提前",
+        "提後", "多", "門", "來", "雅",
+        "彼前", "彼後", "約一", "約二", "約三",
+        "猶", "啟"
+    ];
+    const _webBookMap = new Map(_webBookOrder.map((zh, i) => [zh, { index: i + 1, en: _webBookEnNames[i] }]));
+    const _cuvAbbrevToFullMap = new Map(_webBookAbbrevs.map((ab, i) => [ab, _webBookOrder[i]]));
+    window._bilingualSelectedSet = new Set();
+    window._bilingualLastClickedIdx = null;
+
+    function isBilingualWebOn() {
+        return Boolean(window._bilingualWebEnabled);
+    }
+
+    function getCopyBtnDefaultLabel() {
+        return isBilingualWebOn() ? '複製中英對照' : '複製經文';
+    }
+
     function syncMultiVersionBtn() {
         const btn = document.getElementById('multiVerToggleBtn');
-        if (!btn || typeof LectionaryEngine === 'undefined' || !LectionaryEngine.isMultiVersionEnabled) return;
-        const on = LectionaryEngine.isMultiVersionEnabled();
+        if (!btn) return;
+        const on = isBilingualWebOn();
         btn.classList.toggle('active', on);
         btn.setAttribute('aria-pressed', String(on));
     }
 
     function toggleMultiVersion() {
         stopSectionTts();
-        if (typeof LectionaryEngine === 'undefined' || !LectionaryEngine.setMultiVersionEnabled) return;
-        const nextState = !LectionaryEngine.isMultiVersionEnabled();
-        LectionaryEngine.setMultiVersionEnabled(nextState);
+        window._bilingualWebEnabled = !isBilingualWebOn();
         syncMultiVersionBtn();
+    }
 
-        const resEl = document.getElementById('resultContent');
-        if (resEl && resEl.innerHTML.trim() !== '' && window._lastRenderedArgs && window._lastRenderedArgs.targetDateObj) {
-            const alertBox = document.getElementById('alertBox');
-            const prevAlertDisplay = alertBox ? alertBox.style.display : 'none';
-            findClosestData(getLocalDateString(window._lastRenderedArgs.targetDateObj));
-            if (alertBox) alertBox.style.display = prevAlertDisplay;
+    const _webLocalScriptPromise = null;
+
+    function loadLocalWebBibleData() {
+        if (window.WEB_BIBLE_DATA && typeof window.WEB_BIBLE_DATA === 'object') {
+            return Promise.resolve(window.WEB_BIBLE_DATA);
+        }
+        if (window._webLocalScriptPromise) {
+            return window._webLocalScriptPromise;
+        }
+        window._webLocalScriptPromise = new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = 'web_bible.js';
+            script.onload = () => {
+                resolve(window.WEB_BIBLE_DATA && typeof window.WEB_BIBLE_DATA === 'object' ? window.WEB_BIBLE_DATA : null);
+            };
+            script.onerror = () => {
+                window._webLocalScriptPromise = null;
+                resolve(null);
+            };
+            document.head.appendChild(script);
+        });
+        return window._webLocalScriptPromise;
+    }
+
+    async function fetchWebChapterVerses(bookZh, chapNum) {
+        const info = _webBookMap.get(bookZh);
+        if (!info || !chapNum) return null;
+        const key = `${info.index}:${chapNum}`;
+        if (_webVerseCache.has(key)) return _webVerseCache.get(key);
+
+        const data = await loadLocalWebBibleData();
+        const bookData = data ? (data[bookZh] || data[info.en] || data[String(info.index)]) : null;
+        const rawChap = bookData ? (bookData[String(chapNum)] || bookData[Number(chapNum)]) : null;
+        if (!rawChap) return null;
+
+        const verseMap = new Map();
+        if (Array.isArray(rawChap)) {
+            rawChap.forEach((txt, idx) => {
+                if (typeof txt === 'string' && txt.trim()) {
+                    verseMap.set(idx + 1, txt.replace(/\s+/g, ' ').trim());
+                }
+            });
+        } else if (typeof rawChap === 'object') {
+            Object.entries(rawChap).forEach(([vKey, txt]) => {
+                const vNum = Number(vKey);
+                if (!Number.isNaN(vNum) && typeof txt === 'string' && txt.trim()) {
+                    verseMap.set(vNum, txt.replace(/\s+/g, ' ').trim());
+                }
+            });
+        }
+
+        if (verseMap.size === 0) return null;
+        const result = { enBook: info.en, verses: verseMap };
+        _webVerseCache.set(key, result);
+        return result;
+    }
+
+    function resolveFullChineseBookName(bookOrAbbrev) {
+        const raw = String(bookOrAbbrev || '').trim();
+        if (!raw) return '';
+        if (_webBookMap.has(raw)) return raw;
+        if (_cuvAbbrevToFullMap.has(raw)) return _cuvAbbrevToFullMap.get(raw);
+        return raw;
+    }
+
+    function buildBookVerseRangeExpr(dedupItems) {
+        if (!dedupItems || dedupItems.length === 0) return '';
+        const segments = [];
+        let segStart = dedupItems[0];
+        let segEnd = dedupItems[0];
+
+        for (let i = 1; i < dedupItems.length; i++) {
+            const cur = dedupItems[i];
+            const sameChapConsec = (
+                cur.chap === segEnd.chap &&
+                typeof cur.verseNum === 'number' &&
+                typeof segEnd.verseNum === 'number' &&
+                cur.verseNum === segEnd.verseNum + 1
+            );
+            const crossChapConsec = (
+                typeof cur.chap === 'number' &&
+                typeof segEnd.chap === 'number' &&
+                cur.chap === segEnd.chap + 1 &&
+                cur.verseNum === 1 &&
+                cur.unitIdx !== undefined &&
+                cur.unitIdx === segEnd.unitIdx &&
+                typeof cur.verseSeq === 'number' &&
+                typeof segEnd.verseSeq === 'number' &&
+                cur.verseSeq === segEnd.verseSeq + 1
+            );
+            if (sameChapConsec || crossChapConsec) {
+                segEnd = cur;
+            } else {
+                segments.push([segStart, segEnd]);
+                segStart = cur;
+                segEnd = cur;
+            }
+        }
+        segments.push([segStart, segEnd]);
+
+        let out = '';
+        let lastChap = null;
+        segments.forEach(([s, e]) => {
+            if (s.chap === e.chap) {
+                const vPart = (s.verseNum === e.verseNum || e.verseNum === null)
+                    ? `${s.verseNum ?? ''}`
+                    : `${s.verseNum}-${e.verseNum}`;
+                if (lastChap === s.chap && vPart) {
+                    out += `,${vPart}`;
+                } else {
+                    if (out) out += ';';
+                    out += vPart ? `${s.chap}:${vPart}` : `${s.chap}`;
+                }
+                lastChap = e.chap;
+            } else {
+                if (out) out += ';';
+                out += `${s.chap}:${s.verseNum}-${e.chap}:${e.verseNum}`;
+                lastChap = e.chap;
+            }
+        });
+        return out;
+    }
+
+    function groupAndDedupBilingualItems(items) {
+        const bookOrder = [];
+        const byBook = new Map();
+        (items || []).forEach(it => {
+            if (!it || !it.isVerse) return;
+            const fullBook = resolveFullChineseBookName(it.book || (String(it.label || '').match(/^([^\d:]+)/) || [])[1]);
+            if (!fullBook) return;
+            if (!byBook.has(fullBook)) {
+                bookOrder.push(fullBook);
+                byBook.set(fullBook, []);
+            }
+            byBook.get(fullBook).push(Object.assign({}, it, { fullBook }));
+        });
+
+        return bookOrder.map(fullBook => {
+            const sorted = byBook.get(fullBook).slice().sort((a, b) => {
+                const cDiff = (a.chap || 0) - (b.chap || 0);
+                if (cDiff !== 0) return cDiff;
+                return (a.verseNum || 0) - (b.verseNum || 0);
+            });
+            const seen = new Set();
+            const dedup = [];
+            sorted.forEach(it => {
+                const k = `${it.chap}:${it.verseNum}`;
+                if (!seen.has(k)) {
+                    seen.add(k);
+                    dedup.push(it);
+                }
+            });
+            return { fullBook, items: dedup, expr: buildBookVerseRangeExpr(dedup) };
+        });
+    }
+
+    function summarizeBilingualItemsRef(items) {
+        const groups = groupAndDedupBilingualItems(items);
+        if (groups.length === 0) return '';
+        return groups.map(g => `${g.fullBook}${g.expr}`).join('、');
+    }
+
+    function formatBilingualItemsShareText(items) {
+        const groups = groupAndDedupBilingualItems(items);
+        if (groups.length === 0) return '';
+
+        const blocks = groups.map(g => {
+            const zhRef = `${g.fullBook}${g.expr}`;
+            const bInfo = _webBookMap.get(g.fullBook);
+            const enBookCompact = bInfo
+                ? (bInfo.en === 'Psalms' ? 'Psalm' : bInfo.en.replace(/\s+/g, ''))
+                : g.fullBook;
+            const enRef = `${enBookCompact}${g.expr}`;
+
+            const zhText = g.items.map(it => String(it.text || '').trim()).filter(Boolean).join('');
+            const enTexts = isBilingualWebOn()
+                ? g.items.map(it => String(it.webText || '').trim()).filter(Boolean)
+                : [];
+
+            const zhLine = `${zhText}(${zhRef} 和合本)`;
+            if (enTexts.length > 0) {
+   
+                return `${zhLine}\n${enTexts.join(' ')}(${enRef} WEB)`;
+            }
+            return zhLine;
+        });
+
+        return blocks.join('\n\n');
+
+   
+    }
+
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopyText(text));
+        }
+        return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function fallbackCopyText(text) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        } catch (e) {
+            return false;
         }
     }
 
@@ -683,12 +1032,24 @@
         const contentEl = document.getElementById('ttsOverlayContent');
         const metaEl = document.getElementById('ttsOverlayMeta');
         const pauseBtn = document.getElementById('ttsPauseResumeBtn');
+        const shareBar = document.getElementById('bilingualShareBar');
+        const clearBtn = document.getElementById('bilingualClearBtn');
+        const copyBtn = document.getElementById('bilingualCopyBtn');
+        window._bilingualSelectedSet.clear();
+        window._bilingualLastClickedIdx = null;
         if (overlay) overlay.classList.remove('open');
         if (contentEl) {
             contentEl.innerHTML = '';
             contentEl.classList.remove('tts-interactive');
         }
         if (metaEl) metaEl.textContent = '';
+        if (shareBar) shareBar.classList.remove('open');
+        if (clearBtn) clearBtn.style.display = 'none';
+        if (copyBtn) {
+            delete copyBtn.dataset.feedback;
+            copyBtn.textContent = getCopyBtnDefaultLabel();
+            copyBtn.classList.remove('copied');
+        }
         if (pauseBtn) {
             pauseBtn.style.display = 'none';
             pauseBtn.classList.remove('paused');
@@ -712,13 +1073,27 @@
             try { window.speechSynthesis.cancel(); } catch (e) {}
         }
         releaseTtsWakeLock();
+        window._bilingualSelectedSet.clear();
+        window._bilingualLastClickedIdx = null;
         const item = st.queue[st.currentIdx];
         if (item) {
             saveTtsSectionProgress(st.activeDateKey, st.activeKey, st.currentIdx, item.label);
             const pausedStatus = `已暫停：${item.label}`;
             st.activeBtn = setTtsBtnVisual(st.activeBtn, true, pausedStatus, st.activeKey);
             updateTtsOverlayProgress(pausedStatus, item.domId, false);
+		  
+												 
+									 
+																																				   
+										 
+													   
+													   
+	 
+			  
+			 
+											  
         }
+        syncBilingualShareBar();
         syncTtsPauseBtnVisual();
     }
 
@@ -726,9 +1101,18 @@
         const st = window._ttsState;
         if (!('speechSynthesis' in window)) return;
         if (!st.activeKey || !st.queue || st.queue.length === 0 || !st.isPaused) return;
+        if (window._bilingualSelectedSet.size > 0) {
+            const firstSel = Array.from(window._bilingualSelectedSet).sort((a, b) => a - b)[0];
+            if (typeof firstSel === 'number' && firstSel >= 0 && firstSel < st.queue.length) {
+                st.currentIdx = firstSel;
+            }
+            window._bilingualSelectedSet.clear();
+            window._bilingualLastClickedIdx = null;
+        }
         st.isPaused = false;
         st.hasSpoken = true;
         syncTtsPauseBtnVisual();
+        syncBilingualShareBar();
         acquireTtsWakeLock(st.sessionId);
         if (typeof st.speakAtFn === 'function') {
             st.speakAtFn(st.currentIdx, false, false);
@@ -761,6 +1145,7 @@
                 } else {
                     updateTtsOverlayProgress(item.label, item.domId, false);
                 }
+                syncBilingualShareBar();
             }
             return;
         }
@@ -787,11 +1172,14 @@
         syncTtsPauseBtnVisual();
         acquireTtsWakeLock(st.sessionId);
 
+        window._bilingualSelectedSet.clear();
+        window._bilingualLastClickedIdx = null;
         const item = st.queue[targetIdx];
         if (item) {
             saveTtsSectionProgress(st.activeDateKey, st.activeKey, targetIdx, item.label);
             st.activeBtn = setTtsBtnVisual(st.activeBtn, true, `朗讀中：${item.label}`, st.activeKey);
             updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, true, false);
+            syncBilingualShareBar();
         }
 
         if (typeof st.speakAtFn === 'function') {
@@ -922,7 +1310,7 @@
         if (units.length === 0) {
             if (autoPlay) {
                 setTtsBtnVisual(btn, false, '無可朗讀之和合本經文', btnKey);
-            } else if (options.fallbackHref) {
+            } else if (!isBilingualWebOn() && options.fallbackHref) {
                 window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
@@ -997,8 +1385,11 @@
             let exactDivTarget = null;
             let sameDivBookTarget = null;
             let fallbackBookTarget = null;
+            let verseSeq = 0;
+            let unitIdx = 0;
 
             for (const u of units) {
+                unitIdx++;
                 if (u.type === 'cue') {
                     const cueId = `tts-node-${sessionId}-${++nodeSeq}`;
                     const cueIdx = queue.length;
@@ -1033,7 +1424,22 @@
                         lastChap = v.chap;
                     }
                     const verseQueueIdx = queue.length;
-                    queue.push({ text: v.text, label: v.ref, domId: verseId });
+                    const vColonMatch = String(v.ref || '').match(/:(\d+)/);
+                    const vTailMatch = String(shortNum || '').match(/(\d+)\s*$/);
+                    const parsedVerseNum = (typeof v.verse === 'number' && !Number.isNaN(v.verse))
+                        ? v.verse
+                        : (vColonMatch ? Number(vColonMatch[1]) : (vTailMatch ? Number(vTailMatch[1]) : null));
+                    queue.push({
+                        text: v.text,
+                        label: v.ref,
+                        domId: verseId,
+                        isVerse: true,
+                        book: u.book,
+                        chap: Number(v.chap),
+                        verseNum: parsedVerseNum,
+                        unitIdx: unitIdx,
+                        verseSeq: ++verseSeq
+                    });
 
                     htmlParts.push(
                         `<div id="${verseId}" class="tts-verse-item" data-tts-idx="${verseQueueIdx}"><span class="tts-verse-num">${escapeTtsHtml(shortNum)}</span> <span>${escapeTtsHtml(v.text)}</span></div>`
@@ -1060,6 +1466,48 @@
                 }
             }
             jumpTarget = exactDivTarget || sameDivBookTarget || fallbackBookTarget;
+
+            if (isBilingualWebOn()) {
+                const chapSets = new Map();
+                queue.forEach(q => {
+                    if (!q || !q.isVerse || !q.book || !q.chap) return;
+                    if (!chapSets.has(q.book)) chapSets.set(q.book, new Set());
+                    chapSets.get(q.book).add(q.chap);
+                });
+                const chapDataMap = new Map();
+                const tasks = [];
+                chapSets.forEach((chapSet, bName) => {
+                    chapSet.forEach(cNum => {
+                        tasks.push(
+                            fetchWebChapterVerses(bName, cNum).then(data => {
+                                if (data) chapDataMap.set(`${bName}:${cNum}`, data);
+                            })
+                        );
+                    });
+                });
+                await Promise.all(tasks);
+                if (sessionId !== window._ttsState.sessionId) return;
+
+                queue.forEach(q => {
+                    if (!q || !q.isVerse) return;
+                    const chData = chapDataMap.get(`${q.book}:${q.chap}`);
+                    const enVerse = chData && chData.verses ? (chData.verses.get(q.verseNum) || '') : '';
+                    q.webText = enVerse;
+                    if (enVerse && q.domId) {
+                        for (let idx = htmlParts.length - 1; idx >= 0; idx--) {
+                            if (htmlParts[idx].includes(`id="${q.domId}"`)) {
+                                htmlParts[idx] = htmlParts[idx].replace(
+                                    '</div>',
+                                    `<div class="bilingual-web-line">${escapeTtsHtml(enVerse)}</div></div>`
+                                );
+                                break;
+                            }
+                        }
+                    }
+                });
+
+
+            }
         } catch (err) {
             if (sessionId !== window._ttsState.sessionId) return;
             window._ttsState.activeBtn = null;
@@ -1080,7 +1528,7 @@
                 setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
 	 
 		  
-            } else if (options.fallbackHref) {
+            } else if (!isBilingualWebOn() && options.fallbackHref) {
                 window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
@@ -1106,7 +1554,7 @@
                 setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
 	 
 		  
-            } else if (options.fallbackHref) {
+            } else if (!isBilingualWebOn() && options.fallbackHref) {
                 window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
@@ -1192,6 +1640,7 @@
             saveTtsSectionProgress(dateKey, btnKey, targetIdx, item.label);
             window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
             updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, true, instantScroll);
+            syncBilingualShareBar();
 
             const launchUtter = () => {
                 if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
@@ -1227,10 +1676,13 @@
             }
         };
 
+        window._bilingualSelectedSet.clear();
+        window._bilingualLastClickedIdx = null;
         window._ttsState.queue = queue;
         window._ttsState.currentIdx = startIdx;
         window._ttsState.speakAtFn = speakAt;
         syncTtsPauseBtnVisual();
+        syncBilingualShareBar();
 
         // 點擊經文章節進入：一開始不朗讀，直接定位至點擊的章節段落，其餘上方按鈕與點節朗讀操作完全一致
         if (!autoPlay) {
@@ -1253,6 +1705,216 @@
         }
 
         speakAt(startIdx, startIdx > 0, Boolean(options.hadPrevActive && !needLoadBible));
+    }
+
+    function syncBilingualShareBar() {
+        const shareBar = document.getElementById('bilingualShareBar');
+        const labelEl = document.getElementById('bilingualShareLabel');
+        const clearBtn = document.getElementById('bilingualClearBtn');
+        const copyBtn = document.getElementById('bilingualCopyBtn');
+        const st = window._ttsState;
+																									 
+        if (!shareBar) return;
+
+        const canSelect = Boolean(st && st.activeKey && st.isPaused && Array.isArray(st.queue) && st.queue.length > 0);
+        const sortedIndices = canSelect && window._bilingualSelectedSet.size > 0
+            ? Array.from(window._bilingualSelectedSet).sort((a, b) => a - b)
+            : [];
+        const selectedItems = sortedIndices.map(i => st.queue[i]).filter(q => q && q.isVerse);
+        const hasSelection = selectedItems.length > 0;
+
+        shareBar.classList.toggle('open', hasSelection);
+        if (copyBtn && copyBtn.dataset.feedback !== '1') {
+            copyBtn.textContent = getCopyBtnDefaultLabel();
+        }
+        if (!hasSelection) {
+            if (labelEl) labelEl.textContent = '';
+            if (clearBtn) clearBtn.style.display = 'none';
+            return;
+        }
+
+        if (labelEl) {
+																								 
+																																				   
+            const refSummary = summarizeBilingualItemsRef(selectedItems);
+            labelEl.textContent = selectedItems.length > 1
+                ? `已選 ${selectedItems.length} 節：${refSummary}`
+                : `已選：${refSummary}`;
+																 
+				   
+        }
+
+        if (clearBtn) clearBtn.style.display = 'inline-flex';
+						   
+								   
+																   
+														 
+											  
+						  
+				 
+			 
+											 
+																			
+														 
+				
+																		 
+		 
+    }
+
+    function renderBilingualSelectionVisuals() {
+        const st = window._ttsState;
+        const contentEl = document.getElementById('ttsOverlayContent');
+        const metaEl = document.getElementById('ttsOverlayMeta');
+        if (contentEl) {
+            contentEl.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+            window._bilingualSelectedSet.forEach(idx => {
+                const q = st.queue && st.queue[idx];
+                if (q && q.domId) {
+                    const el = document.getElementById(q.domId);
+                    if (el) el.classList.add('active');
+                }
+            });
+        }
+        if (window._bilingualSelectedSet.size > 0) {
+            const sorted = Array.from(window._bilingualSelectedSet).sort((a, b) => a - b);
+            st.currentIdx = sorted[0];
+            const firstItem = st.queue[sorted[0]];
+            if (firstItem) {
+                if (st.hasSpoken) {
+                    saveTtsSectionProgress(st.activeDateKey, st.activeKey, sorted[0], firstItem.label);
+                    const pausedStatus = `已暫停：${firstItem.label}`;
+                    st.activeBtn = setTtsBtnVisual(st.activeBtn, true, pausedStatus, st.activeKey);
+                    if (metaEl) {
+                        const prefix = st.activeLabel ? `${st.activeLabel}｜` : '';
+                        metaEl.textContent = `${prefix}${pausedStatus}`;
+                    }
+                } else if (metaEl) {
+                    metaEl.textContent = st.activeLabel || '';
+                }
+            }
+        } else if (metaEl && !st.hasSpoken) {
+            metaEl.textContent = st.activeLabel || '';
+        }
+        syncBilingualShareBar();
+    }
+
+    function toggleBilingualVerseSelection(targetIdx, isShift = false) {
+        const st = window._ttsState;
+        if (!st || !st.activeKey || !Array.isArray(st.queue) || targetIdx < 0 || targetIdx >= st.queue.length) return;
+        const item = st.queue[targetIdx];
+        if (!item || !item.isVerse) {
+            window._bilingualSelectedSet.clear();
+            window._bilingualLastClickedIdx = null;
+            jumpToTtsIndex(targetIdx);
+            return;
+        }
+
+        if (isShift && typeof window._bilingualLastClickedIdx === 'number' && window._bilingualLastClickedIdx >= 0) {
+            const lo = Math.min(window._bilingualLastClickedIdx, targetIdx);
+            const hi = Math.max(window._bilingualLastClickedIdx, targetIdx);
+            for (let i = lo; i <= hi; i++) {
+                if (st.queue[i] && st.queue[i].isVerse) {
+                    window._bilingualSelectedSet.add(i);
+                }
+            }
+        } else if (window._bilingualSelectedSet.has(targetIdx)) {
+            window._bilingualSelectedSet.delete(targetIdx);
+        } else {
+            window._bilingualSelectedSet.add(targetIdx);
+        }
+        window._bilingualLastClickedIdx = targetIdx;
+        renderBilingualSelectionVisuals();
+    }
+
+    function clearBilingualSelection() {
+        window._bilingualSelectedSet.clear();
+        window._bilingualLastClickedIdx = null;
+        renderBilingualSelectionVisuals();
+    }
+
+    function getDragSelectedBilingualItems() {
+        const st = window._ttsState;
+        const contentEl = document.getElementById('ttsOverlayContent');
+        if (!contentEl || !st || !Array.isArray(st.queue) || !window.getSelection) return [];
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0 || !String(sel).trim()) return [];
+        const items = [];
+        const verseEls = contentEl.querySelectorAll('.tts-verse-item[data-tts-idx]');
+        verseEls.forEach(el => {
+            for (let rIdx = 0; rIdx < sel.rangeCount; rIdx++) {
+                const r = sel.getRangeAt(rIdx);
+                if (!r.intersectsNode(el)) continue;
+                try {
+                    const elRange = document.createRange();
+                    elRange.selectNodeContents(el);
+                    const clip = r.cloneRange();
+                    if (clip.compareBoundaryPoints(Range.START_TO_START, elRange) < 0) {
+                        clip.setStart(elRange.startContainer, elRange.startOffset);
+                    }
+                    if (clip.compareBoundaryPoints(Range.END_TO_END, elRange) > 0) {
+                        clip.setEnd(elRange.endContainer, elRange.endOffset);
+                    }
+                    if (String(clip.toString() || '').trim().length > 0) {
+                        const qIdx = Number(el.getAttribute('data-tts-idx'));
+                        if (!Number.isNaN(qIdx) && st.queue[qIdx] && st.queue[qIdx].isVerse) {
+                            items.push(st.queue[qIdx]);
+                            break;
+                        }
+                    }
+                } catch (e) {}
+            }
+        });
+        return items;
+    }
+
+    async function copySelectedBilingualVerse() {
+        const st = window._ttsState;
+        const copyBtn = document.getElementById('bilingualCopyBtn');
+        if (!st || !Array.isArray(st.queue) || st.queue.length === 0) return;
+
+        let targetItems = getDragSelectedBilingualItems();
+        if (targetItems.length === 0 && window._bilingualSelectedSet.size > 0) {
+            const sorted = Array.from(window._bilingualSelectedSet).sort((a, b) => a - b);
+            targetItems = sorted.map(i => st.queue[i]).filter(q => q && q.isVerse);
+        }
+        if (targetItems.length === 0 && !st.isPaused) {
+            for (let i = st.currentIdx; i < st.queue.length; i++) {
+                if (st.queue[i] && st.queue[i].isVerse) {
+                    targetItems = [st.queue[i]];
+                    break;
+                }
+            }
+        }
+
+			 
+        if (targetItems.length === 0) {
+            if (copyBtn) {
+                copyBtn.dataset.feedback = '1';
+                copyBtn.textContent = '請先點選經文';
+                setTimeout(() => {
+                    if (copyBtn.isConnected) {
+                        delete copyBtn.dataset.feedback;
+                        copyBtn.textContent = getCopyBtnDefaultLabel();
+                    }
+                }, 1500);
+            }
+            return;
+        }
+
+        const shareText = formatBilingualItemsShareText(targetItems);
+        const ok = await copyTextToClipboard(shareText);
+        if (copyBtn) {
+            copyBtn.dataset.feedback = '1';
+            copyBtn.textContent = ok ? `已複製（${targetItems.length}節）` : '複製失敗';
+            copyBtn.classList.toggle('copied', ok);
+            setTimeout(() => {
+                if (copyBtn.isConnected) {
+                    delete copyBtn.dataset.feedback;
+                    copyBtn.textContent = getCopyBtnDefaultLabel();
+                    copyBtn.classList.remove('copied');
+                }
+            }, 1500);
+        }
     }
 
     async function toggleSectionTts(btn) {
@@ -1333,10 +1995,7 @@
             if (anchorEl.hasAttribute('onclick')) return;
             if (anchorEl.closest('.hymn-list') || anchorEl.closest('.cal-sync-line') || anchorEl.classList.contains('season-badge-link')) return;
 
-            // 若已點亮「和合本｜ESV｜標準譯本」，維持原樣另開信望愛並列網頁
-            if (typeof LectionaryEngine !== 'undefined' && LectionaryEngine.isMultiVersionEnabled && LectionaryEngine.isMultiVersionEnabled()) {
-                return;
-            }
+            // 「和合本｜WEB」模式維持全部在站內閱讀視窗呈現，不另開外部網站
 
             // 若站內和合本查無該書卷（如《所羅門智訓》等次經），不攔截，維持原樣跳外部思高本
             const refs = resolveClickedScriptureRefs(anchorEl);
@@ -1369,6 +2028,10 @@
             if (!itemEl) return;
             const targetIdx = Number(itemEl.getAttribute('data-tts-idx'));
             if (!Number.isNaN(targetIdx)) {
+                if (window._ttsState.isPaused) {
+                    toggleBilingualVerseSelection(targetIdx, Boolean(ev.shiftKey));
+                    return;
+                }
                 jumpToTtsIndex(targetIdx);
             }
         });
@@ -1812,7 +2475,7 @@
             html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
    
             if (index === 0) {
-                html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button></div>`;
+                html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">中(和合本)｜英(WEB)對照</button></div>`;
             }
             
             html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
