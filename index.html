@@ -77,7 +77,7 @@
             color: #64748b;
         }
 
-        /* 搜尋列下方固定譯本對照開關樣式 */
+        /* 節期／節日名稱下方譯本對照開關樣式 */
         .version-toggle-bar {
             display: flex;
             justify-content: flex-start;
@@ -148,6 +148,184 @@
             color: #64748b;
             margin-left: 2px;
         }
+        /* 全畫面經文朗讀覆蓋層樣式 */
+        .tts-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .tts-overlay.open {
+            display: flex;
+        }
+        .tts-overlay-header {
+            flex-shrink: 0;
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid #cbd5e1;
+            padding: 12px 16px;
+        }
+        .tts-overlay-header-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .tts-overlay-back {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .tts-overlay-back:hover {
+            color: #1d4ed8;
+        }
+        .tts-overlay-meta {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.85rem;
+            color: #475569;
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tts-overlay-ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #1e293b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.3;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .tts-overlay-ctrl-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            display: block;
+            flex-shrink: 0;
+        }
+        .tts-overlay-ctrl-btn:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+        }
+        .tts-overlay-ctrl-btn.paused {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .tts-overlay-ctrl-btn.paused:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+        .tts-overlay-body {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 20px 16px 45vh;
+        }
+        .tts-overlay-content {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.88);
+            border-radius: 12px;
+            padding: 18px 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        .tts-track-cue {
+            display: inline-block;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #334155;
+            background-color: #e2e8f0;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin: 18px 0 6px;
+	
+            transition: background-color 0.2s ease;
+        }
+        .tts-interactive .tts-track-cue {
+            cursor: pointer;
+        }
+        .tts-track-cue:first-child {
+            margin-top: 0;
+        }
+        .tts-track-cue.active {
+            background-color: #fef3c7;
+            color: #0f172a;
+            outline: 1px solid #f59e0b;
+        }
+        .tts-passage-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+            margin: 20px 0 10px;
+            padding: 4px 8px 6px;
+            border-bottom: 1px solid #cbd5e1;
+            border-radius: 4px 4px 0 0;
+            scroll-margin-top: 12px;
+            transition: background-color 0.2s ease;
+        }
+        .tts-interactive .tts-passage-title {
+            cursor: pointer;
+        }
+        .tts-interactive .tts-passage-title:hover:not(.active) {
+            background-color: rgba(226, 232, 240, 0.45);
+        }
+        .tts-passage-title:first-child {
+            margin-top: 0;
+        }
+        .tts-passage-title.active {
+            background-color: #fef3c7;
+        }
+        .tts-verse-item {
+            padding: 7px 10px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            border-left: 3px solid transparent;
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: #334155;
+            scroll-margin-top: 12px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .tts-interactive .tts-verse-item {
+            cursor: pointer;
+        }
+        .tts-interactive .tts-verse-item:hover:not(.active) {
+            background-color: rgba(226, 232, 240, 0.5);
+        }
+        .tts-verse-item.active {
+            background-color: #fef3c7;
+            border-left-color: #d97706;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .tts-verse-num {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-right: 4px;
+        }
+        .tts-verse-item.active .tts-verse-num {
+            color: #b45309;
+        }
     </style>
 </head>
 <body>
@@ -173,7 +351,20 @@
         </div>
         經課經文編排源自 CCT：<br>
         The Lectionary scripture citations are based on the <i>Revised Common Lectionary</i>, copyright © 1992 Consultation on Common Texts. Used by permission. <a href="http://www.commontexts.org" target="_blank" class="footer-link">www.commontexts.org</a>.<br>
-        <span style="display: inline-block; margin-top: 5px; color: #94a3b8;">教會年曆節期推算依循大公教會傳統，全年讀經計畫與聖詩建議為本系統另行增編，均非屬 CCT 授權範圍。</span>
+        <span style="display: inline-block; margin-top: 5px; color: #94a3b8;">經課經文以外內容均為本系統另行設計，非屬 CCT 授權範圍。</span>
+    </div>
+</div>
+
+<div id="ttsOverlay" class="tts-overlay" role="dialog" aria-modal="true" aria-label="目前經文內容">
+    <div class="tts-overlay-header">
+        <div class="tts-overlay-header-inner">
+            <a href="#" class="tts-overlay-back" onclick="stopSectionTts(); return false;">← 返回系統</a>
+            <div id="ttsOverlayMeta" class="tts-overlay-meta"></div>
+            <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" aria-pressed="false" onclick="togglePauseTts()">暫停</button>
+        </div>
+    </div>
+    <div id="ttsOverlayBody" class="tts-overlay-body">
+        <div id="ttsOverlayContent" class="tts-overlay-content"></div>
     </div>
 </div>
 <script src="data.js"></script>
@@ -229,22 +420,134 @@
     }
 
     const TTS_ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    const TTS_ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
     const TTS_ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+
+    const TTS_RESUME_STORAGE_KEY = 'lect_tts_resume_v1';
+    window._ttsResumeFallback = null;
+
+    const CUV_CANONICAL_BOOKS = new Set([
+        "創世記", "出埃及記", "利未記", "民數記", "申命記",
+        "約書亞記", "士師記", "路得記", "撒母耳記上", "撒母耳記下",
+        "列王紀上", "列王紀下", "歷代志上", "歷代志下", "以斯拉記",
+        "尼希米記", "以斯帖記", "約伯記", "詩篇", "箴言",
+        "傳道書", "雅歌", "以賽亞書", "耶利米書", "耶利米哀歌",
+        "以西結書", "但以理書", "何西阿書", "約珥書", "阿摩司書",
+        "俄巴底亞書", "約拿書", "彌迦書", "那鴻書", "哈巴谷書",
+        "西番雅書", "哈該書", "撒迦利亞書", "瑪拉基書",
+        "馬太福音", "馬可福音", "路加福音", "約翰福音", "使徒行傳",
+        "羅馬書", "哥林多前書", "哥林多後書", "加拉太書", "以弗所書",
+        "腓立比書", "歌羅西書", "帖撒羅尼迦前書", "帖撒羅尼迦後書", "提摩太前書",
+        "提摩太後書", "提多書", "腓利門書", "希伯來書", "雅各書",
+        "彼得前書", "彼得後書", "約翰一書", "約翰二書", "約翰三書",
+        "猶大書", "啟示錄"
+    ]);
 
     window._ttsState = {
         activeBtn: null,
         activeKey: '',
+        activeLabel: '',
+        activeDateKey: '',
+        activeStatus: '',
+        isPaused: false,
+        hasSpoken: false,
+        currentIdx: 0,
+        queue: [],
         sessionId: 0,
+        stepId: 0,
+        timerId: null,
         utterance: null,
-        wakeLock: null
+        wakeLock: null,
+        speakAtFn: null
     };
+
+    function escapeTtsHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function getActiveRenderedDateKey() {
+        if (window._lastRenderedArgs && window._lastRenderedArgs.targetDateObj) {
+            return getLocalDateString(window._lastRenderedArgs.targetDateObj);
+        }
+        const dateEl = document.getElementById('dateInput');
+        return (dateEl && dateEl.value) ? dateEl.value.trim() : '';
+    }
+
+    function readTtsResumeStore() {
+        try {
+            const raw = localStorage.getItem(TTS_RESUME_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && parsed.date && parsed.sections) {
+                    window._ttsResumeFallback = parsed;
+                    return parsed;
+                }
+            }
+        } catch (e) {}
+        return window._ttsResumeFallback;
+    }
+
+    function writeTtsResumeStore(storeObj) {
+        window._ttsResumeFallback = storeObj;
+        try {
+            if (storeObj) {
+                localStorage.setItem(TTS_RESUME_STORAGE_KEY, JSON.stringify(storeObj));
+            } else {
+                localStorage.removeItem(TTS_RESUME_STORAGE_KEY);
+            }
+        } catch (e) {}
+    }
+
+    function syncTtsResumeForDate(dateKey) {
+        if (!dateKey) {
+            writeTtsResumeStore(null);
+            return;
+        }
+        const store = readTtsResumeStore();
+        if (store && store.date !== dateKey) {
+            writeTtsResumeStore(null);
+        }
+    }
+
+    function saveTtsSectionProgress(dateKey, sectionKey, idx, label) {
+        if (!dateKey || !sectionKey || typeof idx !== 'number' || idx < 0) return;
+        let store = readTtsResumeStore();
+        if (!store || store.date !== dateKey || typeof store.sections !== 'object') {
+            store = { date: dateKey, sections: {} };
+        }
+        store.sections[sectionKey] = { idx, label: label || '' };
+        writeTtsResumeStore(store);
+    }
+
+    function getTtsSectionProgress(dateKey, sectionKey) {
+        if (!dateKey || !sectionKey) return null;
+        const store = readTtsResumeStore();
+        if (!store || store.date !== dateKey || !store.sections) return null;
+        return store.sections[sectionKey] || null;
+    }
+
+    function clearTtsSectionProgress(dateKey, sectionKey) {
+        if (!sectionKey) return;
+        const store = readTtsResumeStore();
+        if (!store || (dateKey && store.date !== dateKey) || !store.sections) return;
+        delete store.sections[sectionKey];
+        if (Object.keys(store.sections).length === 0) {
+            writeTtsResumeStore(null);
+        } else {
+            writeTtsResumeStore(store);
+        }
+    }
 
     async function acquireTtsWakeLock(sessionId) {
         if (!('wakeLock' in navigator) || !navigator.wakeLock || !navigator.wakeLock.request) return;
         if (window._ttsState.wakeLock && !window._ttsState.wakeLock.released) return;
         try {
             const sentinel = await navigator.wakeLock.request('screen');
-            if (sessionId !== window._ttsState.sessionId || !window._ttsState.activeKey) {
+            if (sessionId !== window._ttsState.sessionId || !window._ttsState.activeKey || window._ttsState.isPaused) {
                 try { await sentinel.release(); } catch (e) {}
                 return;
             }
@@ -266,7 +569,7 @@
     }
 
     function buildTtsButtonHTML(label, key) {
-        return `<button type="button" class="tts-btn" data-tts-key="${key}" onclick="toggleSectionTts(this)" title="朗讀${label}" aria-label="朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}</button><span class="tts-status"></span>`;
+        return `<button type="button" class="tts-btn" data-tts-key="${key}" data-tts-label="${label}" onclick="toggleSectionTts(this)" title="朗讀${label}" aria-label="朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}</button><span class="tts-status"></span>`;
     }
 
     function resolveLiveTtsBtn(btn, key) {
@@ -279,6 +582,7 @@
     }
 
     function setTtsBtnVisual(btn, isPlaying, statusText = '', key = '') {
+        window._ttsState.activeStatus = isPlaying ? statusText : '';
         const liveBtn = resolveLiveTtsBtn(btn, key || (btn && btn.dataset ? btn.dataset.ttsKey : ''));
         if (!liveBtn) return null;
         liveBtn.classList.toggle('playing', isPlaying);
@@ -291,20 +595,245 @@
         return liveBtn;
     }
 
-    function stopSectionTts() {
-        const hadActive = Boolean(window._ttsState.activeKey);
-        window._ttsState.sessionId++;
-        window._ttsState.utterance = null;
-        releaseTtsWakeLock();
+    function syncTtsPauseBtnVisual() {
+        const st = window._ttsState;
+        const pauseBtn = document.getElementById('ttsPauseResumeBtn');
+        const contentEl = document.getElementById('ttsOverlayContent');
+        const canSpeak = 'speechSynthesis' in window;
+        const hasItems = Boolean(st.activeKey && st.queue && st.queue.length > 0);
+        const hasQueue = Boolean(canSpeak && hasItems);
+        if (contentEl) {
+            contentEl.classList.toggle('tts-interactive', hasItems);
+        }
+        if (!pauseBtn) return;
+        pauseBtn.style.display = hasQueue ? 'inline-flex' : 'none';
+        if (!hasQueue) return;
+        const paused = Boolean(st.isPaused);
+        if (!paused) {
+            pauseBtn.innerHTML = `${TTS_ICON_PAUSE}<span>暫停</span>`;
+            pauseBtn.classList.remove('paused');
+            pauseBtn.title = '暫停朗讀';
+            pauseBtn.setAttribute('aria-label', '暫停朗讀');
+            pauseBtn.setAttribute('aria-pressed', 'false');
+        } else if (st.hasSpoken) {
+            pauseBtn.innerHTML = `${TTS_ICON_PLAY}<span>繼續</span>`;
+            pauseBtn.classList.add('paused');
+            pauseBtn.title = '繼續朗讀';
+            pauseBtn.setAttribute('aria-label', '繼續朗讀');
+            pauseBtn.setAttribute('aria-pressed', 'true');
+        } else {
+            pauseBtn.innerHTML = `${TTS_ICON_PLAY}<span>朗讀</span>`;
+            pauseBtn.classList.remove('paused');
+            pauseBtn.title = '開始朗讀';
+            pauseBtn.setAttribute('aria-label', '開始朗讀');
+            pauseBtn.setAttribute('aria-pressed', 'false');
+        }
+    }
+
+    function openTtsOverlay(sectionLabel, statusText, bodyHTML) {
+        const overlay = document.getElementById('ttsOverlay');
+        const metaEl = document.getElementById('ttsOverlayMeta');
+        const contentEl = document.getElementById('ttsOverlayContent');
+        const bodyEl = document.getElementById('ttsOverlayBody');
+        const cardEl = document.querySelector('.card');
+        if (!overlay || !contentEl) return;
+
+        overlay.style.backgroundColor = (cardEl && cardEl.style.backgroundColor) ? cardEl.style.backgroundColor : '#f8fafc';
+        if (metaEl) {
+            metaEl.textContent = (sectionLabel && statusText)
+                ? `${sectionLabel}｜${statusText}`
+                : (sectionLabel || statusText || '');
+        }
+        contentEl.innerHTML = bodyHTML;
+        syncTtsPauseBtnVisual();
+        overlay.classList.add('open');
+        if (bodyEl) bodyEl.scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function updateTtsOverlayProgress(statusText, domId, shouldScroll = true, instantScroll = false) {
+        const metaEl = document.getElementById('ttsOverlayMeta');
+        if (metaEl) {
+            const prefix = window._ttsState.activeLabel ? `${window._ttsState.activeLabel}｜` : '';
+            metaEl.textContent = `${prefix}${statusText}`;
+        }
+        const contentEl = document.getElementById('ttsOverlayContent');
+        if (!contentEl) return;
+        contentEl.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+        if (domId) {
+            const targetEl = document.getElementById(domId);
+            if (targetEl) {
+                targetEl.classList.add('active');
+                if (shouldScroll) {
+                    targetEl.scrollIntoView({ behavior: instantScroll ? 'auto' : 'smooth', block: 'center' });
+                    if (instantScroll && typeof requestAnimationFrame === 'function') {
+                        requestAnimationFrame(() => {
+                            if (targetEl.isConnected) {
+                                targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+                            }
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    function closeTtsOverlay() {
+        const overlay = document.getElementById('ttsOverlay');
+        const contentEl = document.getElementById('ttsOverlayContent');
+        const metaEl = document.getElementById('ttsOverlayMeta');
+        const pauseBtn = document.getElementById('ttsPauseResumeBtn');
+        if (overlay) overlay.classList.remove('open');
+        if (contentEl) {
+            contentEl.innerHTML = '';
+            contentEl.classList.remove('tts-interactive');
+        }
+        if (metaEl) metaEl.textContent = '';
+        if (pauseBtn) {
+            pauseBtn.style.display = 'none';
+            pauseBtn.classList.remove('paused');
+            pauseBtn.innerHTML = `${TTS_ICON_PAUSE}<span>暫停</span>`;
+            pauseBtn.setAttribute('aria-pressed', 'false');
+        }
+        document.body.style.overflow = '';
+    }
+
+    function pauseTtsPlayback() {
+        const st = window._ttsState;
+        if (!st.activeKey || !st.queue || st.queue.length === 0 || st.isPaused) return;
+        st.stepId++;
+        if (st.timerId) {
+            clearTimeout(st.timerId);
+            st.timerId = null;
+        }
+        st.utterance = null;
+        st.isPaused = true;
         if ('speechSynthesis' in window) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
         }
-        if (window._ttsState.activeBtn || window._ttsState.activeKey) {
-            setTtsBtnVisual(window._ttsState.activeBtn, false, '', window._ttsState.activeKey);
-            window._ttsState.activeBtn = null;
-            window._ttsState.activeKey = '';
+        releaseTtsWakeLock();
+        const item = st.queue[st.currentIdx];
+        if (item) {
+            saveTtsSectionProgress(st.activeDateKey, st.activeKey, st.currentIdx, item.label);
+            const pausedStatus = `已暫停：${item.label}`;
+            st.activeBtn = setTtsBtnVisual(st.activeBtn, true, pausedStatus, st.activeKey);
+            updateTtsOverlayProgress(pausedStatus, item.domId, false);
         }
-        return hadActive;
+        syncTtsPauseBtnVisual();
+    }
+
+    function resumeTtsPlayback() {
+        const st = window._ttsState;
+        if (!('speechSynthesis' in window)) return;
+        if (!st.activeKey || !st.queue || st.queue.length === 0 || !st.isPaused) return;
+        st.isPaused = false;
+        st.hasSpoken = true;
+        syncTtsPauseBtnVisual();
+        acquireTtsWakeLock(st.sessionId);
+        if (typeof st.speakAtFn === 'function') {
+            st.speakAtFn(st.currentIdx, false, false);
+        }
+    }
+
+    function togglePauseTts() {
+        if (!window._ttsState.activeKey) return;
+        if (window._ttsState.isPaused) {
+            resumeTtsPlayback();
+        } else {
+            pauseTtsPlayback();
+        }
+    }
+
+    function jumpToTtsIndex(targetIdx) {
+        const st = window._ttsState;
+        if (!st.activeKey || !st.queue || targetIdx < 0 || targetIdx >= st.queue.length) return;
+
+        // 未在朗讀時（點經文靜音進入或已暫停）：點擊僅高亮該節並定位起始點，不自動觸發朗讀
+        if (st.isPaused) {
+            st.currentIdx = targetIdx;
+            const item = st.queue[targetIdx];
+            if (item) {
+                if (st.hasSpoken) {
+                    saveTtsSectionProgress(st.activeDateKey, st.activeKey, targetIdx, item.label);
+                    const pausedStatus = `已暫停：${item.label}`;
+                    st.activeBtn = setTtsBtnVisual(st.activeBtn, true, pausedStatus, st.activeKey);
+                    updateTtsOverlayProgress(pausedStatus, item.domId, false);
+                } else {
+                    updateTtsOverlayProgress(item.label, item.domId, false);
+                }
+            }
+            return;
+        }
+
+        if (!('speechSynthesis' in window)) return;
+																								
+												   
+        const wasActivelySpeaking = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+
+        st.stepId++;
+        if (st.timerId) {
+            clearTimeout(st.timerId);
+            st.timerId = null;
+        }
+        st.utterance = null;
+        st.isPaused = false;
+        st.hasSpoken = true;
+        st.currentIdx = targetIdx;
+
+        if (wasActivelySpeaking) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+
+        syncTtsPauseBtnVisual();
+        acquireTtsWakeLock(st.sessionId);
+
+        const item = st.queue[targetIdx];
+        if (item) {
+            saveTtsSectionProgress(st.activeDateKey, st.activeKey, targetIdx, item.label);
+            st.activeBtn = setTtsBtnVisual(st.activeBtn, true, `朗讀中：${item.label}`, st.activeKey);
+            updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, true, false);
+        }
+
+        if (typeof st.speakAtFn === 'function') {
+            st.speakAtFn(targetIdx, false, wasActivelySpeaking);
+        }
+    }
+
+    function stopSectionTts() {
+        const st = window._ttsState;
+        const hadActive = Boolean(st.activeKey);
+        const hadSpoken = Boolean(st.hasSpoken);
+        if (hadActive && hadSpoken && st.queue && st.queue.length > 0 && st.currentIdx >= 0 && st.currentIdx < st.queue.length) {
+            const curItem = st.queue[st.currentIdx];
+            if (curItem) {
+                saveTtsSectionProgress(st.activeDateKey, st.activeKey, st.currentIdx, curItem.label);
+            }
+        }
+        st.sessionId++;
+        st.stepId++;
+        if (st.timerId) {
+            clearTimeout(st.timerId);
+            st.timerId = null;
+        }
+        st.utterance = null;
+        st.activeLabel = '';
+        st.activeDateKey = '';
+        st.isPaused = false;
+        st.hasSpoken = false;
+        st.currentIdx = 0;
+        st.queue = [];
+        st.speakAtFn = null;
+        releaseTtsWakeLock();
+        closeTtsOverlay();
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (st.activeBtn || st.activeKey) {
+            setTtsBtnVisual(st.activeBtn, false, '', st.activeKey);
+            st.activeBtn = null;
+            st.activeKey = '';
+        }
+        return hadActive && hadSpoken;
     }
 
     function pickZhVoice() {
@@ -330,19 +859,374 @@
             const rawText = (div.textContent || '').trim();
             if (!rawText) return;
             if (rawText === '【半連續式】' || rawText === '【呼應式】') {
-                units.push({ type: 'cue', text: rawText.replace(/[【】]/g, '') });
+                units.push({ type: 'cue', text: rawText.replace(/[【】]/g, ''), sourceDiv: div });
                 return;
             }
             const refs = LectionaryEngine.extractScriptureRefs(rawText);
-            refs.forEach(r => units.push({ type: 'ref', book: r.book, expr: r.expr }));
+            refs.forEach(r => units.push({ type: 'ref', book: r.book, expr: r.expr, sourceDiv: div }));
         });
         return units;
+    }
+
+    // 共用整區經文視窗：autoPlay=true 立即開始朗讀；autoPlay=false 一開始不朗讀並跳至點擊段落，其餘畫面與操作完全一致
+    async function openSectionOverlayView(btn, options = {}) {
+        if (!btn) return;
+        const autoPlay = options.autoPlay !== false;
+        const btnKey = (btn.dataset && btn.dataset.ttsKey) || '';
+        const sectionLabel = (btn.dataset && btn.dataset.ttsLabel) || '';
+																																									  
+	 
+	
+
+   
+																							  
+	
+   
+
+        const titleEl = btn.closest('.section-title');
+        const dataListEl = titleEl ? titleEl.nextElementSibling : null;
+        const units = collectSectionReadingUnits(dataListEl);
+
+        if (units.length === 0) {
+            if (autoPlay) {
+                setTtsBtnVisual(btn, false, '無可朗讀之和合本經文', btnKey);
+            } else if (options.fallbackHref) {
+                window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
+            }
+            return;
+        }
+
+        const dateKey = getActiveRenderedDateKey();
+        const sessionId = ++window._ttsState.sessionId;
+	 
+	 
+	
+	
+   
+        const needLoadBible = !LectionaryEngine._bibleIndex;
+																						  
+	
+																																										  
+	 
+
+        window._ttsState.activeBtn = btn;
+        window._ttsState.activeKey = btnKey;
+        window._ttsState.activeLabel = sectionLabel;
+        window._ttsState.activeDateKey = dateKey;
+        window._ttsState.isPaused = !autoPlay;
+        window._ttsState.hasSpoken = autoPlay;
+        window._ttsState.queue = [];
+
+        if (autoPlay) {
+			
+			
+			  
+			  
+			 
+            const initMsg = needLoadBible ? '載入經文中...' : '準備朗讀...';
+            setTtsBtnVisual(btn, true, initMsg, btnKey);
+            openTtsOverlay(sectionLabel, initMsg, `<div style="color:#64748b; padding: 12px 4px;">${escapeTtsHtml(initMsg)}</div>`);
+            acquireTtsWakeLock(sessionId);
+
+            // 首次動態載入 bible.js 前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
+            if (needLoadBible) {
+                try {
+                    const unlockUtter = new SpeechSynthesisUtterance(' ');
+                    unlockUtter.lang = 'zh-TW';
+                    unlockUtter.volume = 0;
+                    unlockUtter.rate = 10;
+                    window.speechSynthesis.speak(unlockUtter);
+                } catch (e) {}
+            }
+        } else {
+            openTtsOverlay(
+                sectionLabel,
+                needLoadBible ? '載入經文中...' : '',
+                needLoadBible ? '<div style="color:#64748b; padding: 12px 4px;">載入經文中...</div>' : ''
+            );
+        }
+
+        let queue = [];
+        let htmlParts = [];
+        let nodeSeq = 0;
+        let jumpTarget = null;
+        try {
+            await LectionaryEngine.ensureBibleLoaded();
+            if (sessionId !== window._ttsState.sessionId) return;
+
+            let targetFirstVerseRef = '';
+            if (!autoPlay && options.targetRef) {
+                const targetVerses = await LectionaryEngine.getScriptureContent(options.targetRef.book, options.targetRef.expr);
+                if (targetVerses && targetVerses.length > 0) {
+                    targetFirstVerseRef = targetVerses[0].ref || '';
+                }
+            }
+
+            let exactDivTarget = null;
+            let sameDivBookTarget = null;
+            let fallbackBookTarget = null;
+
+            for (const u of units) {
+                if (u.type === 'cue') {
+                    const cueId = `tts-node-${sessionId}-${++nodeSeq}`;
+                    const cueIdx = queue.length;
+                    htmlParts.push(`<div id="${cueId}" class="tts-track-cue" data-tts-idx="${cueIdx}">【${escapeTtsHtml(u.text)}】</div>`);
+                    queue.push({ text: u.text, label: u.text, domId: cueId });
+                    continue;
+                }
+                const verses = await LectionaryEngine.getScriptureContent(u.book, u.expr);
+                if (!verses || verses.length === 0) continue;
+
+                const passageId = `tts-node-${sessionId}-${++nodeSeq}`;
+                const passageHeading = u.expr ? `${u.book} ${u.expr}` : u.book;
+                const firstChapIdx = queue.length;
+                htmlParts.push(`<div id="${passageId}" class="tts-passage-title" data-tts-idx="${firstChapIdx}">${escapeTtsHtml(passageHeading)}</div>`);
+
+                let lastChap = null;
+                let matchedTarget = null;
+                verses.forEach((v, vIdx) => {
+                    const verseId = `tts-node-${sessionId}-${++nodeSeq}`;
+                    const shortNum = String(v.ref || '').startsWith(u.book)
+                        ? String(v.ref).slice(u.book.length).trim()
+                        : String(v.ref || '');
+
+                    if (vIdx === 0) {
+                        const chapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
+                            ? u.book
+                            : `${u.book}，第${v.chap}章`;
+                        queue.push({ text: chapCue, label: `${u.book} ${v.chap}`, domId: passageId });
+                        lastChap = v.chap;
+                    } else if (v.chap !== lastChap) {
+                        queue.push({ text: `第${v.chap}章`, label: `${u.book} ${v.chap}`, domId: verseId });
+                        lastChap = v.chap;
+                    }
+                    const verseQueueIdx = queue.length;
+                    queue.push({ text: v.text, label: v.ref, domId: verseId });
+
+                    htmlParts.push(
+                        `<div id="${verseId}" class="tts-verse-item" data-tts-idx="${verseQueueIdx}"><span class="tts-verse-num">${escapeTtsHtml(shortNum)}</span> <span>${escapeTtsHtml(v.text)}</span></div>`
+                    );
+
+                    if (!matchedTarget && targetFirstVerseRef && v.ref === targetFirstVerseRef) {
+                        matchedTarget = (vIdx === 0)
+                            ? { domId: passageId, queueIdx: firstChapIdx }
+                            : { domId: verseId, queueIdx: verseQueueIdx };
+                    }
+                });
+
+                if (!autoPlay && options.targetRef && u.book === options.targetRef.book) {
+                    const candidateTarget = matchedTarget ||
+                        ((!options.targetRef.expr || u.expr === options.targetRef.expr) ? { domId: passageId, queueIdx: firstChapIdx } : null);
+                    const inSameDiv = !options.targetDiv || u.sourceDiv === options.targetDiv;
+                    if (candidateTarget) {
+                        if (inSameDiv && !exactDivTarget) exactDivTarget = candidateTarget;
+                        if (!fallbackBookTarget) fallbackBookTarget = candidateTarget;
+                    }
+                    if (inSameDiv && !sameDivBookTarget) {
+                        sameDivBookTarget = { domId: passageId, queueIdx: firstChapIdx };
+                    }
+                }
+            }
+            jumpTarget = exactDivTarget || sameDivBookTarget || fallbackBookTarget;
+        } catch (err) {
+            if (sessionId !== window._ttsState.sessionId) return;
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+            window._ttsState.activeLabel = '';
+            window._ttsState.activeDateKey = '';
+            window._ttsState.isPaused = false;
+            window._ttsState.hasSpoken = false;
+            releaseTtsWakeLock();
+            closeTtsOverlay();
+            if (autoPlay) {
+			  
+			
+			  
+			 
+		  
+		  
+                setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
+	 
+		  
+            } else if (options.fallbackHref) {
+                window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
+            }
+            return;
+        }
+
+        if (sessionId !== window._ttsState.sessionId) return;
+        if (queue.length === 0) {
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+            window._ttsState.activeLabel = '';
+            window._ttsState.activeDateKey = '';
+            window._ttsState.isPaused = false;
+            window._ttsState.hasSpoken = false;
+            releaseTtsWakeLock();
+            closeTtsOverlay();
+            if (autoPlay) {
+			  
+			
+			  
+			 
+		  
+		  
+                setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
+	 
+		  
+            } else if (options.fallbackHref) {
+                window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
+            }
+            return;
+        }
+
+        const contentEl = document.getElementById('ttsOverlayContent');
+        if (contentEl) {
+            contentEl.innerHTML = htmlParts.join('');
+        }
+
+			
+	  
+																						  
+				
+		 
+		   
+				  
+																									
+																									
+																							  
+			  
+			  
+																			
+		
+		 
+	  
+	 
+	
+	   
+   
+
+			 
+        let startIdx = 0;
+        if (autoPlay) {
+            const saved = getTtsSectionProgress(dateKey, btnKey);
+            if (saved) {
+                if (typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < queue.length &&
+                    (!saved.label || queue[saved.idx].label === saved.label)) {
+                    startIdx = saved.idx;
+                } else if (saved.label) {
+                    const foundIdx = queue.findIndex(q => q.label === saved.label);
+                    if (foundIdx >= 0) startIdx = foundIdx;
+                }
+            }
+        } else if (jumpTarget && typeof jumpTarget.queueIdx === 'number') {
+            startIdx = jumpTarget.queueIdx;
+        }
+
+			
+			  
+		
+
+        const speakAt = (targetIdx, instantScroll = false, delayFirst = false) => {
+            if (sessionId !== window._ttsState.sessionId || window._ttsState.isPaused) return;
+            if (targetIdx >= queue.length) {
+                clearTtsSectionProgress(dateKey, btnKey);
+                setTtsBtnVisual(window._ttsState.activeBtn, false, '', btnKey);
+                window._ttsState.activeBtn = null;
+                window._ttsState.activeKey = '';
+                window._ttsState.activeLabel = '';
+                window._ttsState.activeDateKey = '';
+                window._ttsState.isPaused = false;
+                window._ttsState.hasSpoken = false;
+                window._ttsState.currentIdx = 0;
+                window._ttsState.queue = [];
+                window._ttsState.speakAtFn = null;
+                window._ttsState.utterance = null;
+                releaseTtsWakeLock();
+                closeTtsOverlay();
+                return;
+            }
+   
+   
+   
+ 
+  
+  
+
+            window._ttsState.hasSpoken = true;
+            window._ttsState.currentIdx = targetIdx;
+            const myStepId = ++window._ttsState.stepId;
+            const item = queue[targetIdx];
+            saveTtsSectionProgress(dateKey, btnKey, targetIdx, item.label);
+            window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
+            updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, true, instantScroll);
+
+            const launchUtter = () => {
+                if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
+                window._ttsState.timerId = null;
+                const utter = new SpeechSynthesisUtterance(item.text);
+                const zhVoice = pickZhVoice();
+                utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
+                if (zhVoice) utter.voice = zhVoice;
+                utter.rate = 1.0;
+
+                utter.onstart = () => {
+                    if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
+                    window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
+                    updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, false);
+                };
+                utter.onend = () => {
+                    if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
+                    speakAt(targetIdx + 1, false, false);
+                };
+                utter.onerror = () => {
+                    if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId) return;
+                    pauseTtsPlayback();
+                };
+
+                window._ttsState.utterance = utter;
+                window.speechSynthesis.speak(utter);
+            };
+
+            if (delayFirst) {
+                window._ttsState.timerId = setTimeout(launchUtter, 50);
+            } else {
+                launchUtter();
+            }
+        };
+
+        window._ttsState.queue = queue;
+        window._ttsState.currentIdx = startIdx;
+        window._ttsState.speakAtFn = speakAt;
+        syncTtsPauseBtnVisual();
+
+        // 點擊經文章節進入：一開始不朗讀，直接定位至點擊的章節段落，其餘上方按鈕與點節朗讀操作完全一致
+        if (!autoPlay) {
+            const metaEl = document.getElementById('ttsOverlayMeta');
+            if (metaEl) metaEl.textContent = sectionLabel;
+            if (jumpTarget && jumpTarget.domId && contentEl) {
+                const jumpEl = document.getElementById(jumpTarget.domId);
+                if (jumpEl && jumpEl !== contentEl.firstElementChild) {
+                    jumpEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+                    if (typeof requestAnimationFrame === 'function') {
+                        requestAnimationFrame(() => {
+                            if (jumpEl.isConnected) {
+                                jumpEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+                            }
+                        });
+                    }
+                }
+            }
+            return;
+        }
+
+        speakAt(startIdx, startIdx > 0, Boolean(options.hadPrevActive && !needLoadBible));
     }
 
     async function toggleSectionTts(btn) {
         if (!btn) return;
         const btnKey = (btn.dataset && btn.dataset.ttsKey) || '';
-        const wasSameActive = Boolean(btnKey && window._ttsState.activeKey === btnKey) || (window._ttsState.activeBtn === btn);
+        const wasSameActive = Boolean(window._ttsState.hasSpoken && ((btnKey && window._ttsState.activeKey === btnKey) || (window._ttsState.activeBtn === btn)));
         const hadPrevActive = stopSectionTts();
         if (wasSameActive) return;
 
@@ -351,129 +1235,146 @@
             return;
         }
 
-        const titleEl = btn.closest('.section-title');
-        const dataListEl = titleEl ? titleEl.nextElementSibling : null;
-        const units = collectSectionReadingUnits(dataListEl);
-        if (units.length === 0) {
-            setTtsBtnVisual(btn, false, '無可朗讀之和合本經文', btnKey);
-            return;
-        }
-
-        const sessionId = ++window._ttsState.sessionId;
-        window._ttsState.activeBtn = btn;
-        window._ttsState.activeKey = btnKey;
-        const needLoadBible = !LectionaryEngine._bibleIndex;
-        setTtsBtnVisual(btn, true, needLoadBible ? '載入經文中...' : '準備朗讀...', btnKey);
-        acquireTtsWakeLock(sessionId);
-
-        // 首次動態載入 bible.js 前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
-        if (needLoadBible) {
-            try {
-                const unlockUtter = new SpeechSynthesisUtterance(' ');
-                unlockUtter.lang = 'zh-TW';
-                unlockUtter.volume = 0;
-                unlockUtter.rate = 10;
-                window.speechSynthesis.speak(unlockUtter);
-            } catch (e) {}
-        }
-
-        let queue = [];
-        try {
-            await LectionaryEngine.ensureBibleLoaded();
-            if (sessionId !== window._ttsState.sessionId) return;
-
-            for (const u of units) {
-                if (u.type === 'cue') {
-                    queue.push({ text: u.text, label: u.text });
-                    continue;
-                }
-                const verses = await LectionaryEngine.getScriptureContent(u.book, u.expr);
-                if (!verses || verses.length === 0) continue;
-
-                let lastChap = null;
-                verses.forEach((v, vIdx) => {
-                    if (vIdx === 0) {
-                        const chapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
-                            ? u.book
-                            : `${u.book}，第${v.chap}章`;
-                        queue.push({ text: chapCue, label: `${u.book} ${v.chap}` });
-                        lastChap = v.chap;
-                    } else if (v.chap !== lastChap) {
-                        queue.push({ text: `第${v.chap}章`, label: `${u.book} ${v.chap}` });
-                        lastChap = v.chap;
-                    }
-                    queue.push({ text: v.text, label: v.ref });
-                });
-            }
-        } catch (err) {
-            if (sessionId !== window._ttsState.sessionId) return;
-            window._ttsState.activeBtn = null;
-            window._ttsState.activeKey = '';
-            releaseTtsWakeLock();
-            setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
-            return;
-        }
-
-        if (sessionId !== window._ttsState.sessionId) return;
-        if (queue.length === 0) {
-            window._ttsState.activeBtn = null;
-            window._ttsState.activeKey = '';
-            releaseTtsWakeLock();
-            setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
-            return;
-        }
-
-        let idx = 0;
-        const speakNext = () => {
-            if (sessionId !== window._ttsState.sessionId) return;
-            if (idx >= queue.length) {
-                setTtsBtnVisual(window._ttsState.activeBtn, false, '', btnKey);
-                window._ttsState.activeBtn = null;
-                window._ttsState.activeKey = '';
-                window._ttsState.utterance = null;
-                releaseTtsWakeLock();
-                return;
-            }
-            const item = queue[idx];
-            const utter = new SpeechSynthesisUtterance(item.text);
-            const zhVoice = pickZhVoice();
-            utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
-            if (zhVoice) utter.voice = zhVoice;
-            utter.rate = 1.0;
-
-            utter.onstart = () => {
-                if (sessionId !== window._ttsState.sessionId) return;
-                window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
-            };
-            utter.onend = () => {
-                if (sessionId !== window._ttsState.sessionId) return;
-                idx++;
-                speakNext();
-            };
-            utter.onerror = (ev) => {
-                if (sessionId !== window._ttsState.sessionId) return;
-                if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
-                setTtsBtnVisual(window._ttsState.activeBtn, false, '語音播放中斷', btnKey);
-                window._ttsState.activeBtn = null;
-                window._ttsState.activeKey = '';
-                window._ttsState.utterance = null;
-                releaseTtsWakeLock();
-            };
-
-            window._ttsState.utterance = utter;
-            window.speechSynthesis.speak(utter);
-        };
-
-        if (hadPrevActive && !needLoadBible) {
-            setTimeout(speakNext, 60);
-        } else {
-            speakNext();
-        }
+        await openSectionOverlayView(btn, { autoPlay: true, hadPrevActive });
     }
 
+    function resolveClickedScriptureRefs(anchorEl) {
+        if (!anchorEl || typeof LectionaryEngine === 'undefined' || !LectionaryEngine.extractScriptureRefs) return [];
+        const rawHref = (anchorEl.getAttribute('href') || '').trim();
+        // 次經或外部思高本連結不攔截，維持原樣跳外部網站
+        if (!rawHref || rawHref.startsWith('#') || !/bible\.fhl\.net/i.test(rawHref) || /sigao/i.test(rawHref)) {
+            return [];
+        }
+
+        const linkText = (anchorEl.textContent || '').trim();
+        if (!linkText || linkText.includes('次經')) return [];
+
+        const nextNode = anchorEl.nextSibling;
+        if (nextNode && nextNode.nodeType === 3 && /^\s*[（(]?次經/.test(nextNode.nodeValue || '')) {
+            return [];
+        }
+
+        let refs = LectionaryEngine.extractScriptureRefs(linkText);
+        if ((!refs || refs.length === 0) && /^\d/.test(linkText) && anchorEl.parentElement) {
+            const siblingAnchors = Array.from(anchorEl.parentElement.querySelectorAll('a'));
+            const myPos = siblingAnchors.indexOf(anchorEl);
+            for (let i = myPos - 1; i >= 0; i--) {
+                const prevText = (siblingAnchors[i].textContent || '').trim();
+                if (!prevText) continue;
+                const prevRefs = LectionaryEngine.extractScriptureRefs(prevText);
+                if (prevRefs && prevRefs.length > 0) {
+                    const lastRef = prevRefs[prevRefs.length - 1];
+                    const book = lastRef.book;
+                    const prevExpr = lastRef.expr || '';
+                    let candidate = '';
+                    if (linkText.includes(':') || (LectionaryEngine.SINGLE_CHAPTER_BOOKS && LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(book))) {
+                        candidate = `${book} ${linkText}`;
+                    } else {
+                        const chapMatches = Array.from(prevExpr.matchAll(/(\d+)\s*:/g));
+                        if (chapMatches.length > 0) {
+                            const lastChap = chapMatches[chapMatches.length - 1][1];
+                            candidate = `${book} ${lastChap}:${linkText}`;
+                        } else {
+                            candidate = `${book} ${linkText}`;
+                        }
+                    }
+                    refs = LectionaryEngine.extractScriptureRefs(candidate);
+                    break;
+                } else if (!/^\d/.test(prevText)) {
+                    break;
+                }
+            }
+        }
+
+        if (!refs || refs.length === 0) return [];
+        const allCanonical = refs.every(r => r && CUV_CANONICAL_BOOKS.has(r.book));
+        return allCanonical ? refs : [];
+    }
+
+    (function bindScriptureLinkInterceptor() {
+        const resEl = document.getElementById('resultContent');
+        if (!resEl) return;
+        resEl.addEventListener('click', (ev) => {
+            if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            const anchorEl = ev.target.closest('a[href]');
+            if (!anchorEl || !resEl.contains(anchorEl)) return;
+            if (anchorEl.hasAttribute('onclick')) return;
+            if (anchorEl.closest('.hymn-list') || anchorEl.closest('.cal-sync-line') || anchorEl.classList.contains('season-badge-link')) return;
+
+            // 若已點亮「和合本｜ESV｜標準譯本」，維持原樣另開信望愛並列網頁
+            if (typeof LectionaryEngine !== 'undefined' && LectionaryEngine.isMultiVersionEnabled && LectionaryEngine.isMultiVersionEnabled()) {
+                return;
+            }
+
+            // 若站內和合本查無該書卷（如《所羅門智訓》等次經），不攔截，維持原樣跳外部思高本
+            const refs = resolveClickedScriptureRefs(anchorEl);
+            if (!refs || refs.length === 0) return;
+
+            const dataListEl = anchorEl.closest('.data-list');
+            const titleEl = dataListEl ? dataListEl.previousElementSibling : null;
+            const sectionBtn = titleEl ? titleEl.querySelector('.tts-btn') : null;
+            if (!sectionBtn) return;
+
+            ev.preventDefault();
+            stopSectionTts();
+            openSectionOverlayView(sectionBtn, {
+                autoPlay: false,
+                targetDiv: anchorEl.closest('div'),
+                targetRef: refs[0],
+                fallbackHref: anchorEl.href
+            });
+        });
+    })();
+
+    (function bindTtsOverlayClick() {
+        const contentEl = document.getElementById('ttsOverlayContent');
+        if (!contentEl) return;
+        contentEl.addEventListener('click', (ev) => {
+            if (!window._ttsState.activeKey) return;
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (sel && String(sel).trim().length > 0) return;
+            const itemEl = ev.target.closest('[data-tts-idx]');
+            if (!itemEl) return;
+            const targetIdx = Number(itemEl.getAttribute('data-tts-idx'));
+            if (!Number.isNaN(targetIdx)) {
+                jumpToTtsIndex(targetIdx);
+            }
+        });
+    })();
+
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+            const overlay = document.getElementById('ttsOverlay');
+            if (window._ttsState.activeKey || (overlay && overlay.classList.contains('open'))) {
+                stopSectionTts();
+            }
+        }
+    });
+
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && window._ttsState.activeKey) {
-            acquireTtsWakeLock(window._ttsState.sessionId);
+        const st = window._ttsState;
+        if (!st.activeKey) return;
+        if (document.visibilityState === 'hidden') {
+            if (st.hasSpoken && st.queue && st.queue.length > 0 && st.currentIdx >= 0 && st.currentIdx < st.queue.length) {
+                const curItem = st.queue[st.currentIdx];
+                if (curItem) {
+                    saveTtsSectionProgress(st.activeDateKey, st.activeKey, st.currentIdx, curItem.label);
+                }
+            }
+        } else if (document.visibilityState === 'visible') {
+            if (!st.isPaused) {
+                acquireTtsWakeLock(st.sessionId);
+                const checkSession = st.sessionId;
+                const checkStep = st.stepId;
+                setTimeout(() => {
+                    if (checkSession !== st.sessionId || checkStep !== st.stepId) return;
+                    if (st.activeKey && !st.isPaused && !st.timerId && st.queue && st.queue.length > 0) {
+                        if ('speechSynthesis' in window && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+                            pauseTtsPlayback();
+                        }
+                    }
+                }, 150);
+            }
         }
     });
 
@@ -804,6 +1705,8 @@
             alertBox.style.color = '#1e40af';
             alertBox.style.border = '1px solid #bfdbfe';
         } else {
+            window._lastRenderedArgs = null;
+            syncTtsResumeForDate('');
             applySeasonBackground(null);
             alertBox.style.display = 'block';
             alertBox.innerHTML = `找不到「${keyword}」相關的主日或節日名稱。`;
@@ -848,6 +1751,8 @@
         if (events) {
             renderData(events, originalDate);
         } else {
+            window._lastRenderedArgs = null;
+            syncTtsResumeForDate('');
             applySeasonBackground(originalDate);
             document.getElementById('resultContent').innerHTML = "<p>找不到該日期的經課資料。</p>";
             document.getElementById('seasonMeaningHeader').innerHTML = "";
@@ -856,6 +1761,7 @@
 
     function renderData(events, targetDateObj) {
         window._lastRenderedArgs = { events, targetDateObj };
+        syncTtsResumeForDate(targetDateObj ? getLocalDateString(targetDateObj) : '');
         const alertBox = document.getElementById('alertBox');
         if (alertBox) alertBox.style.display = 'none';
 
@@ -872,10 +1778,10 @@
 
             let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
             html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
-			
-			if (index === 0) {
-             html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button></div>`;
-			}
+   
+            if (index === 0) {
+                html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button></div>`;
+            }
             
             html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
             
@@ -982,7 +1888,10 @@
         }
 
         document.getElementById('resultContent').innerHTML = html;
-		syncMultiVersionBtn();
+        syncMultiVersionBtn();
+        if (window._ttsState && window._ttsState.activeKey && window._ttsState.hasSpoken) {
+            window._ttsState.activeBtn = setTtsBtnVisual(null, true, window._ttsState.activeStatus, window._ttsState.activeKey);
+        }
     }
 </script>
 

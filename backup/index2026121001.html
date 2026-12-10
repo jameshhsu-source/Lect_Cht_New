@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="三代經課" />
+    <meta property="og:description" content="提供每週三代經課經文，並推薦傳統聖詩與現代詩歌。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jameshhsu-source.github.io/Lect_Cht_New/" />
+    <meta property="og:image" content="https://jameshhsu-source.github.io/Lect_Cht_New/og-image.png" />
+    <meta property="og:site_name" content="三代經課" />
+    <title>三代經課</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; line-height: 1.6; background-color: #f8fafc; color: #1e293b; }
+        .card { background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: background-color 0.35s ease; }
+        .search-area { display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 20px; }
+        #dateInput { flex: 2; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
+        .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
+        .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }        
+        .header-area { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+        h2 { color: #0f172a; margin: 0; }
+        .about-link { color: #333; text-decoration: none; font-size: 0.85em; }
+        .about-link:hover { text-decoration: underline; }
+        
+        .season-meaning-header { font-size: 0.95rem; color: #64748b; margin-bottom: 20px; line-height: 1.8; }
+
+        .section-title { font-weight: bold; color: #334155; margin-top: 20px; background: rgba(15, 23, 42, 0.045); padding: 5px 10px; border-radius: 4px; }
+        .data-list { padding-left: 20px; margin-top: 10px; }
+        .meta { margin-top: 20px; font-size: 0.95rem; border-top: 1px dashed #cbd5e1; padding-top: 15px; }
+        a { color: #2563eb; text-decoration: none; word-break: break-all; }
+        .hymn-list { margin-top: 5px; }
+        .hymn-list ul { list-style: none; padding-left: 0px; margin: 5px 0; }
+        .hymn-list li { margin-bottom: 4px; }
+
+        /* 讓有顏色的節期標籤滑鼠移上去時有手指圖示，並移除連結的底線 */
+        .season-badge-link {
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .season-badge-link:hover span {
+            opacity: 0.9;
+        }
+
+        /* 完讀日曆列樣式 */
+        .cal-sync-line {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #475569;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 12px;
+        }
+        .cal-sync-line a {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .cal-sync-line a:hover {
+            color: #1d4ed8;
+        }
+
+        /* 頁尾極簡灰色連結樣式 */
+        .footer-link {
+            color: #94a3b8;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .footer-link:hover {
+            color: #64748b;
+        }
+
+        /* 搜尋列下方固定譯本對照開關樣式 */
+        .version-toggle-bar {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: -8px;
+            margin-bottom: -6px;
+        }
+        .version-toggle-btn {
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.85);
+            color: #475569;
+            cursor: pointer;
+            line-height: 1.3;
+            transition: all 0.15s ease;
+        }
+        .version-toggle-btn:hover {
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+		.version-toggle-btn.active {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        /* 經文朗讀圖示按鈕樣式 */
+        .section-title-tts {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tts-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #475569;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .tts-btn:hover {
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+		.tts-btn.playing {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+        .tts-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            display: block;
+        }
+        .tts-status {
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header-area">
+        <h2>三代經課</h2>
+        <a href="about_church_year.html" class="about-link">關於教會年</a>
+    </div>
+    
+    <div id="seasonMeaningHeader" class="season-meaning-header"></div>
+    
+    <div class="search-area">
+        <input type="date" id="dateInput" oninput="document.getElementById('keywordInput').value=''" title="選擇日期">
+        <input type="text" id="keywordInput" placeholder="節日關鍵字" oninput="document.getElementById('dateInput').value=''">
+        <button onclick="handleSearch()">查詢</button>
+    </div>
+    <div id="alertBox" class="alert"></div>
+    <div id="resultContent">載入引擎中...</div>    
+    <div style="margin-top: 30px; text-align: center; font-size: 0.75rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 15px; line-height: 1.6;">
+        <div style="margin-bottom: 8px;">
+            產生<a href="#" onclick="downloadAnnualPlan('this'); return false;" class="footer-link">今年</a>/<a href="#" onclick="downloadAnnualPlan('next'); return false;" class="footer-link">明年</a>讀經計畫
+        </div>
+        經課經文編排源自 CCT：<br>
+        The Lectionary scripture citations are based on the <i>Revised Common Lectionary</i>, copyright © 1992 Consultation on Common Texts. Used by permission. <a href="http://www.commontexts.org" target="_blank" class="footer-link">www.commontexts.org</a>.<br>
+        <span style="display: inline-block; margin-top: 5px; color: #94a3b8;">教會年曆節期推算依循大公教會傳統，全年讀經計畫與聖詩建議為本系統另行增編，均非屬 CCT 授權範圍。</span>
+    </div>
+</div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="daily_plan.js"></script>
+<script src="classical_hymns.js"></script>
+<script src="modern_hymns.js"></script>
+<script src="luther_postil.js"></script>
+
+<script>
+    const seasonZhMap = {
+        "Advent": "將臨期", "Christmas": "聖誕期", "Epiphany": "顯現期",
+        "Lent": "預苦期", "Holy Week": "聖週", "Easter": "復活期",
+        "Pentecost": "聖靈降臨期", "Ordinary Time": "常年期"
+    };
+
+    // 依大節期（不細分單一節日）設定系統主卡片 (.card) 淡色背景
+    const seasonBgMap = {
+        "Advent": "#eef4ff",        // 將臨期：淡藍色
+        "Christmas": "#fdfaf0",     // 聖誕期：淡暖白色
+        "Epiphany": "#eef8f1",      // 顯現期：淡綠色
+        "Lent": "#f4effc",          // 預苦期：淡紫色
+        "Holy Week": "#fdf0f0",     // 聖週：淡紅色
+        "Easter": "#fdfaf0",        // 復活期：淡暖白色
+        "Pentecost": "#fdf0f0",     // 聖靈降臨期：淡紅色
+        "Ordinary Time": "#eef8f1"  // 常年期：淡綠色
+    };
+
+    window._currentDailyReading = null;
+
+    function syncMultiVersionBtn() {
+        const btn = document.getElementById('multiVerToggleBtn');
+        if (!btn || typeof LectionaryEngine === 'undefined' || !LectionaryEngine.isMultiVersionEnabled) return;
+        const on = LectionaryEngine.isMultiVersionEnabled();
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+    }
+
+    function toggleMultiVersion() {
+        stopSectionTts();
+        if (typeof LectionaryEngine === 'undefined' || !LectionaryEngine.setMultiVersionEnabled) return;
+        const nextState = !LectionaryEngine.isMultiVersionEnabled();
+        LectionaryEngine.setMultiVersionEnabled(nextState);
+        syncMultiVersionBtn();
+
+        const resEl = document.getElementById('resultContent');
+        if (resEl && resEl.innerHTML.trim() !== '' && window._lastRenderedArgs && window._lastRenderedArgs.targetDateObj) {
+            const alertBox = document.getElementById('alertBox');
+            const prevAlertDisplay = alertBox ? alertBox.style.display : 'none';
+            findClosestData(getLocalDateString(window._lastRenderedArgs.targetDateObj));
+            if (alertBox) alertBox.style.display = prevAlertDisplay;
+        }
+    }
+
+    const TTS_ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    const TTS_ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+
+    window._ttsState = {
+        activeBtn: null,
+        activeKey: '',
+        sessionId: 0,
+        utterance: null,
+        wakeLock: null
+    };
+
+    async function acquireTtsWakeLock(sessionId) {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock || !navigator.wakeLock.request) return;
+        if (window._ttsState.wakeLock && !window._ttsState.wakeLock.released) return;
+        try {
+            const sentinel = await navigator.wakeLock.request('screen');
+            if (sessionId !== window._ttsState.sessionId || !window._ttsState.activeKey) {
+                try { await sentinel.release(); } catch (e) {}
+                return;
+            }
+            window._ttsState.wakeLock = sentinel;
+            sentinel.addEventListener('release', () => {
+                if (window._ttsState.wakeLock === sentinel) {
+                    window._ttsState.wakeLock = null;
+                }
+            });
+        } catch (e) {}
+    }
+
+    function releaseTtsWakeLock() {
+        const sentinel = window._ttsState.wakeLock;
+        window._ttsState.wakeLock = null;
+        if (sentinel) {
+            try { sentinel.release().catch(() => {}); } catch (e) {}
+        }
+    }
+
+    function buildTtsButtonHTML(label, key) {
+        return `<button type="button" class="tts-btn" data-tts-key="${key}" onclick="toggleSectionTts(this)" title="朗讀${label}" aria-label="朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}</button><span class="tts-status"></span>`;
+    }
+
+    function resolveLiveTtsBtn(btn, key) {
+        if (btn && btn.isConnected) return btn;
+        if (key) {
+            const found = document.querySelector(`.tts-btn[data-tts-key="${key}"]`);
+            if (found) return found;
+        }
+        return btn;
+    }
+
+    function setTtsBtnVisual(btn, isPlaying, statusText = '', key = '') {
+        const liveBtn = resolveLiveTtsBtn(btn, key || (btn && btn.dataset ? btn.dataset.ttsKey : ''));
+        if (!liveBtn) return null;
+        liveBtn.classList.toggle('playing', isPlaying);
+        liveBtn.setAttribute('aria-pressed', String(isPlaying));
+        liveBtn.innerHTML = isPlaying ? TTS_ICON_STOP : TTS_ICON_PLAY;
+        const statusEl = liveBtn.nextElementSibling;
+        if (statusEl && statusEl.classList.contains('tts-status')) {
+            statusEl.textContent = statusText;
+        }
+        return liveBtn;
+    }
+
+    function stopSectionTts() {
+        const hadActive = Boolean(window._ttsState.activeKey);
+        window._ttsState.sessionId++;
+        window._ttsState.utterance = null;
+        releaseTtsWakeLock();
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (window._ttsState.activeBtn || window._ttsState.activeKey) {
+            setTtsBtnVisual(window._ttsState.activeBtn, false, '', window._ttsState.activeKey);
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+        }
+        return hadActive;
+    }
+
+    function pickZhVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
+               voices.find(v => /^zh[-_](HK|Hant)/i.test(v.lang)) ||
+               voices.find(v => /^zh/i.test(v.lang)) ||
+               voices.find(v => /chinese|mandarin|中文/i.test(v.name)) ||
+               null;
+    }
+
+    function collectSectionReadingUnits(dataListEl) {
+        const units = [];
+        if (!dataListEl) return units;
+
+        const leafDivs = Array.from(dataListEl.querySelectorAll('div')).filter(el => {
+            if (el.classList.contains('cal-sync-line')) return false;
+            return el.querySelector('div') === null;
+        });
+
+        leafDivs.forEach(div => {
+            const rawText = (div.textContent || '').trim();
+            if (!rawText) return;
+            if (rawText === '【半連續式】' || rawText === '【呼應式】') {
+                units.push({ type: 'cue', text: rawText.replace(/[【】]/g, '') });
+                return;
+            }
+            const refs = LectionaryEngine.extractScriptureRefs(rawText);
+            refs.forEach(r => units.push({ type: 'ref', book: r.book, expr: r.expr }));
+        });
+        return units;
+    }
+
+    async function toggleSectionTts(btn) {
+        if (!btn) return;
+        const btnKey = (btn.dataset && btn.dataset.ttsKey) || '';
+        const wasSameActive = Boolean(btnKey && window._ttsState.activeKey === btnKey) || (window._ttsState.activeBtn === btn);
+        const hadPrevActive = stopSectionTts();
+        if (wasSameActive) return;
+
+        if (!('speechSynthesis' in window)) {
+            setTtsBtnVisual(btn, false, '此瀏覽器不支援語音朗讀', btnKey);
+            return;
+        }
+
+        const titleEl = btn.closest('.section-title');
+        const dataListEl = titleEl ? titleEl.nextElementSibling : null;
+        const units = collectSectionReadingUnits(dataListEl);
+        if (units.length === 0) {
+            setTtsBtnVisual(btn, false, '無可朗讀之和合本經文', btnKey);
+            return;
+        }
+
+        const sessionId = ++window._ttsState.sessionId;
+        window._ttsState.activeBtn = btn;
+        window._ttsState.activeKey = btnKey;
+        const needLoadBible = !LectionaryEngine._bibleIndex;
+        setTtsBtnVisual(btn, true, needLoadBible ? '載入經文中...' : '準備朗讀...', btnKey);
+        acquireTtsWakeLock(sessionId);
+
+        // 首次動態載入 bible.js 前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
+        if (needLoadBible) {
+            try {
+                const unlockUtter = new SpeechSynthesisUtterance(' ');
+                unlockUtter.lang = 'zh-TW';
+                unlockUtter.volume = 0;
+                unlockUtter.rate = 10;
+                window.speechSynthesis.speak(unlockUtter);
+            } catch (e) {}
+        }
+
+        let queue = [];
+        try {
+            await LectionaryEngine.ensureBibleLoaded();
+            if (sessionId !== window._ttsState.sessionId) return;
+
+            for (const u of units) {
+                if (u.type === 'cue') {
+                    queue.push({ text: u.text, label: u.text });
+                    continue;
+                }
+                const verses = await LectionaryEngine.getScriptureContent(u.book, u.expr);
+                if (!verses || verses.length === 0) continue;
+
+                let lastChap = null;
+                verses.forEach((v, vIdx) => {
+                    if (vIdx === 0) {
+                        const chapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
+                            ? u.book
+                            : `${u.book}，第${v.chap}章`;
+                        queue.push({ text: chapCue, label: `${u.book} ${v.chap}` });
+                        lastChap = v.chap;
+                    } else if (v.chap !== lastChap) {
+                        queue.push({ text: `第${v.chap}章`, label: `${u.book} ${v.chap}` });
+                        lastChap = v.chap;
+                    }
+                    queue.push({ text: v.text, label: v.ref });
+                });
+            }
+        } catch (err) {
+            if (sessionId !== window._ttsState.sessionId) return;
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+            releaseTtsWakeLock();
+            setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
+            return;
+        }
+
+        if (sessionId !== window._ttsState.sessionId) return;
+        if (queue.length === 0) {
+            window._ttsState.activeBtn = null;
+            window._ttsState.activeKey = '';
+            releaseTtsWakeLock();
+            setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
+            return;
+        }
+
+        let idx = 0;
+        const speakNext = () => {
+            if (sessionId !== window._ttsState.sessionId) return;
+            if (idx >= queue.length) {
+                setTtsBtnVisual(window._ttsState.activeBtn, false, '', btnKey);
+                window._ttsState.activeBtn = null;
+                window._ttsState.activeKey = '';
+                window._ttsState.utterance = null;
+                releaseTtsWakeLock();
+                return;
+            }
+            const item = queue[idx];
+            const utter = new SpeechSynthesisUtterance(item.text);
+            const zhVoice = pickZhVoice();
+            utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
+            if (zhVoice) utter.voice = zhVoice;
+            utter.rate = 1.0;
+
+            utter.onstart = () => {
+                if (sessionId !== window._ttsState.sessionId) return;
+                window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
+            };
+            utter.onend = () => {
+                if (sessionId !== window._ttsState.sessionId) return;
+                idx++;
+                speakNext();
+            };
+            utter.onerror = (ev) => {
+                if (sessionId !== window._ttsState.sessionId) return;
+                if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+                setTtsBtnVisual(window._ttsState.activeBtn, false, '語音播放中斷', btnKey);
+                window._ttsState.activeBtn = null;
+                window._ttsState.activeKey = '';
+                window._ttsState.utterance = null;
+                releaseTtsWakeLock();
+            };
+
+            window._ttsState.utterance = utter;
+            window.speechSynthesis.speak(utter);
+        };
+
+        if (hadPrevActive && !needLoadBible) {
+            setTimeout(speakNext, 60);
+        } else {
+            speakNext();
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && window._ttsState.activeKey) {
+            acquireTtsWakeLock(window._ttsState.sessionId);
+        }
+    });
+
+    window.addEventListener('pagehide', stopSectionTts);
+
+    function getLocalDateString(dateObj) {
+        const tzOffset = dateObj.getTimezoneOffset() * 60000;
+        return new Date(dateObj - tzOffset).toISOString().split('T')[0];
+    }
+
+    function formatCompactDate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}${m}${d}`;
+    }
+
+    function buildCalendarPayload() {
+        const current = window._currentDailyReading;
+        if (!current || !current.dateObj || !current.daily) return null;
+
+        const { dateObj, daily } = current;
+        const allParts = [
+            ...(daily.ot || []),
+            ...(daily.nt || []),
+            ...(daily.ps_pr || [])
+        ];
+        if (allParts.length === 0) return null;
+
+        const title = `已讀完：${allParts.join('、')}`;
+
+        const startStr = formatCompactDate(dateObj);
+        const nextDayObj = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + 1);
+        const endStr = formatCompactDate(nextDayObj);
+
+        return {
+            title,
+            startStr,
+            endStr
+        };
+    }
+
+    function addToGoogleCalendar() {
+        const payload = buildCalendarPayload();
+        if (!payload) return;
+
+        const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+            `&text=${encodeURIComponent(payload.title)}` +
+            `&dates=${payload.startStr}/${payload.endStr}`;
+
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function addToAppleCalendar() {
+        const payload = buildCalendarPayload();
+        if (!payload) return;
+
+        const escapeICS = (str) => str
+            .replace(/\\/g, '\\\\')
+            .replace(/;/g, '\\;')
+            .replace(/,/g, '\\,')
+            .replace(/\n/g, '\\n');
+
+        const now = new Date();
+        const dtstamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const uid = `lect-cht-${payload.startStr}-${Date.now()}@jameshhsu-source.github.io`;
+
+        const icsContent = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Lect_Cht_New//Daily Bible Reading//ZH',
+            'CALSCALE:GREGORIAN',
+            'BEGIN:VEVENT',
+            `UID:${uid}`,
+            `DTSTAMP:${dtstamp}`,
+            `DTSTART;VALUE=DATE:${payload.startStr}`,
+            `DTEND;VALUE=DATE:${payload.endStr}`,
+            `SUMMARY:${escapeICS(payload.title)}`,
+            'END:VEVENT',
+            'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `讀經完讀_${payload.startStr}.ics`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getLiturgicalSeasonKey(dt) {
+        const cleanDt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const y = cleanDt.getFullYear();
+        const m = cleanDt.getMonth() + 1;
+        const d = cleanDt.getDate();
+        const anchors = LectionaryEngine.getAnchors(y);
+
+        if (cleanDt >= anchors.advent1) {
+            if (m === 12 && d >= 24) return "Christmas";
+            return "Advent";
+        }
+        if (m === 1 && d < 6) return "Christmas";
+        if (cleanDt < anchors.ash_wednesday) return "Epiphany";
+        if (cleanDt < anchors.palm_sunday) return "Lent";
+        if (cleanDt < anchors.easter) return "Holy Week";
+        if (cleanDt < anchors.pentecost) return "Easter";
+        if (cleanDt < anchors.trinity) return "Pentecost";
+        return "Ordinary Time";
+    }
+
+    function getLiturgicalSeasonZh(dt) {
+        const key = getLiturgicalSeasonKey(dt);
+        return seasonZhMap[key] || seasonZhMap["Ordinary Time"];
+    }
+
+    function applySeasonBackground(dt) {
+        const cardEl = document.querySelector('.card');
+        if (!cardEl) return;
+        if (!dt) {
+            cardEl.style.backgroundColor = "#ffffff";
+            return;
+        }
+        const key = getLiturgicalSeasonKey(dt);
+        cardEl.style.backgroundColor = seasonBgMap[key] || "#ffffff";
+    }
+
+    function getLiturgicalDayOrSeason(dt) {
+        const events = LectionaryEngine.getLectionary(dt);
+        if (events && events.length > 0) {
+            const daytimeEvents = events.filter(e => !e.is_evening);
+            if (daytimeEvents.length > 0) {
+                return daytimeEvents.map(e => e.title).join('／');
+            }
+        }
+        return getLiturgicalSeasonZh(dt);
+    }
+
+    function downloadAnnualPlan(choice = 'this') {
+        if (typeof DailyReadingPlan === 'undefined' || typeof LectionaryEngine === 'undefined') return;
+
+        const currentYear = new Date().getFullYear();
+        const targetChurchYear = (choice === 'next') ? currentYear + 1 : currentYear;
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+        const escapeCSV = (val) => {
+            const str = String(val ?? '');
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        };
+
+        const formatWithBox = (arr) => (arr || []).map(item => `□${item}`).join('、');
+
+        const lines = ['日期,星期,舊約,新約,詩篇／箴言,當天完讀,節期或節日'];
+        const start = LectionaryEngine.calculateAdvent1(targetChurchYear - 1);
+        const nextAdvent = LectionaryEngine.calculateAdvent1(targetChurchYear);
+        const end = new Date(nextAdvent.getFullYear(), nextAdvent.getMonth(), nextAdvent.getDate() - 1);
+
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+            const curDate = new Date(d);
+            const y = curDate.getFullYear();
+            const m = String(curDate.getMonth() + 1).padStart(2, '0');
+            const day = String(curDate.getDate()).padStart(2, '0');
+            const dateStr = `${y}/${m}/${day}`;
+            const weekdayStr = weekdays[curDate.getDay()];
+
+            const daily = DailyReadingPlan.getDailyReading(curDate) || {};
+            const ot = formatWithBox(daily.ot);
+            const nt = formatWithBox(daily.nt);
+            const psPr = formatWithBox(daily.ps_pr);
+            const seasonOrDay = getLiturgicalDayOrSeason(curDate);
+
+            lines.push([dateStr, weekdayStr, ot, nt, psPr, '□', seasonOrDay].map(escapeCSV).join(','));
+        }
+
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${targetChurchYear}教會年全年讀經計畫.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getTitleStyle(colorStr) {
+        if (!colorStr) return "background-color: #f1f5f9; color: #334155; border: 0px solid #cbd5e1;";
+        const map = {
+            "藍色": { bg: "#3b82f6", text: "#ffffff", border: "#2563eb" },
+            "白色": { bg: "#f8fafc", text: "#0f172a", border: "#cbd5e1" },
+            "綠色": { bg: "#22c55e", text: "#ffffff", border: "#16a34a" },
+            "紅色": { bg: "#ef4444", text: "#ffffff", border: "#dc2626" },
+            "黑色": { bg: "#1e293b", text: "#ffffff", border: "#0f172a" },
+            "紫色": { bg: "#a855f7", text: "#ffffff", border: "#9333ea" }
+        };
+        const style = map[colorStr] || map["白色"];
+        return `background-color: ${style.bg}; color: ${style.text}; border: 1px solid ${style.border};`;
+    }
+
+    function buildDailyReadingHTML(dateObj) {
+        if (!dateObj || typeof DailyReadingPlan === 'undefined') return '';
+
+        const daily = DailyReadingPlan.getDailyReading(dateObj);
+        if (!daily) return '';
+
+        window._currentDailyReading = { dateObj, daily };
+
+        const linkList = (arr) => arr.map(item => LectionaryEngine.processScriptureLinks(item)).join('、');
+
+        let rows = '';
+        if (daily.ot && daily.ot.length > 0) {
+            rows += `<div style="margin-bottom: 4px;">${linkList(daily.ot)}</div>`;
+        }
+        if (daily.nt && daily.nt.length > 0) {
+            rows += `<div style="margin-bottom: 4px;">${linkList(daily.nt)}</div>`;
+        }
+        if (daily.ps_pr && daily.ps_pr.length > 0) {
+            rows += `<div style="margin-bottom: 4px;">${linkList(daily.ps_pr)}</div>`;
+        }
+
+        if (!rows) return '';
+
+        const calendarLine = `
+            <div class="cal-sync-line">
+                <span>讀完記錄至 <a href="#" onclick="addToGoogleCalendar(); return false;">Google</a> / <a href="#" onclick="addToAppleCalendar(); return false;">Apple</a> 日曆</span>
+            </div>
+        `;
+
+        return `<div class="section-title section-title-tts"><span>全年讀經</span>${buildTtsButtonHTML('全年讀經', 'daily')}</div><div class="data-list">${rows}${calendarLine}</div>`;
+    }
+
+    window._lastRenderedArgs = null;
+
+    window.onload = function() {
+        syncMultiVersionBtn();
+        const todayObj = new Date();
+        const todayStr = getLocalDateString(todayObj);
+        document.getElementById('dateInput').value = todayStr;
+        document.getElementById('keywordInput').value = ''; 
+        
+        handleSearch();
+
+        const reRenderIfReady = () => {
+            if (window._lastRenderedArgs) {
+                renderData(window._lastRenderedArgs.events, window._lastRenderedArgs.targetDateObj);
+            }
+        };
+
+        if (typeof ClassicalHymnsManager !== 'undefined') {
+            ClassicalHymnsManager.loadHymns().then(reRenderIfReady);
+        }
+        
+        if (typeof ModernHymnsManager !== 'undefined') {
+            ModernHymnsManager.loadHymns().then(reRenderIfReady);
+        }
+        
+        if (typeof LutherPostilManager !== 'undefined') {
+            LutherPostilManager.loadQuotes().then(reRenderIfReady);
+        }
+    }
+
+    function handleSearch() {
+        stopSectionTts();
+        const dateVal = document.getElementById('dateInput').value;
+        const keywordVal = document.getElementById('keywordInput').value.trim();
+
+        if (!dateVal && !keywordVal) return;
+
+        document.getElementById('resultContent').innerHTML = "<p>搜尋中...</p>";
+        document.getElementById('seasonMeaningHeader').innerHTML = ""; 
+
+        if (dateVal) {
+            findClosestData(dateVal);
+        } else if (keywordVal) {
+            searchByKeyword(keywordVal);
+        }
+    }
+
+    function searchByKeyword(keyword) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); 
+        const dayOfWeek = today.getDay(); 
+        const mostRecentSunday = new Date(today);
+        mostRecentSunday.setDate(today.getDate() - dayOfWeek);
+        
+        let minDiff = Infinity;
+        let closestDate = null;
+        let closestEvents = null;
+        
+        const startDate = new Date(today.getFullYear() - 1, 0, 1);
+        const endDate = new Date(today.getFullYear() + 1, 11, 31);
+        
+        for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+            const eventsInfo = LectionaryEngine.identifyDay(d);
+            if (eventsInfo) {
+                const hasMatch = eventsInfo.some(evt => {
+                    const seasonZh = seasonZhMap[evt[0]] || evt[0];
+                    return evt[2].includes(keyword) || seasonZh.includes(keyword) || evt[1].includes(keyword);
+                });
+                
+                if (hasMatch) {
+                    const diff = Math.abs(d - today);
+                    if (d >= mostRecentSunday && diff < minDiff) {
+                        minDiff = diff;
+                        closestDate = new Date(d);
+                        closestEvents = LectionaryEngine.getLectionary(d);
+                    }
+                }
+            }
+        }
+        
+        const alertBox = document.getElementById('alertBox');
+        if (closestEvents && closestEvents.length > 0) {
+            const dateStr = getLocalDateString(closestDate);
+            document.getElementById('dateInput').value = dateStr;
+            renderData(closestEvents, closestDate);
+            alertBox.style.display = 'block';
+            const isPastOrToday = closestDate <= today;
+            const timeText = isPastOrToday ? '最近一次' : '即將到來';
+            alertBox.innerHTML = `為您找到${timeText}的「${keyword}」日期：<strong>${dateStr}</strong>`;
+            alertBox.style.backgroundColor = '#dbeafe';
+            alertBox.style.color = '#1e40af';
+            alertBox.style.border = '1px solid #bfdbfe';
+        } else {
+            applySeasonBackground(null);
+            alertBox.style.display = 'block';
+            alertBox.innerHTML = `找不到「${keyword}」相關的主日或節日名稱。`;
+            alertBox.style.backgroundColor = '#fee2e2';
+            alertBox.style.color = '#b91c1c';
+            alertBox.style.border = '1px solid #fecaca';
+            document.getElementById('resultContent').innerHTML = "";
+            document.getElementById('seasonMeaningHeader').innerHTML = "";
+        }
+    }
+
+    function findClosestData(targetDateStr) {
+        const parts = targetDateStr.split('-');
+        const originalDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        let searchDate = new Date(originalDate.valueOf());
+        
+        let events = LectionaryEngine.getLectionary(searchDate);
+        if (events) {
+            renderData(events, originalDate);
+            return;
+        }
+
+        const origSeason = getLiturgicalSeasonKey(originalDate);
+        let dayOfWeek = searchDate.getDay();
+        let diffToSunday = dayOfWeek === 0 ? 0 : dayOfWeek;
+        searchDate.setDate(searchDate.getDate() - diffToSunday); 
+
+        // 若回推到上週日卻跨回前一個節期（如 12/26 退回將臨期、1/7 退回聖誕期、聖灰日後退回顯現期），
+        // 改從查詢日逐日往前找本節期的起始聖日（聖誕節、主顯日或聖灰日）
+        if (getLiturgicalSeasonKey(searchDate) !== origSeason) {
+            for (let step = 1; step <= 6; step++) {
+                const candDate = new Date(originalDate.getFullYear(), originalDate.getMonth(), originalDate.getDate() - step);
+                const candEvents = LectionaryEngine.getLectionary(candDate);
+                if (candEvents && candEvents.some(e => e.season === origSeason)) {
+                    renderData(candEvents, originalDate);
+                    return;
+                }
+            }
+        }
+        
+        events = LectionaryEngine.getLectionary(searchDate);
+        if (events) {
+            renderData(events, originalDate);
+        } else {
+            applySeasonBackground(originalDate);
+            document.getElementById('resultContent').innerHTML = "<p>找不到該日期的經課資料。</p>";
+            document.getElementById('seasonMeaningHeader').innerHTML = "";
+        }
+    }
+
+    function renderData(events, targetDateObj) {
+        window._lastRenderedArgs = { events, targetDateObj };
+        const alertBox = document.getElementById('alertBox');
+        if (alertBox) alertBox.style.display = 'none';
+
+        applySeasonBackground(targetDateObj);
+
+        let html = '';
+        let allMeanings = new Map();
+        const dailyHTML = buildDailyReadingHTML(targetDateObj);
+
+        events.forEach((dataItem, index) => {
+            if (index > 0) {
+                html += `<hr style="margin: 30px 0; border: 0; border-top: 2px dashed #cbd5e1;">`;
+            }
+
+            let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
+            html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
+			
+			if (index === 0) {
+             html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">和合本｜ESV｜標準譯本</button></div>`;
+			}
+            
+            html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
+            
+            const scripts = dataItem.scriptures;
+            
+            if (scripts.general && scripts.general.length > 0) {
+                scripts.general.forEach(item => html += `<div style="margin-bottom: 4px;">${item}</div>`);
+            }
+            
+            const hasDualTracks = (scripts.track_semi_continuous && scripts.track_semi_continuous.length > 0) || 
+                                  (scripts.track_complementary && scripts.track_complementary.length > 0);
+            
+            if (hasDualTracks) {
+                html += `<div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px;">`;
+                if (scripts.track_semi_continuous && scripts.track_semi_continuous.length > 0) {
+                    html += `<div style="flex: 1; min-width: 250px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">`;
+                    html += `<div style="font-weight: bold; margin-bottom: 8px;">【半連續式】</div>`;
+                    scripts.track_semi_continuous.forEach(item => html += `<div style="margin-bottom: 4px;">${item}</div>`);
+                    html += `</div>`;
+                }
+                if (scripts.track_complementary && scripts.track_complementary.length > 0) {
+                    html += `<div style="flex: 1; min-width: 250px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">`;
+                    html += `<div style="font-weight: bold; margin-bottom: 8px;">【呼應式】</div>`;
+                    scripts.track_complementary.forEach(item => html += `<div style="margin-bottom: 4px;">${item}</div>`);
+                    html += `</div>`;
+                }
+                html += `</div>`;
+            }
+            
+            html += `</div>`;
+
+            if (index === 0 && dailyHTML) {
+                html += dailyHTML;
+            }
+
+            html += `<div class="section-title">詩歌</div>`;
+            html += `<div class="data-list">`; 
+            
+            let hasHymns = false;
+            let hymnsListHTML = '';
+
+            // 若有設定 Google Sheet 傳統聖詩連結，則取代 data.js 中的傳統聖詩；未設定時保留 data.js 作為備援
+            let classicalHymns = dataItem.classical_hymns || [];
+            if (typeof ClassicalHymnsManager !== 'undefined' && ClassicalHymnsManager.isEnabled()) {
+                classicalHymns = ClassicalHymnsManager.getHymnsForEvent(dataItem);
+            }
+
+            if (classicalHymns.length > 0) {
+                classicalHymns.forEach(hymn => hymnsListHTML += `<li>${hymn}</li>`);
+                hasHymns = true;
+            }
+            
+            let modernHymns = dataItem.modern_hymns || [];
+            if (typeof ModernHymnsManager !== 'undefined' && ModernHymnsManager.isEnabled()) {
+                modernHymns = ModernHymnsManager.getHymnsForEvent(dataItem);
+            }
+
+            if (modernHymns.length > 0) {
+                modernHymns.forEach(hymn => hymnsListHTML += `<li>${hymn}</li>`);
+                hasHymns = true;
+            }
+
+            if (hasHymns) {
+                html += `<div class="hymn-list"><ul>${hymnsListHTML}</ul></div>`;
+            } else {
+                html += `<ul><li style="color:#94a3b8; list-style:none;">(無對應詩歌)</li></ul>`;
+            }
+            
+            html += `</div>`; 
+
+            if (typeof LutherPostilManager !== 'undefined') {
+                html += LutherPostilManager.renderSectionHTML(dataItem, targetDateObj);
+            } else {
+                html += `<div class="section-title">馬丁路德金句</div><div class="data-list"><div style="color:#94a3b8;">[陸續更新中...]</div></div>`;
+            }
+            
+            if (dataItem.meaning) {
+                if (!allMeanings.has(dataItem.meaning)) {
+                    allMeanings.set(dataItem.meaning, {
+                        color: dataItem.color,
+                        cycleName: dataItem.cycleName
+                    });
+                }
+            }
+        });
+
+        if (allMeanings.size > 0) {
+            let meaningHTMLs = [];
+            for (let [meaning, dataObj] of allMeanings.entries()) {
+                const parts = meaning.split('-');
+                if (parts.length >= 2) {
+                    const seasonName = parts[0];
+                    const desc = parts.slice(1).join('-');
+                    const badgeStyle = getTitleStyle(dataObj.color);
+                    const fullBadgeText = dataObj.cycleName ? `${dataObj.cycleName}．${seasonName}` : seasonName;
+                    meaningHTMLs.push(`<a href="about_church_year.html" class="season-badge-link"><span style="${badgeStyle} padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.9em; margin-right: 4px;">${fullBadgeText}</span></a> ${desc}`);
+                } else {
+                    meaningHTMLs.push(meaning);
+                }
+            }
+            document.getElementById('seasonMeaningHeader').innerHTML = meaningHTMLs.join('<br>');
+        } else {
+            document.getElementById('seasonMeaningHeader').innerHTML = "";
+        }
+
+        document.getElementById('resultContent').innerHTML = html;
+		syncMultiVersionBtn();
+    }
+</script>
+
+</body>
+</html>
