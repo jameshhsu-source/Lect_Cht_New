@@ -78,13 +78,7 @@
             color: #64748b;
         }
 
-        /* 節期／節日名稱下方譯本對照開關樣式 */
-        .version-toggle-bar {
-            display: flex;
-            justify-content: flex-start;
-            margin-top: -8px;
-            margin-bottom: -6px;
-        }
+        /* 經文視窗中英對照開關樣式 */
         .version-toggle-btn {
             font-size: 0.78rem;
             font-weight: 500;
@@ -95,6 +89,8 @@
             color: #475569;
             cursor: pointer;
             line-height: 1.3;
+            flex-shrink: 0;
+            white-space: nowrap;
             transition: all 0.15s ease;
         }
         .version-toggle-btn:hover {
@@ -175,7 +171,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
         }
         .tts-overlay-back {
             color: #000000;
@@ -433,6 +429,7 @@
         <div class="tts-overlay-header-inner">
             <a href="#" class="tts-overlay-back" onclick="stopSectionTts(); return false;">← 返回系統</a>
             <div id="ttsOverlayMeta" class="tts-overlay-meta"></div>
+            <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="toggleMultiVersion()">中英對照</button>
             <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" aria-pressed="false" onclick="togglePauseTts()">暫停</button>
         </div>
         <div id="bilingualShareBar" class="bilingual-share-bar">
@@ -535,7 +532,7 @@
     }
 
     function getCopyBtnDefaultLabel() {
-        return isBilingualWebOn() ? '複製中英對照' : '複製經文';
+        return '複製經文';
     }
 
     function syncMultiVersionBtn() {
@@ -546,10 +543,11 @@
         btn.setAttribute('aria-pressed', String(on));
     }
 
-    function toggleMultiVersion() {
-        stopSectionTts();
+    async function toggleMultiVersion() {
         window._bilingualWebEnabled = !isBilingualWebOn();
         syncMultiVersionBtn();
+        syncBilingualShareBar();
+        await updateActiveOverlayBilingualView();
     }
 
     const _webLocalScriptPromise = null;
@@ -607,6 +605,104 @@
         const result = { enBook: info.en, verses: verseMap };
         _webVerseCache.set(key, result);
         return result;
+    }
+
+    window._bilingualLoadPromise = null;
+
+    async function ensureQueueWebVerses(sessionId, queueList) {
+        if (!Array.isArray(queueList) || queueList.length === 0) return;
+        const needFetch = queueList.some(q => q && q.isVerse && !q._webLoaded);
+        if (!needFetch) return;
+
+        const chapSets = new Map();
+        queueList.forEach(q => {
+            if (!q || !q.isVerse || !q.book || !q.chap) return;
+            if (!chapSets.has(q.book)) chapSets.set(q.book, new Set());
+            chapSets.get(q.book).add(q.chap);
+        });
+        const chapDataMap = new Map();
+        const tasks = [];
+        chapSets.forEach((chapSet, bName) => {
+            chapSet.forEach(cNum => {
+                tasks.push(
+                    fetchWebChapterVerses(bName, cNum).then(data => {
+                        if (data) chapDataMap.set(`${bName}:${cNum}`, data);
+                    })
+                );
+            });
+        });
+
+        const loadTask = Promise.all(tasks).then(() => {
+            if (sessionId !== window._ttsState.sessionId) return;
+            queueList.forEach(q => {
+                if (!q || !q.isVerse) return;
+                const chData = chapDataMap.get(`${q.book}:${q.chap}`);
+                q.webText = chData && chData.verses ? (chData.verses.get(q.verseNum) || '') : '';
+                q._webLoaded = true;
+            });
+        });
+
+        window._bilingualLoadPromise = loadTask;
+        try {
+            await loadTask;
+        } finally {
+            if (window._bilingualLoadPromise === loadTask) {
+                window._bilingualLoadPromise = null;
+            }
+        }
+    }
+
+    function captureOverlayScrollAnchor() {
+        const bodyEl = document.getElementById('ttsOverlayBody');
+        const contentEl = document.getElementById('ttsOverlayContent');
+        if (!bodyEl || !contentEl || bodyEl.scrollTop <= 0) return null;
+        const bodyTop = bodyEl.getBoundingClientRect().top;
+        const children = contentEl.children;
+        for (let i = 0; i < children.length; i++) {
+            const rect = children[i].getBoundingClientRect();
+            if (rect.bottom > bodyTop + 4) {
+                return { el: children[i], top: rect.top, bodyEl };
+            }
+        }
+        return null;
+    }
+
+    function restoreOverlayScrollAnchor(anchor) {
+        if (!anchor || !anchor.el || !anchor.el.isConnected || !anchor.bodyEl) return;
+        const delta = anchor.el.getBoundingClientRect().top - anchor.top;
+        if (Math.abs(delta) > 0.5) {
+            anchor.bodyEl.scrollTop += delta;
+        }
+    }
+
+    async function updateActiveOverlayBilingualView() {
+        const st = window._ttsState;
+        const contentEl = document.getElementById('ttsOverlayContent');
+        if (!st || !st.activeKey || !contentEl || !Array.isArray(st.queue) || st.queue.length === 0) return;
+
+        if (!isBilingualWebOn()) {
+            const anchor = captureOverlayScrollAnchor();
+            contentEl.querySelectorAll('.bilingual-web-line').forEach(el => el.remove());
+            restoreOverlayScrollAnchor(anchor);
+            return;
+        }
+
+        const mySessionId = st.sessionId;
+        await ensureQueueWebVerses(mySessionId, st.queue);
+        if (mySessionId !== window._ttsState.sessionId || !isBilingualWebOn()) return;
+
+        const anchor = captureOverlayScrollAnchor();
+        st.queue.forEach(q => {
+            if (!q || !q.isVerse || !q.webText || !q.domId) return;
+            const verseEl = document.getElementById(q.domId);
+            if (verseEl && !verseEl.querySelector('.bilingual-web-line')) {
+                const webDiv = document.createElement('div');
+                webDiv.className = 'bilingual-web-line';
+                webDiv.textContent = q.webText;
+                verseEl.appendChild(webDiv);
+            }
+        });
+        restoreOverlayScrollAnchor(anchor);
     }
 
     function resolveFullChineseBookName(bookOrAbbrev) {
@@ -733,15 +829,12 @@
 
             const zhLine = `${zhText}(${zhRef} 和合本)`;
             if (enTexts.length > 0) {
-   
                 return `${zhLine}\n${enTexts.join(' ')}(${enRef} WEB)`;
             }
             return zhLine;
         });
 
         return blocks.join('\n\n');
-
-   
     }
 
     function copyTextToClipboard(text) {
@@ -994,6 +1087,7 @@
                 : (sectionLabel || statusText || '');
         }
         contentEl.innerHTML = bodyHTML;
+        syncMultiVersionBtn();
         syncTtsPauseBtnVisual();
         overlay.classList.add('open');
         if (bodyEl) bodyEl.scrollTop = 0;
@@ -1081,17 +1175,6 @@
             const pausedStatus = `已暫停：${item.label}`;
             st.activeBtn = setTtsBtnVisual(st.activeBtn, true, pausedStatus, st.activeKey);
             updateTtsOverlayProgress(pausedStatus, item.domId, false);
-		  
-												 
-									 
-																																				   
-										 
-													   
-													   
-	 
-			  
-			 
-											  
         }
         syncBilingualShareBar();
         syncTtsPauseBtnVisual();
@@ -1468,45 +1551,23 @@
             jumpTarget = exactDivTarget || sameDivBookTarget || fallbackBookTarget;
 
             if (isBilingualWebOn()) {
-                const chapSets = new Map();
-                queue.forEach(q => {
-                    if (!q || !q.isVerse || !q.book || !q.chap) return;
-                    if (!chapSets.has(q.book)) chapSets.set(q.book, new Set());
-                    chapSets.get(q.book).add(q.chap);
-                });
-                const chapDataMap = new Map();
-                const tasks = [];
-                chapSets.forEach((chapSet, bName) => {
-                    chapSet.forEach(cNum => {
-                        tasks.push(
-                            fetchWebChapterVerses(bName, cNum).then(data => {
-                                if (data) chapDataMap.set(`${bName}:${cNum}`, data);
-                            })
-                        );
-                    });
-                });
-                await Promise.all(tasks);
+                await ensureQueueWebVerses(sessionId, queue);
                 if (sessionId !== window._ttsState.sessionId) return;
 
-                queue.forEach(q => {
-                    if (!q || !q.isVerse) return;
-                    const chData = chapDataMap.get(`${q.book}:${q.chap}`);
-                    const enVerse = chData && chData.verses ? (chData.verses.get(q.verseNum) || '') : '';
-                    q.webText = enVerse;
-                    if (enVerse && q.domId) {
+                if (isBilingualWebOn()) {
+                    queue.forEach(q => {
+                        if (!q || !q.isVerse || !q.webText || !q.domId) return;
                         for (let idx = htmlParts.length - 1; idx >= 0; idx--) {
                             if (htmlParts[idx].includes(`id="${q.domId}"`)) {
                                 htmlParts[idx] = htmlParts[idx].replace(
                                     '</div>',
-                                    `<div class="bilingual-web-line">${escapeTtsHtml(enVerse)}</div></div>`
+                                    `<div class="bilingual-web-line">${escapeTtsHtml(q.webText)}</div></div>`
                                 );
                                 break;
                             }
                         }
-                    }
-                });
-
-
+                    });
+                }
             }
         } catch (err) {
             if (sessionId !== window._ttsState.sessionId) return;
@@ -1713,7 +1774,6 @@
         const clearBtn = document.getElementById('bilingualClearBtn');
         const copyBtn = document.getElementById('bilingualCopyBtn');
         const st = window._ttsState;
-																									 
         if (!shareBar) return;
 
         const canSelect = Boolean(st && st.activeKey && st.isPaused && Array.isArray(st.queue) && st.queue.length > 0);
@@ -1734,31 +1794,12 @@
         }
 
         if (labelEl) {
-																								 
-																																				   
             const refSummary = summarizeBilingualItemsRef(selectedItems);
             labelEl.textContent = selectedItems.length > 1
                 ? `已選 ${selectedItems.length} 節：${refSummary}`
                 : `已選：${refSummary}`;
-																 
-				   
         }
-
         if (clearBtn) clearBtn.style.display = 'inline-flex';
-						   
-								   
-																   
-														 
-											  
-						  
-				 
-			 
-											 
-																			
-														 
-				
-																		 
-		 
     }
 
     function renderBilingualSelectionVisuals() {
@@ -1886,7 +1927,6 @@
             }
         }
 
-			 
         if (targetItems.length === 0) {
             if (copyBtn) {
                 copyBtn.dataset.feedback = '1';
@@ -1901,6 +1941,13 @@
             return;
         }
 
+        if (isBilingualWebOn()) {
+            if (window._bilingualLoadPromise) {
+                try { await window._bilingualLoadPromise; } catch (e) {}
+            } else if (targetItems.some(it => it && it.isVerse && !it._webLoaded)) {
+                await ensureQueueWebVerses(st.sessionId, st.queue);
+            }
+        }
         const shareText = formatBilingualItemsShareText(targetItems);
         const ok = await copyTextToClipboard(shareText);
         if (copyBtn) {
@@ -2474,10 +2521,7 @@
             let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
             html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
    
-            if (index === 0) {
-                html += `<div class="version-toggle-bar"><button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onclick="toggleMultiVersion()">中(和合本)｜英(WEB)對照</button></div>`;
-            }
-            
+
             html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
             
             const scripts = dataItem.scriptures;
