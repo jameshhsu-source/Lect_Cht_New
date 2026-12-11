@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="聖經英文學習｜三代經課" />
+    <meta property="og:description" content="結合中英聖經整章閱讀、四級難度單字庫與單字測驗的聖經英文自習工具。" />
+    <meta property="og:type" content="website" />
+    <title>聖經英文學習｜三代經課</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        /* 基礎頁面版面與固定視窗主卡片（頂部控制區常駐不動，下方內容獨立捲動） */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.55;
+            overflow: hidden;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+            height: 100vh;
+            height: 100dvh;
+            padding: 10px 14px;
+        }
+        .card {
+            width: 100%;
+            max-width: 700px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: background-color 0.35s ease;
+        }
+        .pinned-header {
+            flex-shrink: 0;
+            padding: 10px 16px 9px;
+            background-color: rgba(255, 255, 255, 0.52);
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.38);
+            z-index: 10;
+        }
+        .scroll-content {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 10px 16px 24px;
+        }
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        h2 {
+            color: #0f172a;
+            margin: 0;
+            font-size: 1.12rem;
+            line-height: 1.25;
+        }
+        .about-link {
+            color: #334155;
+            text-decoration: none;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+        }
+        .about-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 三大主功能分頁切換列（精簡高度） */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background-color: rgba(15, 23, 42, 0.055);
+            padding: 3px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+        }
+        .nav-tab-btn {
+            flex: 1;
+            padding: 5px 8px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #475569;
+            font-size: 0.88rem;
+            font-weight: 600;
+            line-height: 1.3;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nav-tab-btn:hover {
+            color: #0f172a;
+        }
+        .nav-tab-btn.active {
+            background-color: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        /* 共用四級難易度單行篩選膠囊列 */
+        .level-filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .level-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            min-width: 0;
+        }
+        .level-pill {
+            font-size: 0.77rem;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.88);
+            color: #64748b;
+            cursor: pointer;
+            line-height: 1.35;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .pill-short {
+            display: none;
+        }
+        .level-reset-link {
+            color: #475569;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 2px 2px;
+            font-size: 0.76rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .level-reset-link:hover {
+            color: #0f172a;
+        }
+        .level-pill:hover {
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+        .level-pill.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .level-pill.pill-basic.active {
+            background-color: #15803d;
+            border-color: #15803d;
+        }
+        .level-pill.pill-inter.active {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+        .level-pill.pill-adv.active {
+            background-color: #7c3aed;
+            border-color: #7c3aed;
+        }
+        .level-pill.pill-theo.active {
+            background-color: #b45309;
+            border-color: #b45309;
+        }
+
+        /* 各難易度等級標籤色票（與篩選按鈕及經文底線同色系） */
+        .lvl-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+        .lvl-basic {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+        .lvl-inter {
+            background-color: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+        .lvl-adv {
+            background-color: #f5f3ff;
+            color: #7c3aed;
+            border: 1px solid #ddd6fe;
+        }
+        .lvl-theo {
+            background-color: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        /* 分頁容器與頂部常駐子控制列 */
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        .pinned-sub-controls {
+            display: none;
+            margin-top: 7px;
+            padding-top: 7px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.45);
+        }
+        .pinned-sub-controls.active {
+            display: block;
+        }
+
+        /* 聖經閱讀頂部單行整合控制列（書卷＋章數＋朗讀／標示／雙欄） */
+        .reader-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .reader-selects {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            min-width: 230px;
+        }
+        .reader-selects select {
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.87rem;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: #1e293b;
+            line-height: 1.3;
+        }
+        #bookSelect {
+            flex: 2;
+            min-width: 0;
+        }
+        #chapterSelect {
+            flex: 0 0 88px;
+        }
+        .reader-tool-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: #475569;
+            cursor: pointer;
+            line-height: 1.35;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .pill-btn:hover {
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .pill-btn.active {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+            font-weight: 600;
+        }
+        .chapter-nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0 4px;
+        }
+        .chapter-nav-btn {
+            padding: 6px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.88);
+            color: #334155;
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .chapter-nav-btn:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .chapter-nav-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* 節數差異提醒框 */
+        .mismatch-warning {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            padding: 8px 11px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            margin-bottom: 10px;
+        }
+
+        /* 閱讀中點選標示單字時的精簡單行字義小卡（常駐於頂部控制區內） */
+        .word-inspect-card {
+            display: none;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #2563eb;
+            border-radius: 7px;
+            padding: 5px 9px;
+            margin-top: 6px;
+            box-shadow: 0 1px 5px rgba(15, 23, 42, 0.06);
+        }
+        .word-inspect-card.open {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .word-inspect-main {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .word-inspect-meaning {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+        .word-inspect-close {
+            border: none;
+            background: none;
+            color: #64748b;
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        /* 逐節中英對照閱讀樣式 */
+        .verse-card {
+            background-color: rgba(255, 255, 255, 0.82);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .verse-card.speaking,
+        .verse-card.jumped {
+            background-color: #fef3c7;
+            border-left-color: #d97706;
+        }
+        .verse-en-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .verse-num {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #2563eb;
+            flex-shrink: 0;
+            min-width: 20px;
+        }
+        .verse-en-text {
+            flex: 1;
+            font-size: 1.02rem;
+            line-height: 1.65;
+            color: #0f172a;
+        }
+        .verse-zh-text {
+            margin-top: 4px;
+            padding-left: 26px;
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: #475569;
+        }
+
+        /* 雙欄整章並列閱讀樣式（保留 V1.4 整章段落模式） */
+        .parallel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 640px) {
+            .parallel-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .parallel-col {
+            background-color: rgba(255, 255, 255, 0.84);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            min-width: 0;
+        }
+        .parallel-col h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.92rem;
+            color: #334155;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+        .parallel-passage {
+            font-size: 0.98rem;
+            line-height: 1.85;
+            color: #1e293b;
+            margin: 0;
+        }
+        .parallel-passage sup {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 0.72rem;
+            margin-right: 2px;
+        }
+
+        /* 經文中可點選查義的單字底線標示（顏色對應各難易度篩選按鈕） */
+        .vocab-hit {
+            border-bottom: 2px dotted #2563eb;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: background-color 0.12s ease;
+        }
+        .vocab-hit:hover {
+            background-color: rgba(37, 99, 235, 0.13);
+        }
+        .vocab-hit.hit-basic {
+            border-bottom-color: #15803d;
+        }
+        .vocab-hit.hit-basic:hover {
+            background-color: rgba(21, 128, 61, 0.13);
+        }
+        .vocab-hit.hit-inter {
+            border-bottom-color: #2563eb;
+        }
+        .vocab-hit.hit-inter:hover {
+            background-color: rgba(37, 99, 235, 0.13);
+        }
+        .vocab-hit.hit-adv {
+            border-bottom-color: #7c3aed;
+        }
+        .vocab-hit.hit-adv:hover {
+            background-color: rgba(124, 58, 237, 0.13);
+        }
+        .vocab-hit.hit-theo {
+            border-bottom-color: #b45309;
+        }
+        .vocab-hit.hit-theo:hover {
+            background-color: rgba(180, 83, 9, 0.13);
+        }
+
+        /* 發音小喇叭按鈕 */
+        .speak-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            flex-shrink: 0;
+            vertical-align: middle;
+            transition: all 0.15s ease;
+        }
+        .speak-mini-btn:hover {
+            border-color: #94a3b8;
+            color: #0f172a;
+            background-color: #f1f5f9;
+        }
+        .speak-mini-btn svg {
+            width: 13px;
+            height: 13px;
+            fill: currentColor;
+        }
+
+        /* 單字庫搜尋與卡片列表 */
+        .vocab-search-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+        .vocab-search-bar input {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            background-color: rgba(255, 255, 255, 0.92);
+        }
+        .vocab-meta-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-bottom: 0;
+        }
+        .vocab-card {
+            background-color: rgba(255, 255, 255, 0.86);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+        .vocab-card-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .vocab-word-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+        .vocab-word {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .vocab-pos {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-style: italic;
+        }
+        .vocab-meaning {
+            margin-top: 4px;
+            font-size: 0.96rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+        .vocab-example-box {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        .vocab-ex-en {
+            color: #334155;
+            line-height: 1.55;
+        }
+        .vocab-ex-zh {
+            color: #64748b;
+            font-size: 0.86rem;
+            margin-top: 3px;
+            line-height: 1.55;
+        }
+        .vocab-ref-link {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: #2563eb;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .vocab-ref-link:hover {
+            text-decoration: underline;
+        }
+        .load-more-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.88);
+            color: #334155;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .load-more-btn:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* 單字測驗區塊樣式 */
+        .quiz-box {
+            background-color: rgba(255, 255, 255, 0.88);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 16px;
+        }
+        .quiz-prompt-label {
+            font-size: 0.84rem;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .quiz-meaning-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 8px 0 16px;
+            line-height: 1.4;
+        }
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quiz-opt-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .quiz-opt-btn:hover:not(:disabled) {
+            border-color: #64748b;
+            background-color: #f8fafc;
+        }
+        .quiz-opt-btn.correct {
+            background-color: #dcfce7;
+            border-color: #16a34a;
+            color: #14532d;
+            font-weight: 700;
+        }
+        .quiz-opt-btn.wrong {
+            background-color: #fee2e2;
+            border-color: #dc2626;
+            color: #7f1d1d;
+        }
+        .quiz-opt-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .quiz-feedback {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed #cbd5e1;
+            display: none;
+        }
+        .quiz-feedback.open {
+            display: block;
+        }
+        .quiz-next-btn {
+            margin-top: 12px;
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
+            background-color: #1e293b;
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiz-next-btn:hover {
+            background-color: #0f172a;
+        }
+
+        .empty-hint {
+            text-align: center;
+            color: #64748b;
+            padding: 24px 12px;
+            font-size: 0.94rem;
+        }
+        .footer-note {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 0.74rem;
+            color: #94a3b8;
+            border-top: 1px solid rgba(148, 163, 184, 0.25);
+            padding-top: 12px;
+            line-height: 1.5;
+        }
+
+        /* 手機窄螢幕精簡優化：貼齊滿版並縮減頂部高度，最大化下方經文閱讀空間 */
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+            }
+            .card {
+                max-width: none;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .pinned-header {
+                padding: 8px 12px 7px;
+            }
+            .scroll-content {
+                padding: 8px 12px 22px;
+            }
+            .header-area {
+                margin-bottom: 5px;
+            }
+            h2 {
+                font-size: 1.04rem;
+            }
+            .nav-tabs {
+                margin-bottom: 6px;
+            }
+            .nav-tab-btn {
+                padding: 4px 6px;
+                font-size: 0.84rem;
+            }
+            .level-pills {
+                gap: 4px;
+            }
+            .level-pill {
+                font-size: 0.74rem;
+                padding: 3px 8px;
+            }
+            .pill-full {
+                display: none;
+            }
+            .pill-short {
+                display: inline;
+            }
+            .reader-selects {
+                flex: 1 1 100%;
+            }
+            .verse-card {
+                padding: 8px 10px;
+                margin-bottom: 6px;
+            }
+            .verse-en-text {
+                font-size: 0.98rem;
+                line-height: 1.58;
+            }
+            .verse-zh-text {
+                padding-left: 22px;
+                margin-top: 2px;
+                font-size: 0.9rem;
+                line-height: 1.55;
+            }
+        }
+
+        /* 超矮視窗（如手機橫向開啟虛擬鍵盤時）自動改回整頁捲動避免壓縮閱讀區 */
+        @media (max-height: 380px) {
+            html, body {
+                height: auto;
+                overflow: auto;
+            }
+            .card {
+                height: auto;
+                overflow: visible;
+            }
+            .scroll-content {
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- 頂部固定不捲動控制區：標題、分頁、難易度篩選與當前分頁工具列 -->
+    <div id="pinnedHeader" class="pinned-header">
+        <div class="header-area">
+            <h2>聖經英文學習</h2>
+            <a href="index.html" class="about-link">← 返回三代經課</a>
+        </div>
+
+        <!-- 主功能切換分頁 -->
+        <div class="nav-tabs" role="tablist" aria-label="聖經英文學習功能">
+            <button type="button" class="nav-tab-btn active" data-tab="read" onclick="switchTab('read')">聖經閱讀</button>
+            <button type="button" class="nav-tab-btn" data-tab="vocab" onclick="switchTab('vocab')">單字庫</button>
+            <button type="button" class="nav-tab-btn" data-tab="quiz" onclick="switchTab('quiz')">單字測驗</button>
+        </div>
+
+        <!-- 共用四級難易度單行篩選列 -->
+        <div class="level-filter-row">
+            <div id="levelPillsContainer" class="level-pills"></div>
+            <button type="button" class="level-reset-link" title="勾選全部難易度級別" onclick="selectAllLevels()">全選</button>
+        </div>
+
+        <!-- 聖經閱讀專屬頂部控制列與點字解釋小卡 -->
+        <div id="pinnedReadControls" class="pinned-sub-controls active">
+            <div class="reader-bar">
+                <div class="reader-selects">
+                    <select id="bookSelect" title="選擇聖經書卷" onchange="onBookChange()"></select>
+                    <select id="chapterSelect" title="選擇章數" onchange="onChapterChange()"></select>
+                </div>
+                <div class="reader-tool-btns">
+                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleChapterEnglishTts()">🔊 朗讀本章</button>
+                    <button type="button" id="highlightToggleBtn" class="pill-btn active" aria-pressed="true" onclick="toggleWordHighlight()">單字標示</button>
+                    <button type="button" id="layoutToggleBtn" class="pill-btn" onclick="toggleReaderLayout()">雙欄整章</button>
+                </div>
+            </div>
+            <div id="wordInspectCard" class="word-inspect-card" role="region" aria-live="polite"></div>
+        </div>
+
+        <!-- 單字庫專屬頂部搜尋列 -->
+        <div id="pinnedVocabControls" class="pinned-sub-controls">
+            <div class="vocab-search-bar">
+                <input type="search" id="vocabSearchInput" placeholder="搜尋英文單字、中文解釋或經文出處..." oninput="onVocabSearchInput()">
+            </div>
+            <div class="vocab-meta-line">
+                <span id="vocabCountText">載入單字庫中...</span>
+                <span id="vocabSourceText"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方獨立捲動內容區 -->
+    <div id="scrollContent" class="scroll-content">
+        <!-- 分頁一：66 卷聖經整章中英閱讀 -->
+        <section id="panel-read" class="tab-panel active" aria-label="聖經閱讀">
+            <div id="mismatchBanner" class="mismatch-warning" style="display: none;"></div>
+            <div id="readerBody"><div class="empty-hint">正在載入站內中英聖經資料庫...</div></div>
+            <div class="chapter-nav-bar">
+                <button type="button" id="prevChapBtn" class="chapter-nav-btn" onclick="stepChapter(-1)">← 上一章</button>
+                <button type="button" id="nextChapBtn" class="chapter-nav-btn" onclick="stepChapter(1)">下一章 →</button>
+            </div>
+        </section>
+
+        <!-- 分頁二：分級單字庫 -->
+        <section id="panel-vocab" class="tab-panel" aria-label="單字庫">
+            <div id="vocabListContainer"></div>
+            <button type="button" id="vocabLoadMoreBtn" class="load-more-btn" style="display: none;" onclick="loadMoreVocab()">顯示更多單字</button>
+        </section>
+
+        <!-- 分頁三：四選一單字測驗（中選英） -->
+        <section id="panel-quiz" class="tab-panel" aria-label="單字測驗">
+            <div id="quizContainer" class="quiz-box"></div>
+        </section>
+
+        <div class="footer-note">
+            英文經文採用公有領域之 World English Bible (WEB)；中文經文採用和合本。
+        </div>
+    </div>
+</div>
+
+<!-- 共用站內既有的經課曆法引擎與聖經單字庫載入器 -->
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="bible_vocab.js"></script>
+
+<script>
+    // 依教會年大節期同步設定主卡片淡色背景（與三代經課首頁維持一致視覺氛圍）
+    const SEASON_BG_MAP = {
+        "Advent": "#eef4ff",
+        "Christmas": "#fdfaf0",
+        "Epiphany": "#eef8f1",
+        "Lent": "#f4effc",
+        "Holy Week": "#fdf0f0",
+        "Easter": "#fdfaf0",
+        "Pentecost": "#fdf0f0",
+        "Ordinary Time": "#eef8f1"
+    };
+
+    // 聖經 66 卷中英文書名與和合本簡稱對照
+    const BIBLE_BOOKS = [
+        ["創世記", "Genesis", "創"], ["出埃及記", "Exodus", "出"], ["利未記", "Leviticus", "利"],
+        ["民數記", "Numbers", "民"], ["申命記", "Deuteronomy", "申"], ["約書亞記", "Joshua", "書"],
+        ["士師記", "Judges", "士"], ["路得記", "Ruth", "得"], ["撒母耳記上", "1 Samuel", "撒上"],
+        ["撒母耳記下", "2 Samuel", "撒下"], ["列王紀上", "1 Kings", "王上"], ["列王紀下", "2 Kings", "王下"],
+        ["歷代志上", "1 Chronicles", "代上"], ["歷代志下", "2 Chronicles", "代下"], ["以斯拉記", "Ezra", "拉"],
+        ["尼希米記", "Nehemiah", "尼"], ["以斯帖記", "Esther", "斯"], ["約伯記", "Job", "伯"],
+        ["詩篇", "Psalms", "詩"], ["箴言", "Proverbs", "箴"], ["傳道書", "Ecclesiastes", "傳"],
+        ["雅歌", "Song of Solomon", "歌"], ["以賽亞書", "Isaiah", "賽"], ["耶利米書", "Jeremiah", "耶"],
+        ["耶利米哀歌", "Lamentations", "哀"], ["以西結書", "Ezekiel", "結"], ["但以理書", "Daniel", "但"],
+        ["何西阿書", "Hosea", "何"], ["約珥書", "Joel", "珥"], ["阿摩司書", "Amos", "摩"],
+        ["俄巴底亞書", "Obadiah", "俄"], ["約拿書", "Jonah", "拿"], ["彌迦書", "Micah", "彌"],
+        ["那鴻書", "Nahum", "鴻"], ["哈巴谷書", "Habakkuk", "哈"], ["西番雅書", "Zephaniah", "番"],
+        ["哈該書", "Haggai", "該"], ["撒迦利亞書", "Zechariah", "亞"], ["瑪拉基書", "Malachi", "瑪"],
+        ["馬太福音", "Matthew", "太"], ["馬可福音", "Mark", "可"], ["路加福音", "Luke", "路"],
+        ["約翰福音", "John", "約"], ["使徒行傳", "Acts", "徒"], ["羅馬書", "Romans", "羅"],
+        ["哥林多前書", "1 Corinthians", "林前"], ["哥林多後書", "2 Corinthians", "林後"], ["加拉太書", "Galatians", "加"],
+        ["以弗所書", "Ephesians", "弗"], ["腓立比書", "Philippians", "腓"], ["歌羅西書", "Colossians", "西"],
+        ["帖撒羅尼迦前書", "1 Thessalonians", "帖前"], ["帖撒羅尼迦後書", "2 Thessalonians", "帖後"],
+        ["提摩太前書", "1 Timothy", "提前"], ["提摩太後書", "2 Timothy", "提後"], ["提多書", "Titus", "多"],
+        ["腓利門書", "Philemon", "門"], ["希伯來書", "Hebrews", "來"], ["雅各書", "James", "雅"],
+        ["彼得前書", "1 Peter", "彼前"], ["彼得後書", "2 Peter", "彼後"], ["約翰一書", "1 John", "約一"],
+        ["約翰二書", "2 John", "約二"], ["約翰三書", "3 John", "約三"], ["猶大書", "Jude", "猶"],
+        ["啟示錄", "Revelation", "啟"]
+    ];
+
+    const BOOK_ZH_TO_INDEX = new Map(BIBLE_BOOKS.map((b, idx) => [b[0], idx + 1]));
+    const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+
+    const STORAGE_KEY_LEVELS = "lect_bible_en_levels_v1";
+    const STORAGE_KEY_READER_POS = "lect_bible_en_pos_v1";
+    const VOCAB_PAGE_SIZE = 60;
+
+    // 頁面核心執行狀態
+    const state = {
+        activeTab: "read",
+        activeLevels: new Set(["基礎", "中級", "進階", "聖經神學"]),
+        bookIdx: 1,
+        chapterStr: "1",
+        parallelMode: false,
+        highlightWords: true,
+        bibleReady: false,
+        webData: null,
+        cuvIndex: null,
+        chapterKeys: [],
+        vocabList: [],
+        vocabByKey: new Map(),
+        vocabLookupMap: new Map(),
+        vocabRenderLimit: VOCAB_PAGE_SIZE,
+        currentQuiz: null,
+        lastQuizWordKey: "",
+        chapterTtsActive: false,
+        chapterTtsSession: 0
+    };
+
+    // 轉義 HTML 特殊字元
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    // 判定當日所屬教會年節期並套用卡片淡色背景
+    function applyTodaySeasonBackground() {
+        if (typeof LectionaryEngine === "undefined" || !LectionaryEngine.getAnchors) return;
+        const now = new Date();
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const m = dt.getMonth() + 1;
+        const d = dt.getDate();
+        const anchors = LectionaryEngine.getAnchors(dt.getFullYear());
+        let key = "Ordinary Time";
+        if (dt >= anchors.advent1) {
+            key = (m === 12 && d >= 24) ? "Christmas" : "Advent";
+        } else if (m === 1 && d < 6) {
+            key = "Christmas";
+        } else if (dt < anchors.ash_wednesday) {
+            key = "Epiphany";
+        } else if (dt < anchors.palm_sunday) {
+            key = "Lent";
+        } else if (dt < anchors.easter) {
+            key = "Holy Week";
+        } else if (dt < anchors.pentecost) {
+            key = "Easter";
+        } else if (dt < anchors.trinity) {
+            key = "Pentecost";
+        }
+        const cardEl = document.querySelector(".card");
+        if (cardEl && SEASON_BG_MAP[key]) {
+            cardEl.style.backgroundColor = SEASON_BG_MAP[key];
+        }
+    }
+
+    // 讀取與保存使用者在本機勾選的單字難易度偏好
+    function loadSavedLevelPrefs() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_LEVELS);
+            if (!raw) return;
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+                const validKeys = new Set(BibleVocabManager.LEVELS.map(l => l.key));
+                const picked = arr.filter(k => validKeys.has(k));
+                state.activeLevels = new Set(picked);
+            }
+        } catch (_) {}
+    }
+
+    function saveLevelPrefs() {
+        try {
+            localStorage.setItem(STORAGE_KEY_LEVELS, JSON.stringify(Array.from(state.activeLevels)));
+        } catch (_) {}
+    }
+
+    // 讀取與保存上次閱讀的聖經書卷與章數
+    function loadSavedReaderPos() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_READER_POS);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.b >= 1 && parsed.b <= 66) {
+                state.bookIdx = Number(parsed.b);
+                state.chapterStr = String(parsed.ch || "1");
+            }
+        } catch (_) {}
+    }
+
+    function saveReaderPos() {
+        try {
+            localStorage.setItem(STORAGE_KEY_READER_POS, JSON.stringify({
+                b: state.bookIdx,
+                ch: state.chapterStr
+            }));
+        } catch (_) {}
+    }
+
+    // 回傳難易度等級對應的 CSS 樣式類別、代表色與顯示標籤
+    function getLevelBadgeMeta(levelKey) {
+        if (levelKey === "基礎") return { cls: "lvl-basic", pillCls: "pill-basic", hitCls: "hit-basic", color: "#15803d", text: "基礎" };
+        if (levelKey === "進階") return { cls: "lvl-adv", pillCls: "pill-adv", hitCls: "hit-adv", color: "#7c3aed", text: "進階" };
+        if (levelKey === "聖經神學") return { cls: "lvl-theo", pillCls: "pill-theo", hitCls: "hit-theo", color: "#b45309", text: "神學" };
+        return { cls: "lvl-inter", pillCls: "pill-inter", hitCls: "hit-inter", color: "#2563eb", text: "中級" };
+    }
+
+    // 渲染上方四級難易度切換膠囊列
+    function renderLevelPills() {
+        const box = document.getElementById("levelPillsContainer");
+        if (!box) return;
+
+        box.innerHTML = BibleVocabManager.LEVELS.map(lvl => {
+            const isOn = state.activeLevels.has(lvl.key);
+            const meta = getLevelBadgeMeta(lvl.key);
+            return `<button type="button" class="level-pill ${meta.pillCls}${isOn ? " active" : ""}" aria-pressed="${isOn}" onclick="toggleLevel('${lvl.key}')">${escapeHtml(meta.text)}</button>`;
+        }).join("");
+    }
+
+    // 切換單一難易度等級顯示狀態，並同步更新閱讀標示、單字庫與測驗
+    function toggleLevel(levelKey) {
+        if (state.activeLevels.has(levelKey)) {
+            state.activeLevels.delete(levelKey);
+        } else {
+            state.activeLevels.add(levelKey);
+        }
+        saveLevelPrefs();
+        rebuildActiveVocabLookupMap();
+        renderLevelPills();
+        closeWordInspectCard();
+        if (state.bibleReady) renderCurrentChapter();
+        state.vocabRenderLimit = VOCAB_PAGE_SIZE;
+        renderVocabList();
+        startNewQuizQuestion();
+    }
+
+    // 一鍵勾選全部四個難易度等級
+    function selectAllLevels() {
+        BibleVocabManager.LEVELS.forEach(l => state.activeLevels.add(l.key));
+        saveLevelPrefs();
+        rebuildActiveVocabLookupMap();
+        renderLevelPills();
+        if (state.bibleReady) renderCurrentChapter();
+        state.vocabRenderLimit = VOCAB_PAGE_SIZE;
+        renderVocabList();
+        startNewQuizQuestion();
+    }
+
+    // 為目前勾選的難易度單字建立詞形索引（含常見複數與動詞變化對應），供經文閱讀即時標示
+    function rebuildActiveVocabLookupMap() {
+        state.vocabByKey = new Map(state.vocabList.map(it => [it.key, it]));
+        const map = new Map();
+        const activeItems = state.vocabList.filter(it => state.activeLevels.has(it.level));
+        activeItems.forEach(item => {
+            const w = item.key;
+            if (!w || w.includes(" ")) return;
+            map.set(w, item);
+            // 補充規則詞形變化（不覆蓋既有獨立單字）
+            const variants = [w + "s", w + "es", w + "ed", w + "d", w + "ing"];
+            if (w.endsWith("y") && w.length > 2) {
+                variants.push(w.slice(0, -1) + "ies", w.slice(0, -1) + "ied");
+            }
+            if (w.endsWith("e") && w.length > 2) {
+                variants.push(w.slice(0, -1) + "ing");
+            }
+            variants.forEach(v => {
+                if (!map.has(v)) map.set(v, item);
+            });
+        });
+        state.vocabLookupMap = map;
+    }
+
+    // 將下方獨立捲動內容區回到頂端
+    function resetScrollTop() {
+        const sc = document.getElementById("scrollContent");
+        if (sc) sc.scrollTop = 0;
+    }
+
+    // 切換三大主功能分頁，並同步切換頂部常駐子控制列
+    function switchTab(tabName) {
+        if (tabName !== "read") {
+            stopChapterEnglishTts();
+        }
+        state.activeTab = tabName;
+        document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+        });
+        const readCtrl = document.getElementById("pinnedReadControls");
+        const vocabCtrl = document.getElementById("pinnedVocabControls");
+        if (readCtrl) readCtrl.classList.toggle("active", tabName === "read");
+        if (vocabCtrl) vocabCtrl.classList.toggle("active", tabName === "vocab");
+        resetScrollTop();
+        if (tabName === "quiz" && !state.currentQuiz) {
+            startNewQuizQuestion();
+        }
+    }
+
+    // 動態載入站內既有的 web_bible.js（不重複建立 script 標籤）
+    function loadSiteWebBible() {
+        if (window.WEB_BIBLE_DATA && typeof window.WEB_BIBLE_DATA === "object") {
+            return Promise.resolve(window.WEB_BIBLE_DATA);
+        }
+        if (window._siteWebBiblePromise) return window._siteWebBiblePromise;
+        window._siteWebBiblePromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "web_bible.js";
+            script.async = true;
+            script.onload = () => {
+                if (window.WEB_BIBLE_DATA && typeof window.WEB_BIBLE_DATA === "object") {
+                    resolve(window.WEB_BIBLE_DATA);
+                } else {
+                    window._siteWebBiblePromise = null;
+                    reject(new Error("web_bible.js 格式異常"));
+                }
+            };
+            script.onerror = () => {
+                window._siteWebBiblePromise = null;
+                reject(new Error("無法載入 web_bible.js"));
+            };
+            document.head.appendChild(script);
+        });
+        return window._siteWebBiblePromise;
+    }
+
+    // 從站內 LectionaryEngine._bibleIndex 取出指定書卷與章號的和合本各節文字 Map
+    function getCuvChapterMap(bookIdx, chapStr) {
+        const res = new Map();
+        if (!state.cuvIndex || bookIdx < 1 || bookIdx > 66) return res;
+        const abbr = BIBLE_BOOKS[bookIdx - 1][2];
+        const chapObj = state.cuvIndex[abbr] && state.cuvIndex[abbr][String(chapStr)];
+        if (!chapObj) return res;
+
+        Object.keys(chapObj)
+            .map(k => parseInt(k, 10))
+            .filter(n => !Number.isNaN(n))
+            .sort((a, b) => a - b)
+            .forEach(vNum => {
+                const entry = chapObj[vNum];
+                if (!entry || !entry.raw) return;
+                const sp = entry.raw.indexOf(" ");
+                const txt = sp !== -1 ? entry.raw.slice(sp + 1).trim() : entry.raw.trim();
+                res.set(vNum, txt);
+            });
+        return res;
+    }
+
+    // 若未來在 Google Sheet 新增單字時未填寫例句欄位，自動從站內 WEB 與和合本配對真實經文例句
+    function autoEnrichMissingExamples() {
+        if (!state.bibleReady || !state.webData || !state.cuvIndex) return;
+        const missingItems = state.vocabList.filter(it => !it.exampleEn);
+        if (missingItems.length === 0) return;
+
+        missingItems.forEach(item => {
+            const escaped = item.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const pat = new RegExp("\\b" + escaped + "\\b", "i");
+            for (let b = 1; b <= 66; b++) {
+                const bStr = String(b);
+                const bookChaps = state.webData[bStr];
+                if (!bookChaps) continue;
+                let found = false;
+                for (const chStr of Object.keys(bookChaps)) {
+                    const evList = bookChaps[chStr];
+                    if (!Array.isArray(evList)) continue;
+                    for (let i = 0; i < evList.length; i++) {
+                        const vTxt = String(evList[i] || "").trim();
+                        if (!vTxt || vTxt.includes('" (Elohim)') || vTxt.includes('", means ')) continue;
+                        if (pat.test(vTxt)) {
+                            const cuvMap = getCuvChapterMap(b, chStr);
+                            const aligned = cuvMap.size === evList.length;
+                            item.exampleEn = vTxt;
+                            item.exampleZh = aligned ? (cuvMap.get(i + 1) || "") : "";
+                            item.ref = `${BIBLE_BOOKS[b - 1][0]} ${chStr}:${i + 1}`;
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) break;
+                }
+                if (found) break;
+            }
+        });
+    }
+
+    // 初始化 66 卷書卷與章數下拉選單，並建立全本 1,189 章順序索引
+    function initReaderSelectors() {
+        const bookSel = document.getElementById("bookSelect");
+        if (!bookSel || !state.webData) return;
+
+        state.chapterKeys = [];
+        const bookOpts = [];
+        for (let i = 1; i <= 66; i++) {
+            const bStr = String(i);
+            const [zhName, enName] = BIBLE_BOOKS[i - 1];
+            bookOpts.push(`<option value="${i}">${i}. ${escapeHtml(zhName)} (${escapeHtml(enName)})</option>`);
+            const chObj = state.webData[bStr] || {};
+            Object.keys(chObj)
+                .sort((a, b) => Number(a) - Number(b))
+                .forEach(cStr => state.chapterKeys.push([i, cStr]));
+        }
+        bookSel.innerHTML = bookOpts.join("");
+
+        const bStr = String(state.bookIdx);
+        if (!state.webData[bStr]) state.bookIdx = 1;
+        if (!state.webData[String(state.bookIdx)][state.chapterStr]) state.chapterStr = "1";
+
+        bookSel.value = String(state.bookIdx);
+        populateChapterSelector();
+    }
+
+    // 依目前選取書卷更新章數下拉選單
+    function populateChapterSelector() {
+        const chapSel = document.getElementById("chapterSelect");
+        if (!chapSel || !state.webData) return;
+        const chObj = state.webData[String(state.bookIdx)] || {};
+        const chNums = Object.keys(chObj).sort((a, b) => Number(a) - Number(b));
+        if (!chNums.includes(state.chapterStr)) {
+            state.chapterStr = chNums[0] || "1";
+        }
+        chapSel.innerHTML = chNums.map(c => `<option value="${c}">第 ${c} 章</option>`).join("");
+        chapSel.value = state.chapterStr;
+    }
+
+    // 切換書卷時自動將章數重設為第 1 章並重新渲染
+    function onBookChange() {
+        stopChapterEnglishTts();
+        closeWordInspectCard();
+        const bookSel = document.getElementById("bookSelect");
+        state.bookIdx = Number(bookSel.value) || 1;
+        state.chapterStr = "1";
+        populateChapterSelector();
+        saveReaderPos();
+        renderCurrentChapter(null, true);
+    }
+
+    // 切換章數時重新渲染該章內容
+    function onChapterChange() {
+        stopChapterEnglishTts();
+        closeWordInspectCard();
+        const chapSel = document.getElementById("chapterSelect");
+        state.chapterStr = String(chapSel.value || "1");
+        saveReaderPos();
+        renderCurrentChapter(null, true);
+    }
+
+    // 前後章切換（支援跨書卷自動銜接）
+    function stepChapter(offset) {
+        if (state.chapterKeys.length === 0) return;
+        const idx = state.chapterKeys.findIndex(([b, c]) => b === state.bookIdx && c === state.chapterStr);
+        if (idx === -1) return;
+        const nextIdx = idx + offset;
+        if (nextIdx < 0 || nextIdx >= state.chapterKeys.length) return;
+        stopChapterEnglishTts();
+        closeWordInspectCard();
+        const [nb, nc] = state.chapterKeys[nextIdx];
+        state.bookIdx = nb;
+        state.chapterStr = nc;
+        document.getElementById("bookSelect").value = String(nb);
+        populateChapterSelector();
+        saveReaderPos();
+        renderCurrentChapter(null, true);
+    }
+
+    // 切換「逐節對照」與「雙欄整章」閱讀模式
+    function toggleReaderLayout() {
+        state.parallelMode = !state.parallelMode;
+        const btn = document.getElementById("layoutToggleBtn");
+        if (btn) {
+            btn.classList.toggle("active", state.parallelMode);
+            btn.textContent = state.parallelMode ? "逐節對照" : "雙欄整章";
+        }
+        if (state.bibleReady) renderCurrentChapter();
+    }
+
+    // 切換英文經文中的單字底線標示開關
+    function toggleWordHighlight() {
+        state.highlightWords = !state.highlightWords;
+        const btn = document.getElementById("highlightToggleBtn");
+        if (btn) {
+            btn.classList.toggle("active", state.highlightWords);
+            btn.setAttribute("aria-pressed", String(state.highlightWords));
+        }
+        if (!state.highlightWords) closeWordInspectCard();
+        if (state.bibleReady) renderCurrentChapter();
+    }
+
+    // 將英文經文句子中的已收錄單字加上可點選查義的底線標籤
+    function formatEnglishTextWithHighlights(text) {
+        if (!state.highlightWords || state.vocabLookupMap.size === 0) {
+            return escapeHtml(text);
+        }
+        const tokenRegex = /[A-Za-z][A-Za-z'-]*/g;
+        let lastIdx = 0;
+        let out = "";
+        let m;
+        while ((m = tokenRegex.exec(text)) !== null) {
+            if (m.index > lastIdx) {
+                out += escapeHtml(text.slice(lastIdx, m.index));
+            }
+            const rawWord = m[0];
+            const hit = state.vocabLookupMap.get(rawWord.toLowerCase());
+            if (hit) {
+                const meta = getLevelBadgeMeta(hit.level);
+                out += `<span class="vocab-hit ${meta.hitCls}" data-vocab-key="${escapeHtml(hit.key)}" onclick="inspectVocabWord('${escapeHtml(hit.key)}')">${escapeHtml(rawWord)}</span>`;
+            } else {
+                out += escapeHtml(rawWord);
+            }
+            lastIdx = m.index + rawWord.length;
+        }
+        if (lastIdx < text.length) {
+            out += escapeHtml(text.slice(lastIdx));
+        }
+        return out;
+    }
+
+    // 點擊經文中標示的單字時，於頂部固定區展開精簡單行字義與發音小卡
+    function inspectVocabWord(wordKey) {
+        const item = state.vocabByKey.get(wordKey);
+        const card = document.getElementById("wordInspectCard");
+        if (!item || !card) return;
+        const badge = getLevelBadgeMeta(item.level);
+        card.style.borderLeftColor = badge.color;
+        card.innerHTML = `
+            <div class="word-inspect-main">
+                <strong style="font-size: 0.98rem; color: #0f172a;">${escapeHtml(item.word)}</strong>
+                <button type="button" class="speak-mini-btn" title="聽單字發音" onclick="speakVocabByKey('${escapeHtml(item.key)}', 'word')">${SPEAKER_SVG}</button>
+                ${item.pos ? `<span class="vocab-pos">${escapeHtml(item.pos)}</span>` : ""}
+                <span class="lvl-badge ${badge.cls}">${escapeHtml(badge.text)}</span>
+                <span class="word-inspect-meaning">${escapeHtml(item.meaning)}</span>
+            </div>
+            <button type="button" class="word-inspect-close" title="關閉" onclick="closeWordInspectCard()">✕</button>
+        `;
+        card.classList.add("open");
+    }
+
+    function closeWordInspectCard() {
+        const card = document.getElementById("wordInspectCard");
+        if (card) {
+            card.classList.remove("open");
+            card.innerHTML = "";
+        }
+    }
+
+    // 渲染目前選定的聖經章節（自動偵測 9 個節數差異章節並切換顯示提醒）
+    function renderCurrentChapter(highlightVerseNum = null, resetScroll = false) {
+        if (!state.bibleReady || !state.webData) return;
+
+        const enVerses = (state.webData[String(state.bookIdx)] && state.webData[String(state.bookIdx)][state.chapterStr]) || [];
+        const cuvMap = getCuvChapterMap(state.bookIdx, state.chapterStr);
+        const cuvKeys = Array.from(cuvMap.keys());
+        const isAligned = cuvKeys.length === enVerses.length && cuvKeys.every((k, i) => k === i + 1);
+
+        const bannerEl = document.getElementById("mismatchBanner");
+        if (bannerEl) {
+            if (!isAligned) {
+                bannerEl.style.display = "block";
+                bannerEl.textContent = `本章兩個譯本節數分法不同（英文 WEB 共 ${enVerses.length} 節／中文和合本共 ${cuvKeys.length} 節），以下各自保留原始節號呈現，不強制逐節對齊。`;
+            } else {
+                bannerEl.style.display = "none";
+                bannerEl.textContent = "";
+            }
+        }
+
+        const bodyEl = document.getElementById("readerBody");
+        if (!bodyEl) return;
+
+        // 節數不同或使用者開啟「雙欄整章」時，以左右雙欄各自保留原始節號呈現整章
+        if (!isAligned || state.parallelMode) {
+            const enHtml = enVerses.map((txt, idx) => {
+                const vNum = idx + 1;
+                return `<span id="read-verse-${vNum}"><sup>${vNum}</sup> ${formatEnglishTextWithHighlights(txt)}</span>`;
+            }).join(" ");
+
+            const zhHtml = cuvKeys.map(vNum => {
+                return `<span><sup>${vNum}</sup> ${escapeHtml(cuvMap.get(vNum) || "")}</span>`;
+            }).join(" ");
+
+            bodyEl.innerHTML = `
+                <div class="parallel-grid">
+                    <div class="parallel-col">
+                        <h4>英文 · WEB</h4>
+                        <p class="parallel-passage">${enHtml}</p>
+                    </div>
+                    <div class="parallel-col">
+                        <h4>中文 · 和合本</h4>
+                        <p class="parallel-passage">${zhHtml}</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            // 節數一致時預設採用逐節中英對照，方便手機閱讀與單節發音
+            bodyEl.innerHTML = enVerses.map((enTxt, idx) => {
+                const vNum = idx + 1;
+                const zhTxt = cuvMap.get(vNum) || "";
+                const jumpedCls = highlightVerseNum === vNum ? " jumped" : "";
+                return `
+                    <div id="read-verse-${vNum}" class="verse-card${jumpedCls}">
+                        <div class="verse-en-row">
+                            <span class="verse-num">${vNum}</span>
+                            <div class="verse-en-text">${formatEnglishTextWithHighlights(enTxt)}</div>
+                            <button type="button" class="speak-mini-btn" title="朗讀第 ${vNum} 節英文" onclick="speakSingleVerse(${vNum})">${SPEAKER_SVG}</button>
+                        </div>
+                        <div class="verse-zh-text">${escapeHtml(zhTxt)}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // 更新上下章按鈕可用狀態
+        const curPos = state.chapterKeys.findIndex(([b, c]) => b === state.bookIdx && c === state.chapterStr);
+        const prevBtn = document.getElementById("prevChapBtn");
+        const nextBtn = document.getElementById("nextChapBtn");
+        if (prevBtn) prevBtn.disabled = curPos <= 0;
+        if (nextBtn) nextBtn.disabled = curPos === -1 || curPos >= state.chapterKeys.length - 1;
+
+        if (highlightVerseNum) {
+            const targetEl = document.getElementById(`read-verse-${highlightVerseNum}`);
+            if (targetEl) {
+                setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+            }
+        } else if (resetScroll) {
+            resetScrollTop();
+        }
+    }
+
+    // 依單字鍵值跳轉至對應的聖經閱讀章節
+    function jumpToVocabRefByKey(wordKey) {
+        const item = state.vocabByKey.get(wordKey);
+        if (!item || !item.ref) return;
+        jumpToScriptureRef(item.ref);
+    }
+
+    // 從單字庫點擊經文出處（如「詩篇 118:22」）時，直接跳轉至聖經閱讀對應章節並定位該節
+    function jumpToScriptureRef(refStr) {
+        const m = String(refStr || "").trim().match(/^([^\d\s]+)\s+(\d+)(?::(\d+))?/);
+        if (!m) return;
+        const bIdx = BOOK_ZH_TO_INDEX.get(m[1]);
+        if (!bIdx) return;
+        const chStr = m[2];
+        const vNum = m[3] ? parseInt(m[3], 10) : null;
+
+        switchTab("read");
+        if (!state.bibleReady) return;
+        state.bookIdx = bIdx;
+        state.chapterStr = chStr;
+        document.getElementById("bookSelect").value = String(bIdx);
+        populateChapterSelector();
+        saveReaderPos();
+        renderCurrentChapter(vNum);
+    }
+
+    // 挑選自然清晰的英文語音（優先挑選美式／英式高音質神經語音）
+    function pickEnglishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang) || /^en$/i.test(v.lang));
+        if (enVoices.length === 0) return null;
+
+        const score = (v) => {
+            let s = 0;
+            if (/^en[-_]US/i.test(v.lang)) s += 50;
+            else if (/^en[-_]GB/i.test(v.lang)) s += 35;
+            if (/Natural|Neural/i.test(v.name)) s += 40;
+            if (/Premium|Enhanced|Google|Siri/i.test(v.name)) s += 20;
+            return s;
+        };
+        return enVoices.slice().sort((a, b) => score(b) - score(a))[0];
+    }
+
+    // 朗讀單一英文單字或例句
+    function speakEnglishText(text) {
+        if (!("speechSynthesis" in window) || !text) return;
+        stopChapterEnglishTts();
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(String(text));
+            const voice = pickEnglishVoice();
+            utter.lang = voice ? voice.lang : "en-US";
+            if (voice) utter.voice = voice;
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        } catch (_) {}
+    }
+
+    // 依單字鍵值朗讀單字本身或英文例句
+    function speakVocabByKey(wordKey, field) {
+        const item = state.vocabByKey.get(wordKey);
+        if (!item) return;
+        speakEnglishText(field === "example" ? item.exampleEn : item.word);
+    }
+
+    // 朗讀目前章節中的指定單節英文經文
+    function speakSingleVerse(vNum) {
+        if (!state.webData) return;
+        const verses = state.webData[String(state.bookIdx)] && state.webData[String(state.bookIdx)][state.chapterStr];
+        if (!Array.isArray(verses) || !verses[vNum - 1]) return;
+        speakEnglishText(verses[vNum - 1]);
+    }
+
+    // 整章英文連續語音朗讀與停止控制
+    function stopChapterEnglishTts() {
+        state.chapterTtsSession++;
+        state.chapterTtsActive = false;
+        if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        const btn = document.getElementById("chapterTtsBtn");
+        if (btn) {
+            btn.classList.remove("active");
+            btn.textContent = "🔊 朗讀本章";
+        }
+        document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
+    }
+
+    function toggleChapterEnglishTts() {
+        if (state.chapterTtsActive) {
+            stopChapterEnglishTts();
+            return;
+        }
+        if (!("speechSynthesis" in window) || !state.webData) return;
+        const verses = state.webData[String(state.bookIdx)] && state.webData[String(state.bookIdx)][state.chapterStr];
+        if (!Array.isArray(verses) || verses.length === 0) return;
+
+        stopChapterEnglishTts();
+        const mySession = state.chapterTtsSession;
+        state.chapterTtsActive = true;
+        const btn = document.getElementById("chapterTtsBtn");
+        if (btn) {
+            btn.classList.add("active");
+            btn.textContent = "⏹ 停止朗讀";
+        }
+
+        const speakIdx = (idx) => {
+            if (mySession !== state.chapterTtsSession || !state.chapterTtsActive) return;
+            if (idx >= verses.length) {
+                stopChapterEnglishTts();
+                return;
+            }
+            document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
+            const vEl = document.getElementById(`read-verse-${idx + 1}`);
+            if (vEl && vEl.classList.contains("verse-card")) {
+                vEl.classList.add("speaking");
+                vEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            const utter = new SpeechSynthesisUtterance(verses[idx]);
+            const voice = pickEnglishVoice();
+            utter.lang = voice ? voice.lang : "en-US";
+            if (voice) utter.voice = voice;
+            utter.rate = 0.96;
+            utter.onend = () => {
+                if (mySession === state.chapterTtsSession && state.chapterTtsActive) {
+                    speakIdx(idx + 1);
+                }
+            };
+            utter.onerror = () => {
+                if (mySession === state.chapterTtsSession) stopChapterEnglishTts();
+            };
+            window.speechSynthesis.speak(utter);
+        };
+
+        speakIdx(0);
+    }
+
+    // 將例句中的目標單字加粗凸顯
+    function boldTargetWordInExample(exampleText, word) {
+        if (!exampleText) return "";
+        if (!word) return escapeHtml(exampleText);
+        const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp("\\b(" + escaped + "(?:s|es|ed|d|ing)?)\\b", "gi");
+        let last = 0;
+        let out = "";
+        let m;
+        while ((m = re.exec(exampleText)) !== null) {
+            if (m.index > last) out += escapeHtml(exampleText.slice(last, m.index));
+            out += `<strong>${escapeHtml(m[0])}</strong>`;
+            last = m.index + m[0].length;
+        }
+        if (last < exampleText.length) out += escapeHtml(exampleText.slice(last));
+        return out;
+    }
+
+    // 篩選符合目前勾選難易度與搜尋關鍵字的單字清單
+    function getFilteredVocab() {
+        const q = (document.getElementById("vocabSearchInput")?.value || "").trim().toLowerCase();
+        return state.vocabList.filter(item => {
+            if (!state.activeLevels.has(item.level)) return false;
+            if (!q) return true;
+            return (
+                item.key.includes(q) ||
+                item.meaning.toLowerCase().includes(q) ||
+                item.pos.toLowerCase().includes(q) ||
+                item.ref.toLowerCase().includes(q)
+            );
+        });
+    }
+
+    function onVocabSearchInput() {
+        state.vocabRenderLimit = VOCAB_PAGE_SIZE;
+        resetScrollTop();
+        renderVocabList();
+    }
+
+    function loadMoreVocab() {
+        state.vocabRenderLimit += VOCAB_PAGE_SIZE;
+        renderVocabList();
+    }
+
+    // 渲染單字庫列表（分批載入以確保日後試算表擴充至數千字時依然流暢）
+    function renderVocabList() {
+        const listEl = document.getElementById("vocabListContainer");
+        const countEl = document.getElementById("vocabCountText");
+        const srcEl = document.getElementById("vocabSourceText");
+        const moreBtn = document.getElementById("vocabLoadMoreBtn");
+        if (!listEl) return;
+
+        if (srcEl) {
+            srcEl.textContent = BibleVocabManager.getSourceType() === "sheet"
+                ? "來源：Google Sheet 共用單字庫"
+                : "來源：內建四級單字庫";
+        }
+
+        if (state.activeLevels.size === 0) {
+            if (countEl) countEl.textContent = `顯示 0 / 共 ${state.vocabList.length} 字`;
+            listEl.innerHTML = `<div class="empty-hint">尚未勾選任何難易度級別，請從上方點選要顯示的級別。</div>`;
+            if (moreBtn) moreBtn.style.display = "none";
+            return;
+        }
+
+        const filtered = getFilteredVocab();
+        if (countEl) {
+            countEl.textContent = `符合條件 ${filtered.length} 字（單字庫共 ${state.vocabList.length} 字）`;
+        }
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<div class="empty-hint">找不到符合搜尋條件的單字。</div>`;
+            if (moreBtn) moreBtn.style.display = "none";
+            return;
+        }
+
+        const visible = filtered.slice(0, state.vocabRenderLimit);
+        listEl.innerHTML = visible.map(item => {
+            const badge = getLevelBadgeMeta(item.level);
+            const safeKey = escapeHtml(item.key);
+
+            return `
+                <article class="vocab-card">
+                    <div class="vocab-card-head">
+                        <div class="vocab-word-group">
+                            <span class="vocab-word">${escapeHtml(item.word)}</span>
+                            <button type="button" class="speak-mini-btn" title="聽單字發音" onclick="speakVocabByKey('${safeKey}', 'word')">${SPEAKER_SVG}</button>
+                            ${item.pos ? `<span class="vocab-pos">${escapeHtml(item.pos)}</span>` : ""}
+                        </div>
+                        <span class="lvl-badge ${badge.cls}">${escapeHtml(badge.text)}</span>
+                    </div>
+                    <div class="vocab-meaning">${escapeHtml(item.meaning)}</div>
+                    ${item.exampleEn ? `
+                        <div class="vocab-example-box">
+                            <div class="vocab-ex-en">
+                                ${boldTargetWordInExample(item.exampleEn, item.word)}
+                                <button type="button" class="speak-mini-btn" style="margin-left: 4px;" title="朗讀英文例句" onclick="speakVocabByKey('${safeKey}', 'example')">${SPEAKER_SVG}</button>
+                            </div>
+                            ${item.exampleZh ? `<div class="vocab-ex-zh">${escapeHtml(item.exampleZh)}</div>` : ""}
+                            ${item.ref ? `<a href="#" class="vocab-ref-link" onclick="jumpToVocabRefByKey('${safeKey}'); return false;">📖 ${escapeHtml(item.ref)}（點擊閱讀整章）</a>` : ""}
+                        </div>
+                    ` : ""}
+                </article>
+            `;
+        }).join("");
+
+        if (moreBtn) {
+            const remain = filtered.length - visible.length;
+            moreBtn.style.display = remain > 0 ? "block" : "none";
+            if (remain > 0) {
+                moreBtn.textContent = `顯示更多單字（尚有 ${remain} 字）`;
+            }
+        }
+    }
+
+    // 判斷兩個單字的中文解釋是否有重疊詞義，避免測驗出現同義干擾選項
+    function hasOverlappingMeaning(m1, m2) {
+        const splitTokens = (s) => String(s || "").split(/[；;、，,／\/()\s]+/).map(t => t.trim()).filter(Boolean);
+        const set1 = new Set(splitTokens(m1));
+        return splitTokens(m2).some(t => set1.has(t));
+    }
+
+    // 依目前勾選的難易度題庫產生一題四選一（中選英）測驗
+    function startNewQuizQuestion() {
+        const box = document.getElementById("quizContainer");
+        if (!box) return;
+
+        const activePool = state.vocabList.filter(it => state.activeLevels.has(it.level));
+        if (activePool.length === 0) {
+            state.currentQuiz = null;
+            box.innerHTML = `<div class="empty-hint">請先在上方勾選至少一個單字難易度級別以開始測驗。</div>`;
+            return;
+        }
+
+        // 避免連續兩題抽到同一個單字
+        const candidates = activePool.length > 1
+            ? activePool.filter(it => it.key !== state.lastQuizWordKey)
+            : activePool;
+        const target = candidates[Math.floor(Math.random() * candidates.length)];
+        state.lastQuizWordKey = target.key;
+
+        // 優先從目前勾選級別挑選干擾項；若單字不足 4 個，自動從完整單字庫補齊
+        const distractorSources = [
+            ...activePool,
+            ...state.vocabList
+        ];
+        const usedKeys = new Set([target.key]);
+        const distractorPool = [];
+        distractorSources.forEach(item => {
+            if (usedKeys.has(item.key)) return;
+            if (hasOverlappingMeaning(target.meaning, item.meaning)) return;
+            usedKeys.add(item.key);
+            distractorPool.push(item);
+        });
+
+        // 隨機抽取 3 個不重複干擾選項並洗牌
+        for (let i = distractorPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = distractorPool[i];
+            distractorPool[i] = distractorPool[j];
+            distractorPool[j] = tmp;
+        }
+        const options = [target, ...distractorPool.slice(0, 3)];
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = options[i];
+            options[i] = options[j];
+            options[j] = tmp;
+        }
+
+        state.currentQuiz = {
+            target,
+            options,
+            correctIdx: options.findIndex(o => o.key === target.key),
+            answered: false
+        };
+
+        const badge = getLevelBadgeMeta(target.level);
+        box.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <span class="quiz-prompt-label">請選出對應的英文單字（題庫共 ${activePool.length} 字）</span>
+                <span class="lvl-badge ${badge.cls}">${escapeHtml(badge.text)}</span>
+            </div>
+            <div class="quiz-meaning-title">
+                ${escapeHtml(target.meaning)}
+                ${target.pos ? `<span class="vocab-pos" style="font-weight: 400; margin-left: 6px;">(${escapeHtml(target.pos)})</span>` : ""}
+            </div>
+            <div class="quiz-options">
+                ${options.map((opt, idx) => `
+                    <button type="button" class="quiz-opt-btn" data-opt-idx="${idx}" onclick="submitQuizChoice(${idx})">
+                        <span class="quiz-opt-num">${idx + 1}</span>
+                        <span>${escapeHtml(opt.word)}</span>
+                    </button>
+                `).join("")}
+            </div>
+            <div id="quizFeedbackBox" class="quiz-feedback" aria-live="polite"></div>
+        `;
+    }
+
+    // 提交測驗作答並顯示正確解答、發音與對應聖經中英例句
+    function submitQuizChoice(choiceIdx) {
+        const q = state.currentQuiz;
+        if (!q || q.answered) return;
+        q.answered = true;
+
+        const isCorrect = choiceIdx === q.correctIdx;
+        document.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === q.correctIdx) {
+                btn.classList.add("correct");
+            } else if (idx === choiceIdx && !isCorrect) {
+                btn.classList.add("wrong");
+            }
+        });
+
+        const t = q.target;
+        const safeKey = escapeHtml(t.key);
+
+        const fb = document.getElementById("quizFeedbackBox");
+        if (fb) {
+            fb.innerHTML = `
+                <div style="font-weight: 700; color: ${isCorrect ? "#15803d" : "#b91c1c"}; margin-bottom: 6px;">
+                    ${isCorrect ? "答對了！" : `正確答案為：${escapeHtml(t.word)}`}
+                    <button type="button" class="speak-mini-btn" style="margin-left: 6px;" title="聽單字發音" onclick="speakVocabByKey('${safeKey}', 'word')">${SPEAKER_SVG}</button>
+                </div>
+                ${t.exampleEn ? `
+                    <div class="vocab-ex-en">
+                        ${boldTargetWordInExample(t.exampleEn, t.word)}
+                        <button type="button" class="speak-mini-btn" style="margin-left: 4px;" title="朗讀英文例句" onclick="speakVocabByKey('${safeKey}', 'example')">${SPEAKER_SVG}</button>
+                    </div>
+                    ${t.exampleZh ? `<div class="vocab-ex-zh">${escapeHtml(t.exampleZh)}</div>` : ""}
+                    ${t.ref ? `<a href="#" class="vocab-ref-link" onclick="jumpToVocabRefByKey('${safeKey}'); return false;">📖 ${escapeHtml(t.ref)}</a>` : ""}
+                ` : ""}
+                <div>
+                    <button type="button" class="quiz-next-btn" onclick="startNewQuizQuestion()">下一題 →</button>
+                </div>
+            `;
+            fb.classList.add("open");
+        }
+    }
+
+    // 支援鍵盤 1～4 快速作答與 Enter 進入下一題
+    document.addEventListener("keydown", (ev) => {
+        if (state.activeTab !== "quiz" || !state.currentQuiz) return;
+        if (!state.currentQuiz.answered && ["1", "2", "3", "4"].includes(ev.key)) {
+            const idx = Number(ev.key) - 1;
+            if (idx < state.currentQuiz.options.length) {
+                submitQuizChoice(idx);
+            }
+        } else if (state.currentQuiz.answered && ev.key === "Enter") {
+            ev.preventDefault();
+            startNewQuizQuestion();
+        }
+    });
+
+    // 預先喚醒瀏覽器語音清單並於離開頁面時停止語音
+    if ("speechSynthesis" in window) {
+        try {
+            window.speechSynthesis.getVoices();
+            if (typeof window.speechSynthesis.addEventListener === "function") {
+                window.speechSynthesis.addEventListener("voiceschanged", () => window.speechSynthesis.getVoices());
+            }
+        } catch (_) {}
+    }
+    window.addEventListener("pagehide", stopChapterEnglishTts);
+
+    // 滑鼠停留在頂部固定區滾動滾輪時，自動將捲動導向下方內容區
+    (function bindPinnedHeaderWheelForward() {
+        const hdr = document.getElementById("pinnedHeader");
+        const sc = document.getElementById("scrollContent");
+        if (!hdr || !sc) return;
+        hdr.addEventListener("wheel", (ev) => {
+            if (ev.target && ev.target.tagName === "SELECT") return;
+            if (ev.deltaY && sc.scrollHeight > sc.clientHeight) {
+                sc.scrollTop += ev.deltaY;
+                ev.preventDefault();
+            }
+        }, { passive: false });
+    })();
+
+    // 頁面啟動流程：套用節期淡色背景、載入單字庫與站內中英聖經資料
+    window.onload = async function() {
+        applyTodaySeasonBackground();
+        loadSavedLevelPrefs();
+        loadSavedReaderPos();
+        renderLevelPills();
+
+        // 1. 載入單字庫（優先讀取 Google Sheet，未設定時載入內建 400 字單字庫）
+        state.vocabList = await BibleVocabManager.loadVocab();
+        rebuildActiveVocabLookupMap();
+        renderLevelPills();
+        renderVocabList();
+        startNewQuizQuestion();
+
+        // 2. 並行載入站內既有的 web_bible.js 與 bible.js，免上傳即可線上整章閱讀
+        try {
+            const [webData, cuvIndex] = await Promise.all([
+                loadSiteWebBible(),
+                LectionaryEngine.ensureBibleLoaded()
+            ]);
+            state.webData = webData;
+            state.cuvIndex = cuvIndex;
+            state.bibleReady = true;
+
+            autoEnrichMissingExamples();
+            initReaderSelectors();
+            renderCurrentChapter();
+            renderVocabList();
+        } catch (err) {
+            const bodyEl = document.getElementById("readerBody");
+            if (bodyEl) {
+                bodyEl.innerHTML = `<div class="empty-hint">無法載入站內聖經檔案（請確認同目錄下具備 web_bible.js 與 bible.js）。</div>`;
+            }
+        }
+    };
+</script>
+
+</body>
+</html>

@@ -26,6 +26,8 @@
         .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }        
         .header-area { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
         h2 { color: #0f172a; margin: 0; }
+        .header-nav { display: flex; align-items: baseline; gap: 6px; }
+        .header-nav-sep { color: #cbd5e1; font-size: 0.8em; user-select: none; }
         .about-link { color: #333; text-decoration: none; font-size: 0.85em; }
         .about-link:hover { text-decoration: underline; }
 
@@ -105,7 +107,7 @@
             color: #1e293b;
             font-weight: 600;
         }
-        /* 區塊標題旁的語音朗讀圖示按鈕樣式 */
+        /* 區塊標題旁的中／英文語音朗讀按鈕樣式 */
         .section-title-tts {
             display: flex;
             align-items: center;
@@ -115,13 +117,16 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 24px;
+            gap: 3px;
             height: 24px;
-            padding: 0;
-            border-radius: 50%;
+            padding: 0 8px;
+            border-radius: 999px;
             border: 1px solid #cbd5e1;
             background-color: rgba(255, 255, 255, 0.9);
             color: #475569;
+            font-size: 0.76rem;
+            font-weight: 600;
+            line-height: 1;
             cursor: pointer;
             flex-shrink: 0;
             transition: all 0.15s ease;
@@ -130,22 +135,28 @@
             border-color: #94a3b8;
             color: #1e293b;
         }
-		.tts-btn.playing {
+        .tts-btn.playing {
             background-color: #e2e8f0;
             border-color: #94a3b8;
             color: #1e293b;
         }
         .tts-btn svg {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             fill: currentColor;
             display: block;
+            flex-shrink: 0;
         }
         .tts-status {
+            flex: 1;
+            min-width: 0;
             font-size: 0.78rem;
             font-weight: 400;
             color: #64748b;
             margin-left: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         /* 全畫面經文閱讀與朗讀視窗（Overlay）與頂部常駐工具列樣式 */
         .tts-overlay {
@@ -336,6 +347,17 @@
             color: #475569;
             font-style: italic;
         }
+        .tts-en-only .tts-verse-item.has-web .tts-zh-text {
+            display: none;
+        }
+        .tts-en-only .tts-verse-item.has-web .bilingual-web-line {
+            display: inline;
+            margin-top: 0;
+            font-size: 1.02rem;
+            line-height: 1.7;
+            color: inherit;
+            font-style: normal;
+        }
         .bilingual-share-bar {
             max-width: 600px;
             margin: 8px auto 0;
@@ -409,7 +431,11 @@
 <div class="card">
     <div class="header-area">
         <h2>三代經課</h2>
-        <a href="about_church_year.html" class="about-link">關於教會年</a>
+        <div class="header-nav">
+            <a href="bible_english.html" class="about-link">聖經英文學習</a>
+            <span class="header-nav-sep" aria-hidden="true">｜</span>
+            <a href="about_church_year.html" class="about-link">關於教會年</a>
+        </div>
     </div>
 
     <div id="seasonMeaningHeader" class="season-meaning-header"></div>
@@ -700,33 +726,40 @@
         }
     }
 
-    // 在不關閉經文視窗的前提下，即時插入或移除各節下方的 WEB 英文經文列
+    // 在不關閉經文視窗的前提下，依目前語系與中英對照開關即時切換純中文／純英文／中英對照
     async function updateActiveOverlayBilingualView() {
         const st = window._ttsState;
         const contentEl = document.getElementById('ttsOverlayContent');
         if (!st || !st.activeKey || !contentEl || !Array.isArray(st.queue) || st.queue.length === 0) return;
 
-        if (!isBilingualWebOn()) {
+        const isEnMode = st.activeLang === 'en';
+        if (!isBilingualWebOn() && !isEnMode) {
             const anchor = captureOverlayScrollAnchor();
+            contentEl.classList.remove('tts-en-only');
             contentEl.querySelectorAll('.bilingual-web-line').forEach(el => el.remove());
+            contentEl.querySelectorAll('.tts-verse-item.has-web').forEach(el => el.classList.remove('has-web'));
             restoreOverlayScrollAnchor(anchor);
             return;
         }
 
         const mySessionId = st.sessionId;
         await ensureQueueWebVerses(mySessionId, st.queue);
-        if (mySessionId !== window._ttsState.sessionId || !isBilingualWebOn()) return;
+        if (mySessionId !== window._ttsState.sessionId) return;
 
         const anchor = captureOverlayScrollAnchor();
+        contentEl.classList.toggle('tts-en-only', isEnMode && !isBilingualWebOn());
         // 逐節檢查並補上尚未渲染的 WEB 英文經文節點
         st.queue.forEach(q => {
             if (!q || !q.isVerse || !q.webText || !q.domId) return;
             const verseEl = document.getElementById(q.domId);
-            if (verseEl && !verseEl.querySelector('.bilingual-web-line')) {
-                const webDiv = document.createElement('div');
-                webDiv.className = 'bilingual-web-line';
-                webDiv.textContent = q.webText;
-                verseEl.appendChild(webDiv);
+            if (verseEl) {
+                verseEl.classList.add('has-web');
+                if (!verseEl.querySelector('.bilingual-web-line')) {
+                    const webDiv = document.createElement('div');
+                    webDiv.className = 'bilingual-web-line';
+                    webDiv.textContent = q.webText;
+                    verseEl.appendChild(webDiv);
+                }
             }
         });
         restoreOverlayScrollAnchor(anchor);
@@ -845,10 +878,11 @@
         return groups.map(g => `${g.fullBook}${g.expr}`).join('、');
     }
 
-    // 將所選經文格式化為分享文字（未開中英對照輸出純和合本；開啟中英對照輸出和合本與 WEB 兩行對照）
+    // 將所選經文格式化為分享文字（依目前語系與中英對照開關輸出純中文、純英文或中英對照）
     function formatBilingualItemsShareText(items) {
         const groups = groupAndDedupBilingualItems(items);
         if (groups.length === 0) return '';
+        const isEnOnly = window._ttsState && window._ttsState.activeLang === 'en' && !isBilingualWebOn();
 
         const blocks = groups.map(g => {
             const zhRef = `${g.fullBook}${g.expr}`;
@@ -859,10 +893,13 @@
             const enRef = `${enBookCompact}${g.expr}`;
 
             const zhText = g.items.map(it => String(it.text || '').trim()).filter(Boolean).join('');
-            const enTexts = isBilingualWebOn()
+            const enTexts = (isBilingualWebOn() || isEnOnly)
                 ? g.items.map(it => String(it.webText || '').trim()).filter(Boolean)
                 : [];
 
+            if (isEnOnly && enTexts.length > 0) {
+                return `${enTexts.join(' ')}(${enRef} WEB)`;
+            }
             const zhLine = `${zhText}(${zhRef} 和合本)`;
             if (enTexts.length > 0) {
                 return `${zhLine}\n${enTexts.join(' ')}(${enRef} WEB)`;
@@ -929,6 +966,8 @@
     window._ttsState = {
         activeBtn: null,
         activeKey: '',
+        activeLang: 'zh',
+        lastPreferredLang: 'zh',
         activeLabel: '',
         activeDateKey: '',
         activeStatus: '',
@@ -1061,9 +1100,11 @@
         }
     }
 
-    // 產生區塊標題旁的圓形語音朗讀按鈕與狀態文字 HTML
+    // 產生區塊標題旁的中／英文語音朗讀按鈕與狀態文字 HTML
     function buildTtsButtonHTML(label, key) {
-        return `<button type="button" class="tts-btn" data-tts-key="${key}" data-tts-label="${label}" onclick="toggleSectionTts(this)" title="朗讀${label}" aria-label="朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}</button><span class="tts-status"></span>`;
+        const zhBtn = `<button type="button" class="tts-btn" data-tts-key="${key}" data-tts-lang="zh" data-tts-short="中文" data-tts-label="${label}" onclick="toggleSectionTts(this)" title="中文朗讀${label}" aria-label="中文朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}<span>中文</span></button>`;
+        const enBtn = `<button type="button" class="tts-btn" data-tts-key="${key}-en" data-tts-lang="en" data-tts-short="英文" data-tts-label="${label}（英文）" onclick="toggleSectionTts(this)" title="英文朗讀${label}" aria-label="英文朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}<span>英文</span></button>`;
+        return `${zhBtn}${enBtn}<span class="tts-status"></span>`;
     }
 
     // 重新渲染主畫面後，依 data-tts-key 找回目前仍在 DOM 上的朗讀按鈕節點
@@ -1081,10 +1122,12 @@
         window._ttsState.activeStatus = isPlaying ? statusText : '';
         const liveBtn = resolveLiveTtsBtn(btn, key || (btn && btn.dataset ? btn.dataset.ttsKey : ''));
         if (!liveBtn) return null;
+        const shortText = (liveBtn.dataset && liveBtn.dataset.ttsShort) || '中文';
         liveBtn.classList.toggle('playing', isPlaying);
         liveBtn.setAttribute('aria-pressed', String(isPlaying));
-        liveBtn.innerHTML = isPlaying ? TTS_ICON_STOP : TTS_ICON_PLAY;
-        const statusEl = liveBtn.nextElementSibling;
+        liveBtn.innerHTML = `${isPlaying ? TTS_ICON_STOP : TTS_ICON_PLAY}<span>${shortText}</span>`;
+        const titleRow = liveBtn.closest('.section-title-tts');
+        const statusEl = titleRow ? titleRow.querySelector('.tts-status') : liveBtn.nextElementSibling;
         if (statusEl && statusEl.classList.contains('tts-status')) {
             statusEl.textContent = statusText;
         }
@@ -1192,7 +1235,7 @@
         if (overlay) overlay.classList.remove('open');
         if (contentEl) {
             contentEl.innerHTML = '';
-            contentEl.classList.remove('tts-interactive');
+            contentEl.classList.remove('tts-interactive', 'tts-en-only');
         }
         if (metaEl) metaEl.textContent = '';
         if (shareBar) shareBar.classList.remove('open');
@@ -1297,7 +1340,7 @@
 
         if (!('speechSynthesis' in window)) return;
 
-			   
+	  
         const wasActivelySpeaking = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
 
         st.stepId++;
@@ -1350,6 +1393,7 @@
             st.timerId = null;
         }
         st.utterance = null;
+        st.activeLang = 'zh';
         st.activeLabel = '';
         st.activeDateKey = '';
         st.isPaused = false;
@@ -1413,7 +1457,37 @@
         return zhVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
     }
 
-    // 掃描指定經文區塊（經課經文或全年讀經）的葉節點，依序收集雙軌提示與各段經文參照
+    // 從瀏覽器可用語音清單中依權重評分挑選自然清晰的英文語音
+    function pickEnVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang) || /^en$/i.test(v.lang));
+        if (enVoices.length === 0) return null;
+
+        const scoreVoice = (v) => {
+            let s = 0;
+            const lang = v.lang || '';
+            const name = v.name || '';
+            if (/^en[-_]US/i.test(lang)) s += 50;
+            else if (/^en[-_]GB/i.test(lang)) s += 35;
+            if (/Natural|Neural/i.test(name)) s += 40;
+            if (/Online|Premium|Enhanced|Google|Siri/i.test(name)) s += 20;
+            return s;
+        };
+
+        return enVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+    }
+
+    // 將英文書卷名開頭數字轉為序數詞（如 "1 Corinthians" -> "First Corinthians"），使英文語音播報自然
+    function formatSpokenEnglishBook(enBookName) {
+        return String(enBookName || '')
+            .replace(/^1\s+/, 'First ')
+            .replace(/^2\s+/, 'Second ')
+            .replace(/^3\s+/, 'Third ');
+    }
+
+    // 掃描指定經文區塊（經課經文或全年讀經）的葉節點，依序收集雙軌提示與各段經文參照；
+    // 若同時含【半連續式】與【呼應式】，自動取兩軌經文聯集（移除半連續式中與呼應式重複之經文，保留完整於呼應式）
     function collectSectionReadingUnits(dataListEl) {
         const units = [];
         if (!dataListEl) return units;
@@ -1433,6 +1507,26 @@
             const refs = LectionaryEngine.extractScriptureRefs(rawText);
             refs.forEach(r => units.push({ type: 'ref', book: r.book, expr: r.expr, sourceDiv: div }));
         });
+
+        // 偵測雙軌並取聯集：僅保留半連續式獨有經文，與呼應式共享的書信／福音書等經文統一置於呼應式下方
+        const semiIdx = units.findIndex(u => u.type === 'cue' && u.text === '半連續式');
+        const compIdx = units.findIndex(u => u.type === 'cue' && u.text === '呼應式');
+        if (semiIdx !== -1 && compIdx !== -1 && semiIdx < compIdx) {
+            const normKey = (u) => `${u.book}|${String(u.expr || '').replace(/\s+/g, '')}`;
+            const compKeys = new Set();
+            for (let i = compIdx + 1; i < units.length; i++) {
+                if (units[i].type === 'ref') {
+                    compKeys.add(normKey(units[i]));
+                }
+            }
+            return units.filter((u, idx) => {
+                if (idx > semiIdx && idx < compIdx && u.type === 'ref') {
+                    return !compKeys.has(normKey(u));
+                }
+                return true;
+            });
+        }
+
         return units;
     }
 
@@ -1441,15 +1535,9 @@
         if (!btn) return;
         const autoPlay = options.autoPlay !== false;
         const btnKey = (btn.dataset && btn.dataset.ttsKey) || '';
+        const ttsLang = (btn.dataset && btn.dataset.ttsLang === 'en') ? 'en' : 'zh';
+        const isEnTts = ttsLang === 'en';
         const sectionLabel = (btn.dataset && btn.dataset.ttsLabel) || '';
-
-  
- 
-
-   
-																				  
- 
-   
 
         const titleEl = btn.closest('.section-title');
         const dataListEl = titleEl ? titleEl.nextElementSibling : null;
@@ -1457,28 +1545,27 @@
 
         if (units.length === 0) {
             if (autoPlay) {
-                setTtsBtnVisual(btn, false, '無可朗讀之和合本經文', btnKey);
+                setTtsBtnVisual(btn, false, isEnTts ? '無可朗讀之英文經文' : '無可朗讀之和合本經文', btnKey);
             } else if (!isBilingualWebOn() && options.fallbackHref) {
                 window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
         }
 
+        // 點擊中文朗讀預設顯示純中文、點擊英文朗讀預設顯示純英文，並記住最近使用的朗讀語系
+        if (autoPlay) {
+            window._ttsState.lastPreferredLang = ttsLang;
+            window._bilingualWebEnabled = false;
+            syncMultiVersionBtn();
+        }
+
         const dateKey = getActiveRenderedDateKey();
         const sessionId = ++window._ttsState.sessionId;
-
-  
- 
- 
-   
-        const needLoadBible = !LectionaryEngine._bibleIndex;
-
- 
-																																										  
-  
+        const needLoadBible = !LectionaryEngine._bibleIndex || (isEnTts && !window.WEB_BIBLE_DATA);
 
         window._ttsState.activeBtn = btn;
         window._ttsState.activeKey = btnKey;
+        window._ttsState.activeLang = ttsLang;
         window._ttsState.activeLabel = sectionLabel;
         window._ttsState.activeDateKey = dateKey;
         window._ttsState.isPaused = !autoPlay;
@@ -1486,21 +1573,16 @@
         window._ttsState.queue = [];
 
         if (autoPlay) {
-   
-   
-	 
-	 
-	
             const initMsg = needLoadBible ? '載入經文中...' : '準備朗讀...';
             setTtsBtnVisual(btn, true, initMsg, btnKey);
             openTtsOverlay(sectionLabel, initMsg, `<div style="color:#64748b; padding: 12px 4px;">${escapeTtsHtml(initMsg)}</div>`);
             acquireTtsWakeLock(sessionId);
 
-            // 首次動態載入 bible.js 前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
+            // 首次動態載入經文檔前先同步觸發靜音語音，避免 iOS Safari 封鎖後續朗讀
             if (needLoadBible) {
                 try {
                     const unlockUtter = new SpeechSynthesisUtterance(' ');
-                    unlockUtter.lang = 'zh-TW';
+                    unlockUtter.lang = isEnTts ? 'en-US' : 'zh-TW';
                     unlockUtter.volume = 0;
                     unlockUtter.rate = 10;
                     window.speechSynthesis.speak(unlockUtter);
@@ -1520,6 +1602,10 @@
         let jumpTarget = null;
         try {
             await LectionaryEngine.ensureBibleLoaded();
+            if (isEnTts) {
+                const webData = await loadLocalWebBibleData();
+                if (!webData) throw new Error('WEB_LOAD_FAILED');
+            }
             if (sessionId !== window._ttsState.sessionId) return;
 
             // 若由點擊特定經文連結進入，先查詢該段首節的參照標籤以供精準捲動定位
@@ -1537,21 +1623,30 @@
             let verseSeq = 0;
             let unitIdx = 0;
 
-            // 逐一展開所有閱讀單元，建立語音朗讀佇列與畫面 HTML 結構
+            // 逐一展開所有閱讀單元（雙軌已去重取聯集），建立語音朗讀佇列與畫面 HTML 結構
             for (const u of units) {
                 unitIdx++;
                 if (u.type === 'cue') {
                     const cueId = `tts-node-${sessionId}-${++nodeSeq}`;
                     const cueIdx = queue.length;
+                    const enCue = u.text === '半連續式' ? 'Semi-continuous track' : (u.text === '呼應式' ? 'Complementary track' : u.text);
                     htmlParts.push(`<div id="${cueId}" class="tts-track-cue" data-tts-idx="${cueIdx}">【${escapeTtsHtml(u.text)}】</div>`);
-                    queue.push({ text: u.text, label: u.text, domId: cueId });
+                    queue.push({ text: u.text, enText: enCue, label: u.text, domId: cueId });
                     continue;
                 }
                 const verses = await LectionaryEngine.getScriptureContent(u.book, u.expr);
                 if (!verses || verses.length === 0) continue;
 
+                const bInfo = _webBookMap.get(u.book);
+                const enBook = bInfo ? bInfo.en : u.book;
+                const enBookLabel = enBook === 'Psalms' ? 'Psalm' : enBook;
+                const spokenEnBook = formatSpokenEnglishBook(enBook);
+
                 const passageId = `tts-node-${sessionId}-${++nodeSeq}`;
-                const passageHeading = u.expr ? `${u.book} ${u.expr}` : u.book;
+                const zhHeading = u.expr ? `${u.book} ${u.expr}` : u.book;
+                const passageHeading = isEnTts
+                    ? (u.expr ? `${zhHeading} (${enBookLabel} ${u.expr})` : `${zhHeading} (${enBook})`)
+                    : zhHeading;
                 const firstChapIdx = queue.length;
                 htmlParts.push(`<div id="${passageId}" class="tts-passage-title" data-tts-idx="${firstChapIdx}">${escapeTtsHtml(passageHeading)}</div>`);
 
@@ -1568,10 +1663,23 @@
                         const chapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
                             ? u.book
                             : `${u.book}，第${v.chap}章`;
-                        queue.push({ text: chapCue, label: `${u.book} ${v.chap}`, domId: passageId });
+                        const enChapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
+                            ? spokenEnBook
+                            : (enBook === 'Psalms' ? `Psalm ${v.chap}` : `${spokenEnBook}, Chapter ${v.chap}`);
+                        queue.push({
+                            text: chapCue,
+                            enText: enChapCue,
+                            label: isEnTts ? `${enBookLabel} ${v.chap}` : `${u.book} ${v.chap}`,
+                            domId: passageId
+                        });
                         lastChap = v.chap;
                     } else if (v.chap !== lastChap) {
-                        queue.push({ text: `第${v.chap}章`, label: `${u.book} ${v.chap}`, domId: verseId });
+                        queue.push({
+                            text: `第${v.chap}章`,
+                            enText: enBook === 'Psalms' ? `Psalm ${v.chap}` : `Chapter ${v.chap}`,
+                            label: isEnTts ? `${enBookLabel} ${v.chap}` : `${u.book} ${v.chap}`,
+                            domId: verseId
+                        });
                         lastChap = v.chap;
                     }
                     const verseQueueIdx = queue.length;
@@ -1582,7 +1690,7 @@
                         : (vColonMatch ? Number(vColonMatch[1]) : (vTailMatch ? Number(vTailMatch[1]) : null));
                     queue.push({
                         text: v.text,
-                        label: v.ref,
+                        label: isEnTts ? `${enBookLabel} ${v.chap}:${parsedVerseNum ?? ''}` : v.ref,
                         domId: verseId,
                         isVerse: true,
                         book: u.book,
@@ -1593,7 +1701,7 @@
                     });
 
                     htmlParts.push(
-                        `<div id="${verseId}" class="tts-verse-item" data-tts-idx="${verseQueueIdx}"><span class="tts-verse-num">${escapeTtsHtml(shortNum)}</span> <span>${escapeTtsHtml(v.text)}</span></div>`
+                        `<div id="${verseId}" class="tts-verse-item" data-tts-idx="${verseQueueIdx}"><span class="tts-verse-num">${escapeTtsHtml(shortNum)}</span> <span class="tts-zh-text">${escapeTtsHtml(v.text)}</span></div>`
                     );
 
                     if (!matchedTarget && targetFirstVerseRef && v.ref === targetFirstVerseRef) {
@@ -1619,20 +1727,19 @@
             }
             jumpTarget = exactDivTarget || sameDivBookTarget || fallbackBookTarget;
 
-            // 若進入視窗時已開啟中英對照，預先載入 WEB 英文經文並附加至各節 HTML 內
-            if (isBilingualWebOn()) {
+            // 若為英文朗讀模式或已開啟中英對照，預先載入 WEB 英文經文並附加至各節 HTML 內
+            if (isBilingualWebOn() || isEnTts) {
                 await ensureQueueWebVerses(sessionId, queue);
                 if (sessionId !== window._ttsState.sessionId) return;
 
-                if (isBilingualWebOn()) {
+                if (isBilingualWebOn() || isEnTts) {
                     queue.forEach(q => {
                         if (!q || !q.isVerse || !q.webText || !q.domId) return;
                         for (let idx = htmlParts.length - 1; idx >= 0; idx--) {
                             if (htmlParts[idx].includes(`id="${q.domId}"`)) {
-                                htmlParts[idx] = htmlParts[idx].replace(
-                                    '</div>',
-                                    `<div class="bilingual-web-line">${escapeTtsHtml(q.webText)}</div></div>`
-                                );
+                                htmlParts[idx] = htmlParts[idx]
+                                    .replace('class="tts-verse-item"', 'class="tts-verse-item has-web"')
+                                    .replace('</div>', `<div class="bilingual-web-line">${escapeTtsHtml(q.webText)}</div></div>`);
                                 break;
                             }
                         }
@@ -1643,6 +1750,7 @@
             if (sessionId !== window._ttsState.sessionId) return;
             window._ttsState.activeBtn = null;
             window._ttsState.activeKey = '';
+            window._ttsState.activeLang = 'zh';
             window._ttsState.activeLabel = '';
             window._ttsState.activeDateKey = '';
             window._ttsState.isPaused = false;
@@ -1650,15 +1758,8 @@
             releaseTtsWakeLock();
             closeTtsOverlay();
             if (autoPlay) {
-	 
-   
-	 
-	
-	
-	
-                setTtsBtnVisual(btn, false, '無法載入 bible.js', btnKey);
-  
-	
+                const errMsg = (err && err.message === 'WEB_LOAD_FAILED') ? '無法載入 web_bible.js' : '無法載入 bible.js';
+                setTtsBtnVisual(btn, false, errMsg, btnKey);
             } else if (!isBilingualWebOn() && options.fallbackHref) {
                 window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
@@ -1669,6 +1770,7 @@
         if (queue.length === 0) {
             window._ttsState.activeBtn = null;
             window._ttsState.activeKey = '';
+            window._ttsState.activeLang = 'zh';
             window._ttsState.activeLabel = '';
             window._ttsState.activeDateKey = '';
             window._ttsState.isPaused = false;
@@ -1676,15 +1778,7 @@
             releaseTtsWakeLock();
             closeTtsOverlay();
             if (autoPlay) {
-	 
-   
-	 
-	
-	
-	
-                setTtsBtnVisual(btn, false, '查無對應和合本經文', btnKey);
-  
-	
+                setTtsBtnVisual(btn, false, isEnTts ? '查無對應英文經文' : '查無對應和合本經文', btnKey);
             } else if (!isBilingualWebOn() && options.fallbackHref) {
                 window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
@@ -1693,31 +1787,11 @@
 
         const contentEl = document.getElementById('ttsOverlayContent');
         if (contentEl) {
+            contentEl.classList.toggle('tts-en-only', isEnTts && !isBilingualWebOn());
             contentEl.innerHTML = htmlParts.join('');
         }
 
-   
-   
-																				 
-	
-   
-	 
-	  
-																				  
-																				  
-																				  
-	 
-	 
-																							  
-  
-   
-   
-  
- 
-	
-   
         // 決定起始索引：自動朗讀時優先恢復當日上次讀到的位置；點擊連結進入時定位至目標段落
-	
         let startIdx = 0;
         if (autoPlay) {
             const saved = getTtsSectionProgress(dateKey, btnKey);
@@ -1735,9 +1809,6 @@
         }
 
         // 依佇列索引依序發聲朗讀，並在每句結束後自動推進至下一句
-	 
-  
-
         const speakAt = (targetIdx, instantScroll = false, delayFirst = false) => {
             if (sessionId !== window._ttsState.sessionId || window._ttsState.isPaused) return;
             if (targetIdx >= queue.length) {
@@ -1745,6 +1816,7 @@
                 setTtsBtnVisual(window._ttsState.activeBtn, false, '', btnKey);
                 window._ttsState.activeBtn = null;
                 window._ttsState.activeKey = '';
+                window._ttsState.activeLang = 'zh';
                 window._ttsState.activeLabel = '';
                 window._ttsState.activeDateKey = '';
                 window._ttsState.isPaused = false;
@@ -1758,16 +1830,26 @@
                 return;
             }
 
-   
-   
- 
-  
-  
+            const item = queue[targetIdx];
+            const rawSpoken = isEnTts
+                ? (item.isVerse ? item.webText : (item.enText || item.text))
+                : item.text;
+            const spokenText = isEnTts
+                ? String(rawSpoken || '')
+                    .replace(/"\s*\(Elohim\)\.?/g, '')
+                    .replace(/",\s*means\s+[^.]+\.(?:\s*It is often used as an interjection\.)?/g, '')
+                    .trim()
+                : String(rawSpoken || '').trim();
+
+            // 若遇到譯本節次差異導致該節無對應文字時，自動跳至下一節避免語音中斷
+            if (!spokenText) {
+                speakAt(targetIdx + 1, instantScroll, false);
+                return;
+            }
 
             window._ttsState.hasSpoken = true;
             window._ttsState.currentIdx = targetIdx;
             const myStepId = ++window._ttsState.stepId;
-            const item = queue[targetIdx];
             saveTtsSectionProgress(dateKey, btnKey, targetIdx, item.label);
             window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
             updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, true, instantScroll);
@@ -1776,11 +1858,18 @@
             const launchUtter = () => {
                 if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
                 window._ttsState.timerId = null;
-                const utter = new SpeechSynthesisUtterance(item.text);
-                const zhVoice = pickZhVoice();
-                utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
-                if (zhVoice) utter.voice = zhVoice;
-                utter.rate = 1.0;
+                const utter = new SpeechSynthesisUtterance(spokenText);
+                if (isEnTts) {
+                    const enVoice = pickEnVoice();
+                    utter.lang = enVoice ? enVoice.lang : 'en-US';
+                    if (enVoice) utter.voice = enVoice;
+                    utter.rate = 0.96;
+                } else {
+                    const zhVoice = pickZhVoice();
+                    utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
+                    if (zhVoice) utter.voice = zhVoice;
+                    utter.rate = 1.0;
+                }
 
                 utter.onstart = () => {
                     if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
@@ -2062,7 +2151,7 @@
     function resolveClickedScriptureRefs(anchorEl) {
         if (!anchorEl || typeof LectionaryEngine === 'undefined' || !LectionaryEngine.extractScriptureRefs) return [];
         const rawHref = (anchorEl.getAttribute('href') || '').trim();
-										
+		  
         if (!rawHref || rawHref.startsWith('#') || !/bible\.fhl\.net/i.test(rawHref) || /sigao/i.test(rawHref)) {
             return [];
         }
@@ -2124,15 +2213,18 @@
             if (anchorEl.hasAttribute('onclick')) return;
             if (anchorEl.closest('.hymn-list') || anchorEl.closest('.cal-sync-line') || anchorEl.classList.contains('season-badge-link')) return;
 
-													 
+																	 
 
-																																	
+																																 
             const refs = resolveClickedScriptureRefs(anchorEl);
             if (!refs || refs.length === 0) return;
 
             const dataListEl = anchorEl.closest('.data-list');
             const titleEl = dataListEl ? dataListEl.previousElementSibling : null;
-            const sectionBtn = titleEl ? titleEl.querySelector('.tts-btn') : null;
+            const prefLang = (window._ttsState && window._ttsState.lastPreferredLang === 'en') ? 'en' : 'zh';
+            const sectionBtn = titleEl
+                ? (titleEl.querySelector(`.tts-btn[data-tts-lang="${prefLang}"]`) || titleEl.querySelector('.tts-btn'))
+                : null;
             if (!sectionBtn) return;
 
             ev.preventDefault();
