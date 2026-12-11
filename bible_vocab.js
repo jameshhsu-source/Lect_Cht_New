@@ -13,7 +13,7 @@ class BibleVocabManager {
     // 提醒：Google Sheet 右上角「共用」請設為「知道連結的人均可檢視」
     // 若維持空白，系統會自動使用內建的 400 字四級初始單字庫。
     // =========================================================================
-    static SHEET_URL = "";
+    static SHEET_URL = "https://docs.google.com/spreadsheets/d/1gyrFL7kdKsXZlAW_K7hejp9BHd_qN5SczVXR_z4Cv9g/edit?usp=sharing";
 
     // 快取時間（毫秒）：預設 5 分鐘
     static CACHE_TTL_MS = 5 * 60 * 1000;
