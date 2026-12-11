@@ -1,7 +1,13 @@
+/**
+ * 三代經課核心曆法與經文引擎 (Revised Common Lectionary Engine)
+ * 負責計算教會年節期錨點、三年循環（甲／乙／丙年）、每日節期與聖日判定、
+ * 站內和合本經文索引查詢，以及外部信望愛／思高本經文連結轉換。
+ */
 class LectionaryEngine {
     static STORAGE_KEY_MULTI_VER = "lect_fhl_multi_version";
     static _multiVersionMem = false;
 
+    // 讀取外部多譯本並列開關狀態（優先讀取 localStorage，失敗時退回記憶體狀態）
     static isMultiVersionEnabled() {
         try {
             if (typeof localStorage !== "undefined") {
@@ -11,6 +17,7 @@ class LectionaryEngine {
         return this._multiVersionMem;
     }
 
+    // 更新並保存外部多譯本並列開關狀態
     static setMultiVersionEnabled(enabled) {
         const flag = Boolean(enabled);
         this._multiVersionMem = flag;
@@ -22,24 +29,28 @@ class LectionaryEngine {
         return flag;
     }
 
+    // 回傳加減指定天數後的新 Date 物件（不修改原物件）
     static addDays(dateObj, days) {
         let d = new Date(dateObj.valueOf());
         d.setDate(d.getDate() + days);
         return d;
     }
 
+    // 判斷兩個 Date 物件是否為同一曆日（忽略時分秒）
     static isSameDay(d1, d2) {
         return d1.getFullYear() === d2.getFullYear() && 
                d1.getMonth() === d2.getMonth() && 
                d1.getDate() === d2.getDate();
     }
 
+    // 以 UTC 午夜為基準計算 d1 至 d2 相差的天數（避免日光節約時間誤差）
     static diffDays(d1, d2) {
         const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
         const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
         return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
     }
 
+    // 使用匿名格里曆演算法（Meeus/Jones/Butcher）計算指定西元年的復活節主日日期
     static calculateEaster(year) {
         const a = year % 19, b = Math.floor(year / 100), c = year % 100;
         const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
@@ -51,6 +62,7 @@ class LectionaryEngine {
         return new Date(year, month - 1, day);
     }
 
+    // 計算將臨期第一主日（11/27 至 12/3 之間的星期日，即聖誕節前第四個主日）
     static calculateAdvent1(year) {
         for (let day = 27; day <= 33; day++) {
             const d = new Date(year, day <= 30 ? 10 : 11, day <= 30 ? day : day - 30);
@@ -58,6 +70,7 @@ class LectionaryEngine {
         }
     }
 
+    // 取得指定西元年所有教會年關鍵節日日期錨點
     static getAnchors(year) {
         const easter = this.calculateEaster(year);
         const advent1 = this.calculateAdvent1(year);
@@ -74,12 +87,14 @@ class LectionaryEngine {
         };
     }
 
+    // 依將臨期第一主日為教會年分界，計算指定日期所屬的三年經課循環（A=甲年、B=乙年、C=丙年）
     static getCycle(dt) {
         const advent1 = this.calculateAdvent1(dt.getFullYear());
         const litYear = dt < advent1 ? dt.getFullYear() - 1 : dt.getFullYear();
         return ["A", "B", "C"][(litYear - 2025 + 300) % 3]; 
     }
 
+    // 依節期與特定聖日回傳對應的禮儀代表色名稱
     static getLiturgicalColor(season, sunday) {
         if (season === "Advent") return "藍色";
         if (season === "Christmas") return "白色";
@@ -104,6 +119,7 @@ class LectionaryEngine {
         return "";
     }
 
+    // 和合本中文書卷全名與簡稱對照表（供站內 bible.js 索引與信望愛網址共用）
     static FHL_BOOK_MAP = {
         "創世記": "創", "出埃及記": "出", "利未記": "利", "民數記": "民", "申命記": "申",
         "約書亞記": "書", "士師記": "士", "路得記": "得", "撒母耳記上": "撒上", "撒母耳記下": "撒下",
@@ -121,8 +137,10 @@ class LectionaryEngine {
         "約翰一書": "約一", "約翰二書": "約二", "約翰三書": "約三", "猶大書": "猶", "啟示錄": "啟"
     };
 
+    // 聖經中僅有單一章的書卷集合（解析不帶章號的數字時直接視為第 1 章的節次）
     static SINGLE_CHAPTER_BOOKS = new Set(["俄巴底亞書", "腓利門書", "約翰二書", "約翰三書", "猶大書"]);
 
+    // 正規化並合併重疊的節次範圍字串（例如將相鄰或重疊區間收斂為 "1-5,8"）
     static normalizeFhlSec(rawSec) {
         const parts = String(rawSec || "").split(",").map(p => p.trim()).filter(Boolean);
         const ranges = [];
@@ -140,6 +158,7 @@ class LectionaryEngine {
         return ranges.map(([s, e]) => (s !== e ? `${s}-${e}` : `${s}`)).join(",");
     }
 
+    // 產生信望愛多譯本並列閱讀網址（支援單章節次與跨章範圍）
     static buildFhlMultiVerUrl(book, chap1, sec1 = "", chap2 = "", sec2 = "") {
         const abbr = encodeURIComponent(this.FHL_BOOK_MAP[book] || book);
         let url = `https://bible.fhl.net/new/read.php?VERSION1=unv&VERSION2=esv&VERSION3=csb&strongflag=0&SSS=0&TABFLAG=0&chineses=${abbr}&chap=${chap1}`;
@@ -155,6 +174,7 @@ class LectionaryEngine {
         return url;
     }
 
+    // 將經文參照表達式解析並組裝為信望愛 RWD 閱讀器網址
     static buildFhlRwdUrl(book, expr) {
         const abbr = this.FHL_BOOK_MAP[book] || book;
         const encAbbr = encodeURIComponent(abbr);
@@ -165,6 +185,7 @@ class LectionaryEngine {
         let currChap = null;
         let lastMode = null;
 
+        // 先依分號切分獨立段落，再依逗號逐段解析五種章節格式
         semiParts.forEach((semi, sIdx) => {
             if (sIdx > 0 && lastMode === "chapter") {
                 currChap = null;
@@ -176,7 +197,8 @@ class LectionaryEngine {
                 if (!cleaned) return;
 
                 let m;
-			
+
+                // 格式 1：跨章起訖（如 1:10-2:5）
                 if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
                     const c1 = parseInt(m[1], 10), s1 = parseInt(m[2], 10);
                     const c2 = parseInt(m[3], 10), s2 = parseInt(m[4], 10);
@@ -190,7 +212,7 @@ class LectionaryEngine {
                     return;
                 }
 
-				
+                // 格式 2：承接前章節次並跨至新章（如 15-16:4）
                 if (currChap !== null && (m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+):\s*(\d+)[a-zA-Z]?$/))) {
                     const c1 = currChap, s1 = parseInt(m[1], 10);
                     const c2 = parseInt(m[2], 10), s2 = parseInt(m[3], 10);
@@ -204,7 +226,7 @@ class LectionaryEngine {
                     return;
                 }
 
-		   
+                // 格式 3：同章單節或節次區間（如 85:1-2 或 3:16）
                 if ((m = cleaned.match(/^(\d+):\s*(\d+)[a-zA-Z]?(?:\s*-\s*(\d+)[a-zA-Z]?)?$/))) {
                     const chap = parseInt(m[1], 10);
                     const s1 = parseInt(m[2], 10);
@@ -215,7 +237,7 @@ class LectionaryEngine {
                     return;
                 }
 
-																																				  
+                // 格式 4：純數字區間（依單章書卷或前文脈絡判定為節次區間或連續整章區間）
                 if ((m = cleaned.match(/^(\d+)[a-zA-Z]?\s*-\s*(\d+)[a-zA-Z]?$/))) {
                     const n1 = parseInt(m[1], 10), n2 = parseInt(m[2], 10);
                     if (isSingleChap && currChap === null) {
@@ -233,7 +255,7 @@ class LectionaryEngine {
                     return;
                 }
 
-																			
+                // 格式 5：單一數字（依單章書卷或前文脈絡判定為單節或整章）
                 if ((m = cleaned.match(/^(\d+)[a-zA-Z]?$/))) {
                     const num = parseInt(m[1], 10);
                     if (currChap !== null && lastMode === "verse") {
@@ -256,7 +278,7 @@ class LectionaryEngine {
             });
         });
 
-		   
+        // 合併同一章內相鄰或重疊的節次區間
         const merged = [];
         units.forEach(u => {
             if (u.type === "sec") {
@@ -272,20 +294,20 @@ class LectionaryEngine {
                 merged.push(u);
             }
         });
-																							  
+																				  
   
 
         if (merged.length === 0) {
-																				  
+
             return `https://bible.fhl.net/NNUI/_rwd/#/bible/${encAbbr}1`;
-	
-	  
-	  
-	
+
    
-	
-	 
-	
+   
+ 
+   
+ 
+  
+ 
         }
 
         const tokens = merged.map(u => {
@@ -306,6 +328,7 @@ class LectionaryEngine {
         return `https://bible.fhl.net/NNUI/_rwd/#/bible/${tokens.join(".")}`;
     }
 
+    // 將經文文字包裝為滑鼠移入變色的外部連結標籤
     static wrapScriptureAnchor(url, label, suffix = "") {
         return `<a href="${url}" target="_blank" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${label}</a>${suffix}`;
     }
@@ -313,9 +336,11 @@ class LectionaryEngine {
     static _bibleIndex = null;
     static _bibleLoadPromise = null;
 
+    // 將 bible.js 的原始經文陣列建立為「書卷簡稱 -> 章 -> 節」三層雜湊索引
     static buildBibleIndex(arr) {
         const index = {};
         const re = /^([^\d:]+)(\d+):(\d+)\s/;
+        // 逐行解析經文出處與全書順序編號 seq（供後續判斷跳節與去重）
         for (let i = 0; i < arr.length; i++) {
             const line = arr[i];
             const m = re.exec(line);
@@ -328,6 +353,7 @@ class LectionaryEngine {
         return index;
     }
 
+    // 確保站內和合本 bible.js 已動態載入並完成索引建立（僅於首次需要時載入一次）
     static ensureBibleLoaded() {
         if (this._bibleIndex) return Promise.resolve(this._bibleIndex);
         if (typeof window !== "undefined" && Array.isArray(window.profiles) && window.profiles.length > 0) {
@@ -365,6 +391,7 @@ class LectionaryEngine {
         return this._bibleLoadPromise;
     }
 
+    // 將經文參照表達式拆解為站內查詢用的章節片段清單（跨章範圍會自動展開中間整章）
     static parseScriptureSegments(book, expr) {
         const segments = [];
         const isSingleChap = this.SINGLE_CHAPTER_BOOKS.has(book);
@@ -373,6 +400,7 @@ class LectionaryEngine {
         let currChap = null;
         let lastMode = null;
 
+        // 逐一解析以分號與逗號分隔的各段章節表達式，並展開跨章區間
         semiParts.forEach((semi, sIdx) => {
             if (sIdx > 0 && lastMode === "chapter") {
                 currChap = null;
@@ -466,6 +494,7 @@ class LectionaryEngine {
         return segments;
     }
 
+    // 從包含多段經文或「或」字的字串中，擷取出所有標準書卷與章節參照配對
     static extractScriptureRefs(text) {
         if (!text) return [];
         if (!this._ttsBookRegex) {
@@ -484,6 +513,7 @@ class LectionaryEngine {
         return refs;
     }
 
+    // 依書卷名稱與章節表達式，從站內索引取出不重複且按順序排列的和合本經文陣列
     static async getScriptureContent(book, expr) {
         const index = await this.ensureBibleLoaded();
         const abbr = this.FHL_BOOK_MAP[book] || book;
@@ -497,6 +527,7 @@ class LectionaryEngine {
         const seenSeq = new Set();
         let prevSeq = null;
 
+        // 依解析出的各章節區間逐段取出經文，並以 seq 去重及標記是否跳節
         segments.forEach(seg => {
             const chapObj = bookData[String(seg.chap)];
             if (!chapObj) return;
@@ -538,6 +569,7 @@ class LectionaryEngine {
         return verses;
     }
 
+    // 將文字中的經文出處自動替換為可點擊的超連結（正典連信望愛／站內攔截，次經連思高本並標註）
     static processScriptureLinks(text) {
         if (!text || typeof LectionaryData === "undefined" || !LectionaryData.sigao_book_map) return text;
 
@@ -583,9 +615,10 @@ class LectionaryEngine {
                 const outParts = [];
                 let currChap = null;
                 let isFirstUnit = true;
-	
+ 
    
 
+                // 多譯本並列模式：依分號與跨章邊界拆分各段，分別產生對應的並列閱讀網址
                 semiTokens.forEach(tok => {
                     if (!tok) return;
                     if (/^\s*;\s*$/.test(tok)) {
@@ -597,21 +630,21 @@ class LectionaryEngine {
                     const grouped = [];
                     let bufText = "";
                     let bufHasCross = false;
-																							  
+																				  
 
                     for (let i = 0; i < commaItems.length; i += 2) {
                         const cItem = commaItems[i];
                         const sepBefore = i > 0 ? commaItems[i - 1] : "";
                         const isCrossItem = /\d+[a-z]?-\s*\d+:\d+/i.test(cItem);
                         const startsNewChap = i > 0 && cItem.includes(":");
-																				  
-	 
-	  
+																		 
   
-	  
-	
    
-																							  
+  
+   
+ 
+   
+																				  
 
                         if (i === 0) {
                             bufText = cItem;
@@ -637,24 +670,24 @@ class LectionaryEngine {
                         const trimmed = val.replace(/[()\[\]]/g, "").trim();
                         const label = isFirstUnit ? `${book}${spaceAfterBook}${val}` : val;
                         isFirstUnit = false;
-	 
-																				 
-																							  
-	 
+  
 																	 
 																				  
-	 
-																				 
-	  
-	 
+  
+																						  
+																		 
+  
+																	 
+   
+  
+																				  
 																							  
 																		 
-																				  
   
-	  
-																				  
-	
-	
+   
+																		 
+ 
+ 
 
                         let url = "";
                         let m;
@@ -690,6 +723,7 @@ class LectionaryEngine {
         });
     }
 
+    // 判定指定日期對應的所有教會年節期、主日或特定聖日清單
     static identifyDay(dt) {
         const anchors = this.getAnchors(dt.getFullYear());
         const zh_ords = ["第一", "第二", "第三", "第四", "第五", "第六", "第七", "第八", "第九", "第十"];
@@ -744,7 +778,7 @@ class LectionaryEngine {
             else if (this.isSameDay(dt, anchors.pentecost)) events.push(["Pentecost", "Pentecost Sunday", "聖靈降臨主日"]);
             else if (this.isSameDay(dt, anchors.trinity)) events.push(["Ordinary Time", "Trinity Sunday", "三一主日"]);
             else if (this.isSameDay(dt, anchors.christ_the_king)) events.push(["Ordinary Time", "Christ the King", "基督君王主日"]);
-            
+
             else if (dt >= anchors.advent1 && dt <= this.addDays(anchors.advent1, 21)) {
                 const idx = Math.floor(this.diffDays(anchors.advent1, dt) / 7);
                 events.push(["Advent", `${ords[idx]} Sunday`, `將臨期${zh_ords[idx]}主日`]);
@@ -775,21 +809,23 @@ class LectionaryEngine {
                     const idx = Math.floor(this.diffDays(anchors.easter, dt) / 7);
                     events.push(["Easter", `${ords[idx]} Sunday`, `復活期${zh_ords[idx]}主日`]);
                 }
+                // 三一主日後至基督君王主日前的常年期主日：由將臨期倒推計算第幾組經課（Proper）
                 else if (dt > anchors.trinity && dt < anchors.christ_the_king) {
                     const weeks_before_advent = Math.floor(this.diffDays(dt, anchors.advent1) / 7);
                     const proper_num = 30 - weeks_before_advent;
                     if (proper_num > 0) {
                         const zhNum = arabic_to_zh[proper_num.toString()] || proper_num.toString();
-                        
+
                         const weeks_after_pentecost = Math.floor(this.diffDays(anchors.pentecost, dt) / 7);
                         const zhPentNum = arabic_to_zh[weeks_after_pentecost.toString()] || weeks_after_pentecost.toString();
-                        
+
                         events.push(["Ordinary Time", `Proper ${proper_num}`, `常年期第${zhNum}組經課 (聖靈降臨後第${zhPentNum}主日)`]);
                     }
                 }
             }
         }
 
+        // 去除同日重複判定的事件項目
         const unique = [];
         const seen = new Set();
         events.forEach(e => {
@@ -808,27 +844,30 @@ class LectionaryEngine {
         return resolved.length > 0 ? resolved : null;
     }
 
+    // 取得指定日期的完整三代經課資料（含經文雙軌結構、備援詩歌、禮儀顏色與節期意義）
     static getLectionary(dateObj) {
         const eventsInfo = this.identifyDay(dateObj);
         if (!eventsInfo) return null;
 
         const cycle = this.getCycle(dateObj);
         const cycleZhMap = {"A": "甲年", "B": "乙年", "C": "丙年"};
-        
+
         let results = [];
+        // 逐一組裝當日每個節期／聖日事件的經文與屬性物件
         eventsInfo.forEach(evt => {
             const season = evt[0], sunday = evt[1], rawName = evt[2];
             const lookupSunday = sunday === "Canadian Thanksgiving Day" ? "Thanksgiving" : sunday;
-            
+
             const cycleScriptures = LectionaryData.scripture_patch[cycle] || {};
             const scriptures = cycleScriptures[`${season}|${lookupSunday}`] || [];
-            
+
             const isSpecial = ["Thanksgiving", "Holy Cross", "Reformation", "All Saints"].includes(lookupSunday);
             if (scriptures.length === 0 && !isSpecial) return;
 
             let structScriptures = { general: [], track_semi_continuous: [], track_complementary: [] };
             let currTrack = "general";
-            
+
+            // 依【半連續式】與【呼應式】標記將經文分流，並為含章節數字的經文加上連結
             scriptures.forEach(s => {
                 if (!s) return;
                 if (s.includes("【半連續式】")) { currTrack = "track_semi_continuous"; return; }

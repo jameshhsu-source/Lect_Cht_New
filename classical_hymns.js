@@ -1,13 +1,13 @@
 /**
  * 傳統聖詩 Google Sheet 載入引擎 (Classical Hymns Loader)
- * 取代 data.js 中的 classical_hymns_map，只要在 Google Sheet 新增或修改一列，網站即自動更新。
+ * 從 Google Sheet 動態讀取傳統聖詩清單，並依教會年節期與聖日自動配對。
  * 規則：
- * 1. 不區分甲、乙、丙年（全年度通用）
- * 2. 僅使用「詩歌連結」有填寫有效 YouTube 連結的詩歌（不論有無英文歌名）
- * 3. 若同時有英文與中文歌名，顯示為「英文歌名 (中文歌名)」；僅其一則直接顯示該歌名
- * 4. 忽略「出處」與「重點」欄位
- * 5. 未對應到特定節期或節日的詩歌，自動平均分配到「常年期」各主日
- * 6. 優先使用「詩歌連結」欄位網址；若留白或連結失效，自動退回原 YouTube 搜尋方式
+ * 1. 全年度通用（不區分甲、乙、丙年）
+ * 2. 僅收錄「詩歌連結」欄位填有有效 YouTube 網址的詩歌
+ * 3. 同時具備英文與中文歌名時顯示為「英文歌名 (中文歌名)」，僅其一則單獨顯示
+ * 4. 未指定特定節期或聖日的詩歌，自動按歌名排序輪流分配至「常年期」各主日
+ * 5. 點擊優先開啟指定 YouTube 影片連結；若檢測到影片失效，自動退回 YouTube 關鍵字搜尋
+																												  
  */
 class ClassicalHymnsManager {
     // =========================================================================
@@ -66,10 +66,12 @@ class ClassicalHymnsManager {
         "二十一", "二十二", "二十三", "二十四", "二十五", "二十六", "二十七", "二十八", "二十九", "三十"
     ];
 
+    // 檢查是否已設定 Google Sheet 連結
     static isEnabled() {
         return Boolean((this.SHEET_URL || "").trim());
     }
 
+    // 將 Google Sheet 分享網址或發佈連結轉換為可直接請求的資料端點
     static resolveFetchConfig(rawUrl) {
         const url = (rawUrl || "").trim();
         if (!url) return null;
@@ -92,6 +94,7 @@ class ClassicalHymnsManager {
         return { type: "csv", url };
     }
 
+    // 解析 RFC 4180 標準 CSV 文字（支援引號包覆、跳脫雙引號與儲存格內換行）
     static parseCSV(csvText) {
         const rows = [];
         let row = [];
@@ -99,6 +102,7 @@ class ClassicalHymnsManager {
         let inQuotes = false;
         const text = csvText.replace(/^\uFEFF/, "");
 
+        // 逐字走訪 CSV 字串並切分欄位與資料列
         for (let i = 0; i < text.length; i++) {
             const ch = text[i];
             const next = text[i + 1];
@@ -140,6 +144,7 @@ class ClassicalHymnsManager {
         return rows;
     }
 
+    // 解析 Google Visualization API 回傳的 JSONP 表格結構為二維陣列
     static parseGvizJSON(rawText) {
         const start = rawText.indexOf("{");
         const end = rawText.lastIndexOf("}");
@@ -152,6 +157,7 @@ class ClassicalHymnsManager {
         if (cols.some(Boolean)) {
             rows.push(cols);
         }
+        // 逐列取出儲存格內容（優先使用格式化顯示字串 f，否則取原始值 v）
         (table.rows || []).forEach(r => {
             const cells = (r.c || []).map(cell => {
                 if (!cell) return "";
@@ -164,16 +170,17 @@ class ClassicalHymnsManager {
         return rows;
     }
 
-																													  
-							
-						   
-											  
-								   
-									   
+																	 
+	   
 		 
-					   
-	 
+			 
+		   
+			
+   
+		
+  
 
+    // 依「節期、節日」欄位文字比對所屬的大節期代碼與特定聖日名稱
     static classifySeasonAndDays(rawSeasonField) {
         const text = String(rawSeasonField || "").trim();
         const seasons = new Set();
@@ -181,11 +188,13 @@ class ClassicalHymnsManager {
 
         if (!text) return { seasons: [], holyDays: [] };
 
+        // 比對大節期關鍵字
         for (const rule of this.SEASON_RULES) {
             if (rule.keywords.some(kw => text.includes(kw))) {
                 seasons.add(rule.season);
             }
         }
+        // 比對特定節日與主日關鍵字
         for (const rule of this.HOLY_DAY_RULES) {
             if (rule.keywords.some(kw => text.includes(kw))) {
                 rule.titles.forEach(t => holyDays.add(t));
@@ -198,7 +207,7 @@ class ClassicalHymnsManager {
         };
     }
 
-    // 解析並驗證「詩歌連結」欄位網址（若格式無效則回傳 null，自動退回原搜尋方式）
+    // 解析並驗證「詩歌連結」欄位網址，擷取有效網址與 11 碼 YouTube 影片 ID
     static parseCustomLink(rawLink) {
         const text = String(rawLink || "").trim();
         if (!text) return null;
@@ -253,7 +262,7 @@ class ClassicalHymnsManager {
         return { url: urlObj.href, ytVideoId: "", isYt: true };
     }
 
-    // 檢測指定 YouTube 影片是否仍有效（若已被下架、刪除或設為私人，回傳 false 以退回原搜尋方式）
+    // 非同步檢測指定 YouTube 影片是否仍有效（先查 oEmbed，無法判定時改測縮圖寬度）
     static async checkYouTubeVideoAlive(videoId) {
         if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return false;
         if (this._ytStatusCache.has(videoId)) {
@@ -302,6 +311,7 @@ class ClassicalHymnsManager {
         return isAlive;
     }
 
+    // 排程於畫面渲染完成後在背景執行 YouTube 連結有效性檢查
     static scheduleLinkVerification() {
         if (this._verifyScheduled || typeof document === "undefined") return;
         this._verifyScheduled = true;
@@ -311,6 +321,7 @@ class ClassicalHymnsManager {
         }, 0);
     }
 
+    // 檢查畫面上已渲染的傳統聖詩連結，若影片已失效則自動替換為搜尋備援網址
     static async verifyRenderedLinks() {
         if (typeof document === "undefined") return;
         const anchors = Array.from(document.querySelectorAll("a[data-classical-yt-id][data-fallback-href]"));
@@ -329,7 +340,7 @@ class ClassicalHymnsManager {
         }));
     }
 
-    // 解析試算表列：僅保留有填寫有效 YouTube 連結者（不論有無英文歌名），忽略「出處」與「重點」
+    // 將試算表二維陣列正規化為傳統聖詩物件清單（自動辨識標題欄位並合併同名曲目）
     static normalizeRows(rows) {
         if (!rows || rows.length === 0) return [];
 
@@ -354,13 +365,14 @@ class ClassicalHymnsManager {
 
         const dedupMap = new Map();
 
+        // 逐列讀取歌名、節期與連結，並以歌名鍵值去重合併
         for (let i = headerIdx + 1; i < rows.length; i++) {
             const r = rows[i];
             if (!r || r.every(c => !c)) continue;
 
             const en = colMap.en >= 0 ? (r[colMap.en] || "").trim() : "";
-														 
-							  
+			   
+		 
 
             const zh = colMap.zh >= 0 ? (r[colMap.zh] || "").trim() : "";
             if (!en && !zh) continue;
@@ -368,7 +380,7 @@ class ClassicalHymnsManager {
             const rawSeason = colMap.season >= 0 ? (r[colMap.season] || "").trim() : "";
             const rawLink = colMap.link >= 0 ? (r[colMap.link] || "").trim() : "";
             const customLink = this.parseCustomLink(rawLink);
-            // 規則：有填寫 YouTube 連結的詩歌才顯示（不論有無英文歌名）
+            // 僅收錄填有有效 YouTube 連結的曲目
             if (!customLink || !customLink.isYt) continue;
 
             const { seasons, holyDays } = this.classifySeasonAndDays(rawSeason);
@@ -399,14 +411,15 @@ class ClassicalHymnsManager {
             }
         }
 
-																
+				
         const items = [];
 
+        // 將去重後的曲目組裝為最終顯示格式與分類標籤
         for (const entry of dedupMap.values()) {
             const zhCombined = entry.zhList.join(" / ");
             const display = (entry.en && zhCombined) ? `${entry.en} (${zhCombined})` : (entry.en || zhCombined);
             const isUnmapped = entry.seasons.size === 0 && entry.holyDays.size === 0;
-																											  
+																								
 
             items.push({
                 en: entry.en,
@@ -416,13 +429,14 @@ class ClassicalHymnsManager {
                 seasons: Array.from(entry.seasons),
                 holyDays: Array.from(entry.holyDays),
                 isUnmapped
-							  
+
             });
         }
 
         return items;
     }
 
+    // 載入並快取傳統聖詩清單（優先讀取記憶體與 sessionStorage 快取）
     static async loadHymns(forceRefresh = false) {
         if (!this.isEnabled()) return [];
 
@@ -472,9 +486,10 @@ class ClassicalHymnsManager {
         return this._fetchPromise;
     }
 
+    // 轉義 HTML 特殊字元
     static escapeHtml(str) {
-																			  
-																				 
+
+																	 
         return String(str || "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
@@ -482,6 +497,7 @@ class ClassicalHymnsManager {
             .replace(/"/g, "&quot;");
     }
 
+    // 產生詩歌超連結 HTML（優先使用指定連結，並掛載背景有效性檢測屬性）
     static wrapYtLink(displayText, customLink = null) {
         const searchKw = encodeURIComponent(displayText.replace(/：/g, " "));
         const fallbackUrl = `https://www.youtube.com/results?search_query=${searchKw}`;
@@ -516,6 +532,7 @@ class ClassicalHymnsManager {
         "Easter": ["復活期第二主日", "復活期第三主日", "復活期第四主日", "復活期第五主日", "復活期第六主日", "復活期第七主日"]
     };
 
+    // 查詢當前主日在所屬大節期中的順位索引與總主日數
     static getSeasonBucketInfo(season, title) {
         const labels = this.SEASON_SUNDAY_MAP[season];
         if (!labels) return null;
@@ -524,6 +541,7 @@ class ClassicalHymnsManager {
         return { index: idx, total: labels.length };
     }
 
+    // 解析常年期主日標題中的經課組別索引（第 1～30 組對應 0～29）
     static getOrdinaryBucketForTitle(title) {
         const m = String(title || "").match(/^常年期第([一二三四五六七八九十]+)組經課/);
         if (!m) return -1;
@@ -550,6 +568,7 @@ class ClassicalHymnsManager {
         return pool.filter(item => pickedSet.has(item));
     }
 
+    // 依當日經課事件（特定聖日、五大節期主日或常年期組別）取得對應的傳統聖詩連結清單
     static getHymnsForEvent(dataItem) {
         if (!this._hymns || this._hymns.length === 0) return [];
 
@@ -588,10 +607,10 @@ class ClassicalHymnsManager {
 
         const matched = this._hymns.filter(item => {
             // 1. 其他未分桶的大節期（如聖週平日）
-							
-																						 
-			 
-																																										
+
+																			
+	
+																																									 
             if (season && item.seasons.includes(season)) {
                 return true;
             }

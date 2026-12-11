@@ -1,11 +1,11 @@
 /**
  * 現代詩歌 Google Sheet 載入引擎 (Modern Hymns Loader)
- * 取代 data.js 中的 hymn_map，只要在 Google Sheet 新增或修改一列，網站即自動更新。
+ * 從 Google Sheet 動態讀取現代詩歌清單，並依教會年節期與聖日自動配對。
  * 規則：
- * 1. 網頁上僅顯示純「歌名」（不顯示樂團名稱）
- * 2. 依「節期、節日」欄位對應至教會年各節期與聖日
- * 3. 「節期、節日」留白（或填寫常年期）的詩歌，自動平均分配到「常年期」各主日
- * 4. 優先使用「詩歌連結」欄位網址；若留白或連結失效，自動退回原 YouTube 搜尋方式
+ * 1. 畫面顯示純「歌名」，「樂團」欄位僅作為備援搜尋關鍵字輔助定位
+ * 2. 依「節期、節日」欄位對應至教會年各節期與特定聖日
+ * 3. 「節期、節日」留白或標註常年期的詩歌，自動按歌名排序輪流分配至「常年期」各主日
+ * 4. 點擊優先開啟「詩歌連結」指定網址；若未填或影片失效，自動退回 YouTube 關鍵字搜尋
  */
 class ModernHymnsManager {
     // =========================================================================
@@ -66,10 +66,12 @@ class ModernHymnsManager {
         "二十一", "二十二", "二十三", "二十四", "二十五", "二十六", "二十七", "二十八", "二十九", "三十"
     ];
 
+    // 檢查是否已設定 Google Sheet 連結
     static isEnabled() {
         return Boolean((this.SHEET_URL || "").trim());
     }
 
+    // 將 Google Sheet 分享網址或發佈連結轉換為可直接請求的資料端點
     static resolveFetchConfig(rawUrl) {
         const url = (rawUrl || "").trim();
         if (!url) return null;
@@ -92,6 +94,7 @@ class ModernHymnsManager {
         return { type: "csv", url };
     }
 
+    // 解析 RFC 4180 標準 CSV 文字（支援引號包覆、跳脫雙引號與儲存格內換行）
     static parseCSV(csvText) {
         const rows = [];
         let row = [];
@@ -99,6 +102,7 @@ class ModernHymnsManager {
         let inQuotes = false;
         const text = csvText.replace(/^\uFEFF/, "");
 
+        // 逐字走訪 CSV 字串並切分欄位與資料列
         for (let i = 0; i < text.length; i++) {
             const ch = text[i];
             const next = text[i + 1];
@@ -140,6 +144,7 @@ class ModernHymnsManager {
         return rows;
     }
 
+    // 解析 Google Visualization API 回傳的 JSONP 表格結構為二維陣列
     static parseGvizJSON(rawText) {
         const start = rawText.indexOf("{");
         const end = rawText.lastIndexOf("}");
@@ -152,6 +157,7 @@ class ModernHymnsManager {
         if (cols.some(Boolean)) {
             rows.push(cols);
         }
+        // 逐列取出儲存格內容（優先使用格式化顯示字串 f，否則取原始值 v）
         (table.rows || []).forEach(r => {
             const cells = (r.c || []).map(cell => {
                 if (!cell) return "";
@@ -164,15 +170,15 @@ class ModernHymnsManager {
         return rows;
     }
 
-																																									 
-							
-						   
-											  
-								   
-									   
+    // 依「節期、節日」欄位文字比對所屬的大節期代碼與特定聖日名稱
+	   
 		 
-					   
-	 
+			 
+		   
+			
+   
+		
+  
 
     static classifySeasonAndDays(rawSeasonField) {
         const text = String(rawSeasonField || "").trim();
@@ -181,11 +187,13 @@ class ModernHymnsManager {
 
         if (!text) return { seasons: [], holyDays: [] };
 
+        // 比對大節期關鍵字
         for (const rule of this.SEASON_RULES) {
             if (rule.keywords.some(kw => text.includes(kw))) {
                 seasons.add(rule.season);
             }
         }
+        // 比對特定節日與主日關鍵字
         for (const rule of this.HOLY_DAY_RULES) {
             if (rule.keywords.some(kw => text.includes(kw))) {
                 rule.titles.forEach(t => holyDays.add(t));
@@ -198,7 +206,7 @@ class ModernHymnsManager {
         };
     }
 
-    // 解析並驗證「詩歌連結」欄位網址（若格式無效則回傳 null，自動退回原搜尋方式）
+    // 解析並驗證「詩歌連結」欄位網址，擷取有效網址與 11 碼 YouTube 影片 ID
     static parseCustomLink(rawLink) {
         const text = String(rawLink || "").trim();
         if (!text) return null;
@@ -253,7 +261,7 @@ class ModernHymnsManager {
         return { url: urlObj.href, ytVideoId: "" };
     }
 
-    // 檢測指定 YouTube 影片是否仍有效（若已被下架、刪除或設為私人，回傳 false 以退回原搜尋方式）
+    // 非同步檢測指定 YouTube 影片是否仍有效（先查 oEmbed，無法判定時改測縮圖寬度）
     static async checkYouTubeVideoAlive(videoId) {
         if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return false;
         if (this._ytStatusCache.has(videoId)) {
@@ -302,6 +310,7 @@ class ModernHymnsManager {
         return isAlive;
     }
 
+    // 排程於畫面渲染完成後在背景執行 YouTube 連結有效性檢查
     static scheduleLinkVerification() {
         if (this._verifyScheduled || typeof document === "undefined") return;
         this._verifyScheduled = true;
@@ -311,6 +320,7 @@ class ModernHymnsManager {
         }, 0);
     }
 
+    // 檢查畫面上已渲染的現代詩歌連結，若影片已失效則自動替換為搜尋備援網址
     static async verifyRenderedLinks() {
         if (typeof document === "undefined") return;
         const anchors = Array.from(document.querySelectorAll("a[data-modern-yt-id][data-fallback-href]"));
@@ -329,7 +339,7 @@ class ModernHymnsManager {
         }));
     }
 
-    // 解析試算表列：網頁僅顯示純「歌名」，樂團欄位僅輔助提升 YouTube 搜尋準確度，並讀取「詩歌連結」
+    // 將試算表二維陣列正規化為現代詩歌物件清單（自動辨識標題欄位並合併同名曲目）
     static normalizeRows(rows) {
         if (!rows || rows.length === 0) return [];
 
@@ -355,6 +365,7 @@ class ModernHymnsManager {
 
         const dedupMap = new Map();
 
+        // 逐列讀取歌名、節期、樂團與連結，並以歌名為鍵去重合併
         for (let i = headerIdx + 1; i < rows.length; i++) {
             const r = rows[i];
             if (!r || r.every(c => !c)) continue;
@@ -385,34 +396,36 @@ class ModernHymnsManager {
             }
         }
 
-																
+				
         const items = [];
 
+        // 組裝去重後的詩歌物件、常年期分配標記與備援 YouTube 搜尋關鍵字
         for (const entry of dedupMap.values()) {
             const nonOrdinarySeasons = Array.from(entry.seasons).filter(s => s !== "Ordinary Time");
             const holyDaysArr = Array.from(entry.holyDays);
             // 留白未填節期（或僅標註常年期）的詩歌，自動納入常年期分配池
             const isOrdinaryPool = (nonOrdinarySeasons.length === 0 && holyDaysArr.length === 0) ||
                                    entry.seasons.has("Ordinary Time");
-																									   
+
             const firstBand = entry.band ? entry.band.split("/")[0].trim() : "";
             const ytQuery = firstBand ? `${firstBand} ${entry.title}` : `${entry.title} 詩歌`;
 
             items.push({
                 title: entry.title,
-                display: entry.title, // 嚴格只顯示歌名
+                display: entry.title,
                 ytQuery,
                 customLink: entry.customLink || null,
                 seasons: nonOrdinarySeasons,
                 holyDays: holyDaysArr,
                 isOrdinaryPool
-							  
+
             });
         }
 
         return items;
     }
 
+    // 載入並快取現代詩歌清單（優先讀取記憶體與 sessionStorage 快取）
     static async loadHymns(forceRefresh = false) {
         if (!this.isEnabled()) return [];
 
@@ -462,9 +475,10 @@ class ModernHymnsManager {
         return this._fetchPromise;
     }
 
+    // 轉義 HTML 特殊字元
     static escapeHtml(str) {
-																	
-																				 
+
+																	 
         return String(str || "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
@@ -472,6 +486,7 @@ class ModernHymnsManager {
             .replace(/"/g, "&quot;");
     }
 
+    // 產生詩歌超連結 HTML（優先使用指定連結，並掛載背景有效性檢測屬性）
     static wrapYtLink(displayText, ytQuery, customLink = null) {
         const searchKw = encodeURIComponent(ytQuery || displayText);
         const fallbackUrl = `https://www.youtube.com/results?search_query=${searchKw}`;
@@ -506,6 +521,7 @@ class ModernHymnsManager {
         "Easter": ["復活期第二主日", "復活期第三主日", "復活期第四主日", "復活期第五主日", "復活期第六主日", "復活期第七主日"]
     };
 
+    // 查詢當前主日在所屬大節期中的順位索引與總主日數
     static getSeasonBucketInfo(season, title) {
         const labels = this.SEASON_SUNDAY_MAP[season];
         if (!labels) return null;
@@ -514,6 +530,7 @@ class ModernHymnsManager {
         return { index: idx, total: labels.length };
     }
 
+    // 解析常年期主日標題中的經課組別索引（第 1～30 組對應 0～29）
     static getOrdinaryBucketForTitle(title) {
         const m = String(title || "").match(/^常年期第([一二三四五六七八九十]+)組經課/);
         if (!m) return -1;
@@ -540,6 +557,7 @@ class ModernHymnsManager {
         return pool.filter(item => pickedSet.has(item));
     }
 
+    // 依當日經課事件（特定聖日、五大節期主日或常年期組別）取得對應的現代詩歌連結清單
     static getHymnsForEvent(dataItem) {
         if (!this._hymns || this._hymns.length === 0) return [];
 
@@ -578,10 +596,10 @@ class ModernHymnsManager {
 
         const matched = this._hymns.filter(item => {
             // 1. 其他未分桶的大節期（如聖週平日）
-							
-																						 
-			 
-																																										
+
+																			
+	
+																																									 
             if (season && item.seasons.includes(season)) {
                 return true;
             }

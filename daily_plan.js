@@ -4,8 +4,10 @@
  * 依賴：LectionaryEngine (engine.js)
  */
 class DailyReadingPlan {
+    // 依教會年起始西元年快取已產生的全年讀經表
     static _cache = {};
 
+    // 將 Date 物件格式化為 YYYY-MM-DD 字串作為查詢鍵值
     static dateKey(d) {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -13,6 +15,7 @@ class DailyReadingPlan {
         return `${y}-${m}-${day}`;
     }
 
+    // 將 [書卷名, 總章數] 清單展開為逐章字串陣列（如 "以賽亞書 1" ～ "以賽亞書 66"）
     static expandBooks(bookList) {
         const chapters = [];
         for (const [book, count] of bookList) {
@@ -23,17 +26,20 @@ class DailyReadingPlan {
         return chapters;
     }
 
+    // 將章節項目平均分配至指定天數的二維陣列中
     static distributeEvenly(items, numDays) {
         const n = items.length;
         const result = Array.from({ length: numDays }, () => []);
         if (n === 0 || numDays === 0) return result;
         if (n >= numDays) {
+            // 章數不少於天數時：以比例切分區間，使每日閱讀量差值不超過 1 章
             for (let d = 0; d < numDays; d++) {
                 const start = Math.floor((d * n) / numDays);
                 const end = Math.floor(((d + 1) * n) / numDays);
                 result[d] = items.slice(start, end);
             }
         } else {
+            // 章數少於天數時：將各章等距分散落點至對應日期的桶中
             for (let idx = 0; idx < n; idx++) {
                 const d = Math.floor((idx * numDays) / n);
                 result[d].push(items[idx]);
@@ -42,9 +48,11 @@ class DailyReadingPlan {
         return result;
     }
 
+    // 建立指定起始西元年（以當年將臨期第一主日為起點）的完整教會年讀經計畫表
     static buildYearPlan(startYear) {
         if (this._cache[startYear]) return this._cache[startYear];
 
+        // 計算該教會年各關鍵節期起訖日期錨點
         const a1Start = LectionaryEngine.calculateAdvent1(startYear);
         const xmasEve = new Date(startYear, 11, 24);
         const xmasDay = new Date(startYear, 11, 25);
@@ -59,6 +67,7 @@ class DailyReadingPlan {
         const endSeasonStart = LectionaryEngine.addDays(a1Next, -21);
         const christKing = LectionaryEngine.addDays(a1Next, -7);
 
+        // 定義各節期區間及其對應分配的舊約、新約書卷與章數
         const seasonDefs = [
             [
                 "將臨期", a1Start, xmasEve,
@@ -110,6 +119,7 @@ class DailyReadingPlan {
         const plan = {};
         const allKeys = [];
 
+        // 逐一走訪各節期，展開舊約與新約章節並按該節期天數平均寫入每日進度
         for (const [sName, start, end, otBooks, ntBooks] of seasonDefs) {
             const numDays = LectionaryEngine.diffDays(start, end) + 1;
             const otDist = this.distributeEvenly(this.expandBooks(otBooks), numDays);
@@ -129,7 +139,7 @@ class DailyReadingPlan {
             }
         }
 
-        // 關鍵節日詩篇鎖定
+        // 關鍵節日詩篇鎖定（固定於特定聖日閱讀，不參與一般均分）
         const pinnedPsalms = {
             [this.dateKey(xmasEve)]: "詩篇 96",
             [this.dateKey(xmasDay)]: "詩篇 98",
@@ -141,7 +151,7 @@ class DailyReadingPlan {
         };
         const pinnedNums = new Set([96, 98, 51, 22, 118, 104, 93]);
 
-        // 超長詩篇切分
+        // 超長詩篇切分規則（避免單日閱讀篇幅過長）
         const longPsalmSplits = {
             18: ["詩篇 18:1-24", "詩篇 18:25-50"],
             78: ["詩篇 78:1-37", "詩篇 78:38-72"],
@@ -155,6 +165,7 @@ class DailyReadingPlan {
             })
         };
 
+        // 建立扣除鎖定篇目後的待分配詩篇清單（含長篇分段）
         const psOnly = [];
         for (let p = 1; p <= 150; p++) {
             if (pinnedNums.has(p)) continue;
@@ -167,7 +178,7 @@ class DailyReadingPlan {
 
         const prOnly = Array.from({ length: 31 }, (_, i) => `箴言 ${i + 1}`);
 
-        // 將箴言平均交錯於詩篇中
+        // 依總單元比例將箴言 1～31 章平均交錯插入詩篇序列中
         const combinedPsPr = [];
         const totalUnits = psOnly.length + prOnly.length;
         let psIdx = 0, prIdx = 0;
@@ -195,6 +206,7 @@ class DailyReadingPlan {
         return plan;
     }
 
+    // 查詢指定日期的每日讀經進度（若日期早於當年將臨期第一主日，歸屬前一教會年）
     static getDailyReading(dateObj) {
         const y = dateObj.getFullYear();
         const a1 = LectionaryEngine.calculateAdvent1(y);

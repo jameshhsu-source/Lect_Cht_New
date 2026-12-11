@@ -107,6 +107,7 @@ class LutherPostilManager {
         { ref: "羅馬書 11:33-36", targets: ["三一主日"] }
     ];
 
+    // 將書卷簡稱轉換為標準和合本全名
     static normalizeBook(rawBook) {
         const clean = (rawBook || "").trim();
         return this.BOOK_ALIASES[clean] || clean;
@@ -119,6 +120,7 @@ class LutherPostilManager {
         const results = [];
         const regex = /([一-龥]+)\s*(\d+)(?::(\d+)(?:\s*[-–—~]\s*(\d+))?)?/g;
         let m;
+        // 逐一擷取字串中出現的所有書卷與章節區間
         while ((m = regex.exec(cleanText)) !== null) {
             const book = this.normalizeBook(m[1]);
             const chapter = parseInt(m[2], 10);
@@ -129,11 +131,13 @@ class LutherPostilManager {
         return results;
     }
 
+    // 判斷兩段經文是否屬於同一書卷、同一章且節次範圍有交集
     static refsOverlap(refA, refB) {
         if (refA.book !== refB.book || refA.chapter !== refB.chapter) return false;
         return Math.max(refA.vStart, refB.vStart) <= Math.min(refA.vEnd, refB.vEnd);
     }
 
+    // 將 YYYY/M/D 或 YYYY-M-D 日期字串正規化為 YYYY-MM-DD 格式
     static normalizeDateStr(raw) {
         const m = String(raw || "").trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
         if (!m) return null;
@@ -174,6 +178,7 @@ class LutherPostilManager {
         let inQuotes = false;
         const text = csvText.replace(/^\uFEFF/, "");
 
+        // 逐字掃描 CSV 內容，處理引號內逗號、雙引號跳脫與跨行欄位
         for (let i = 0; i < text.length; i++) {
             const ch = text[i];
             const next = text[i + 1];
@@ -228,6 +233,7 @@ class LutherPostilManager {
         if (cols.some(Boolean)) {
             rows.push(cols);
         }
+        // 逐列提取儲存格顯示值（優先採用格式化字串 f，次選原始值 v）
         (table.rows || []).forEach(r => {
             const cells = (r.c || []).map(cell => {
                 if (!cell) return "";
@@ -265,6 +271,7 @@ class LutherPostilManager {
         }
 
         const items = [];
+        // 逐列解析試算表資料並建立標準化金句物件
         for (let i = headerIdx + 1; i < rows.length; i++) {
             const r = rows[i];
             if (!r || r.every(c => !c)) continue;
@@ -317,6 +324,7 @@ class LutherPostilManager {
         return items;
     }
 
+    // 讀取並快取 Google Sheet 金句資料（優先使用記憶體與 sessionStorage 快取）
     static async loadQuotes(forceRefresh = false) {
         if (!this.SHEET_URL) return [];
 
@@ -434,11 +442,13 @@ class LutherPostilManager {
         return false;
     }
 
+    // 篩選出符合指定主日／節日與日期的所有路德金句
     static getQuotesForEvent(dataItem, targetDateObj) {
         if (!this._quotes || this._quotes.length === 0) return [];
         return this._quotes.filter(item => this.matchesEvent(item, dataItem, targetDateObj));
     }
 
+    // 轉義 HTML 特殊字元以防止標籤注入
     static escapeHTML(str) {
         return String(str || "")
             .replace(/&/g, "&amp;")
@@ -447,7 +457,8 @@ class LutherPostilManager {
             .replace(/"/g, "&quot;");
     }
 
-	static renderSectionHTML(dataItem, targetDateObj) {
+    // 渲染主畫面「馬丁路德金句」區塊的 HTML（無配對資料時顯示預設提示）
+    static renderSectionHTML(dataItem, targetDateObj) {
         const matched = this.getQuotesForEvent(dataItem, targetDateObj);
         let inner = "";
 
