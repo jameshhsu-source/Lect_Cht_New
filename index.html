@@ -2349,7 +2349,13 @@
             `&text=${encodeURIComponent(payload.title)}` +
             `&dates=${payload.startStr}/${payload.endStr}`;
 
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const isStandalonePwa = window.navigator.standalone === true ||
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (isStandalonePwa) {
+            window.location.href = url;
+        } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
     }
 
     // 產生並下載 .ics 行事曆檔案以匯入 Apple 日曆或其他支援 iCalendar 的行事曆軟體
