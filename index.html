@@ -1880,6 +1880,7 @@
                 const bInfo = _webBookMap.get(u.book);
                 const enBook = bInfo ? bInfo.en : u.book;
                 const enBookLabel = enBook === 'Psalms' ? 'Psalm' : enBook;
+				const zhUnitLabel = u.book === '詩篇' ? '篇' : '章';
                 const spokenEnBook = formatSpokenEnglishBook(enBook);
 
                 const passageId = `tts-node-${sessionId}-${++nodeSeq}`;
@@ -1903,7 +1904,7 @@
                     if (vIdx === 0) {
                         const chapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
                             ? u.book
-                            : `${u.book}，第${v.chap}章`;
+                            : `${u.book}，第${v.chap}${zhUnitLabel}`;
                         const enChapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
                             ? spokenEnBook
                             : (enBook === 'Psalms' ? `Psalm ${v.chap}` : `${spokenEnBook}, Chapter ${v.chap}`);
@@ -1922,7 +1923,7 @@
                         const zhChapLbl = `${u.book} ${v.chap}`;
                         const enChapLbl = `${enBookLabel} ${v.chap}`;
                         queue.push({
-                            text: `第${v.chap}章`,
+                            text: `第${v.chap}${zhUnitLabel}`,
                             enText: enBook === 'Psalms' ? `Psalm ${v.chap}` : `Chapter ${v.chap}`,
                             zhLabel: zhChapLbl,
                             enLabel: enChapLbl,
