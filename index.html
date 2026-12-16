@@ -19,7 +19,11 @@
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; line-height: 1.6; background-color: #f8fafc; color: #1e293b; }
         .card { background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: background-color 0.35s ease; }
         .search-area { display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 20px; }
-        #dateInput { flex: 2; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        .date-input-wrap { flex: 2; min-width: 0; position: relative; display: flex; align-items: center; }
+        #dateInput { width: 100%; min-width: 0; padding: 10px 34px 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        .date-picker-btn { position: absolute; right: 4px; width: 28px; height: 28px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; background: transparent !important; color: #475569; border: none; border-radius: 4px; cursor: pointer; }
+        .date-picker-btn:hover { background-color: rgba(15, 23, 42, 0.08) !important; color: #0f172a; }
+        #datePickerNative { position: absolute; right: 4px; width: 28px; height: 28px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
         #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
         .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
         .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
@@ -82,30 +86,42 @@
             color: #64748b;
         }
 
-        /* 經文視窗「中英對照」開關按鈕樣式 */
-        .version-toggle-btn {
-            font-size: 0.78rem;
+        /* 經文視窗頂部閱讀語言與純圖示語速切換按鈕樣式 */
+        .version-toggle-btn,
+        .tts-speed-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 28px;
+            font-size: 0.8rem;
             font-weight: 500;
-            padding: 4px 10px;
+            padding: 0 10px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
-            background-color: rgba(255, 255, 255, 0.85);
+            background-color: rgba(255, 255, 255, 0.9);
             color: #475569;
             cursor: pointer;
-            line-height: 1.3;
+            line-height: 1;
             flex-shrink: 0;
             white-space: nowrap;
             transition: all 0.15s ease;
         }
-        .version-toggle-btn:hover {
-            border-color: #94a3b8;
-            color: #1e293b;
+        .tts-speed-btn {
+            padding: 0 9px;
+						   
         }
-		.version-toggle-btn.active {
-            background-color: #e2e8f0;
+        .tts-speed-btn svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+            flex-shrink: 0;
+        }
+        .version-toggle-btn:hover,
+        .tts-speed-btn:hover {
             border-color: #94a3b8;
+            background-color: #f1f5f9;
             color: #1e293b;
-            font-weight: 600;
+							 
         }
         /* 區塊標題旁的中／英文語音朗讀按鈕樣式 */
         .section-title-tts {
@@ -184,7 +200,20 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+        }
+        .tts-overlay-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+        .tts-overlay-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
         .tts-overlay-back {
             color: #000000;
@@ -201,35 +230,59 @@
             flex: 1;
             min-width: 0;
             font-size: 0.85rem;
-            color: #475569;
-            text-align: right;
+            color: #64748b;
+            text-align: left;
+            padding-left: 10px;
+            border-left: 1px solid #cbd5e1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        .tts-overlay-meta:empty {
+            display: none;
         }
         .tts-overlay-ctrl-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
-            padding: 4px 12px;
+            gap: 4px;
+            height: 28px;
+            padding: 0 11px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
-            background-color: #ffffff;
-            color: #1e293b;
-            font-size: 0.85rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #334155;
+            font-size: 0.82rem;
             font-weight: 600;
-            line-height: 1.3;
+            line-height: 1;
             cursor: pointer;
             flex-shrink: 0;
             transition: all 0.15s ease;
         }
         .tts-overlay-ctrl-btn svg {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             fill: currentColor;
             display: block;
             flex-shrink: 0;
+        }
+        @media (max-width: 480px) {
+            .tts-overlay-header {
+                padding: 10px 12px;
+            }
+            .tts-overlay-back {
+                font-size: 0.9rem;
+            }
+            .tts-overlay-left {
+                gap: 8px;
+            }
+            .tts-overlay-meta {
+                padding-left: 8px;
+                font-size: 0.8rem;
+            }
+            .tts-overlay-right {
+                gap: 5px;
+            }
         }
         .tts-overlay-ctrl-btn:hover {
             border-color: #94a3b8;
@@ -441,8 +494,24 @@
     <div id="seasonMeaningHeader" class="season-meaning-header"></div>
 
     <div class="search-area">
-        <input type="date" id="dateInput" oninput="document.getElementById('keywordInput').value=''" title="選擇日期">
-        <input type="text" id="keywordInput" placeholder="節日關鍵字" oninput="document.getElementById('dateInput').value=''">
+        <div class="date-input-wrap">
+            <input type="text" id="dateInput" inputmode="numeric" placeholder="YYYY-MM-DD"
+                   oninput="document.getElementById('keywordInput').value=''"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();handleSearch();}"
+                   title="可直接輸入年月日（如 2026-12-16 或 2026/12/16）">
+            <input type="date" id="datePickerNative" tabindex="-1" aria-hidden="true" onchange="syncFromNativePicker(this.value)">
+            <button type="button" class="date-picker-btn" onclick="openNativeDatePicker()" title="開啟日曆選擇日期" aria-label="開啟日曆選擇日期">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+            </button>
+        </div>
+        <input type="text" id="keywordInput" placeholder="節日關鍵字"
+               oninput="document.getElementById('dateInput').value=''"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();handleSearch();}">
         <button onclick="handleSearch()">查詢</button>
     </div>
     <div id="alertBox" class="alert"></div>
@@ -461,10 +530,15 @@
 <div id="ttsOverlay" class="tts-overlay" role="dialog" aria-modal="true" aria-label="目前經文內容">
     <div class="tts-overlay-header">
         <div class="tts-overlay-header-inner">
-            <a href="#" class="tts-overlay-back" onclick="stopSectionTts(); return false;">← 返回系統</a>
-            <div id="ttsOverlayMeta" class="tts-overlay-meta"></div>
-            <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="toggleMultiVersion()">中英對照</button>
-            <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" aria-pressed="false" onclick="togglePauseTts()">暫停</button>
+            <div class="tts-overlay-left">
+                <a href="#" class="tts-overlay-back" onclick="stopSectionTts(); return false;">← 返回系統</a>
+                <div id="ttsOverlayMeta" class="tts-overlay-meta"></div>
+            </div>
+            <div class="tts-overlay-right">
+                <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" onmousedown="event.preventDefault()" onclick="toggleMultiVersion()">中文</button>
+                <button type="button" id="ttsSpeedBtn" class="tts-speed-btn" onmousedown="event.preventDefault()" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）" aria-label="朗讀語速：中"></button>
+                <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" aria-pressed="false" onclick="togglePauseTts()">暫停</button>
+            </div>
         </div>
         <div id="bilingualShareBar" class="bilingual-share-bar">
             <span id="bilingualShareLabel" class="bilingual-share-hint"></span>
@@ -508,7 +582,8 @@
 
     window._currentDailyReading = null;
 
-    // 中英對照模式狀態、本機 WEB 經文快取與 66 卷中英書卷名／簡稱對照表
+    // 經文閱讀語言模式（'zh' 純中文｜'en' 純英文｜'bilingual' 中英對照）、本機 WEB 經文快取與 66 卷中英書卷名／簡稱對照表
+    window._overlayLangMode = 'zh';
     window._bilingualWebEnabled = false;
     const _webVerseCache = new Map();
     const _webBookOrder = [
@@ -564,9 +639,76 @@
     window._bilingualSelectedSet = new Set();
     window._bilingualLastClickedIdx = null;
 
+    // 朗讀語速五段循環設定（緩慢／慢／中／快／特快，中英文朗讀共用）
+    const TTS_SPEED_STORAGE_KEY = 'lect_tts_speed_idx_v1';
+    const TTS_SPEED_STEPS = [
+        { rate: 0.70, label: '緩慢', nx: '6.44', ny: '15.75', ax: '4.40', ay: '14.93' },
+        { rate: 0.85, label: '慢',   nx: '8.64', ny: '13.03', ax: '7.41', ay: '11.20' },
+        { rate: 1.00, label: '中',   nx: '12.00', ny: '12.00', ax: '12.00', ay: '9.80' },
+        { rate: 1.15, label: '快',   nx: '15.36', ny: '13.03', ax: '16.59', ay: '11.20' },
+        { rate: 1.30, label: '特快', nx: '17.56', ny: '15.75', ax: '19.60', ay: '14.93' }
+    ];
+    window._ttsSpeedIdx = 2;
+
+    function loadTtsSpeedPref() {
+        try {
+            const raw = localStorage.getItem(TTS_SPEED_STORAGE_KEY);
+            if (raw !== null) {
+                const idx = Number(raw);
+                if (Number.isInteger(idx) && idx >= 0 && idx < TTS_SPEED_STEPS.length) {
+                    window._ttsSpeedIdx = idx;
+                }
+            }
+        } catch (e) {}
+    }
+
+    function getCurrentTtsRate() {
+        const step = TTS_SPEED_STEPS[window._ttsSpeedIdx] || TTS_SPEED_STEPS[2];
+        return step.rate;
+    }
+
+    function buildSpeedGaugeSvg(step) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" stroke-width="1.65" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 ${step.ax} ${step.ay}" stroke-width="1.8"/><line x1="12" y1="18" x2="${step.nx}" y2="${step.ny}" stroke-width="1.8"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+    }
+
+    function syncTtsSpeedBtn() {
+        const btn = document.getElementById('ttsSpeedBtn');
+        if (!btn) return;
+        const step = TTS_SPEED_STEPS[window._ttsSpeedIdx] || TTS_SPEED_STEPS[2];
+        btn.innerHTML = buildSpeedGaugeSvg(step);
+        btn.title = `朗讀語速：${step.label}（點擊切換）`;
+        btn.setAttribute('aria-label', `朗讀語速：${step.label}`);
+    }
+
+    function cycleTtsSpeed() {
+        window._ttsSpeedIdx = (window._ttsSpeedIdx + 1) % TTS_SPEED_STEPS.length;
+        try {
+            localStorage.setItem(TTS_SPEED_STORAGE_KEY, String(window._ttsSpeedIdx));
+        } catch (e) {}
+        syncTtsSpeedBtn();
+
+        const st = window._ttsState;
+        if (st && st.activeKey && !st.isPaused && typeof st.speakAtFn === 'function') {
+            st.stepId++;
+            if (st.timerId) {
+                clearTimeout(st.timerId);
+                st.timerId = null;
+            }
+            st.utterance = null;
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            st.speakAtFn(st.currentIdx, false, false);
+        }
+    }
+
+    function getOverlayLangMode() {
+        return window._overlayLangMode || 'zh';
+    }
+
     // 判斷目前是否已開啟「中英對照」模式
     function isBilingualWebOn() {
-        return Boolean(window._bilingualWebEnabled);
+        return getOverlayLangMode() === 'bilingual';
     }
 
     // 回傳複製按鈕的固定顯示名稱
@@ -574,21 +716,92 @@
         return '複製經文';
     }
 
-    // 同步經文視窗頂部「中英對照」按鈕的啟用樣式與無障礙屬性
+    // 同步經文視窗頂部閱讀語言循環按鈕（中文 -> 英文 -> 中英對照）
     function syncMultiVersionBtn() {
         const btn = document.getElementById('multiVerToggleBtn');
         if (!btn) return;
-        const on = isBilingualWebOn();
-        btn.classList.toggle('active', on);
-        btn.setAttribute('aria-pressed', String(on));
+        const mode = getOverlayLangMode();
+        const labelMap = { zh: '中文', en: '英文', bilingual: '中英對照' };
+        const text = labelMap[mode] || '中文';
+        btn.textContent = text;
+        btn.title = `經文顯示：${text}（點擊切換）`;
+        btn.setAttribute('aria-label', `經文顯示：${text}`);
     }
 
-    // 切換「中英對照」開關，並在目前開啟的經文視窗內即時更新英文經文顯示
+    // 同步切換目前經文視窗的朗讀語系與主畫面對應按鈕狀態
+    function applyOverlayTtsLang(targetLang) {
+        const st = window._ttsState;
+        if (!st || !st.activeKey || (targetLang !== 'zh' && targetLang !== 'en')) return;
+        const baseKey = st.baseKey || st.activeKey.replace(/-en$/, '');
+        const baseLabel = st.baseLabel || String(st.activeLabel || '').replace(/（英文）$/, '');
+        const nextKey = targetLang === 'en' ? `${baseKey}-en` : baseKey;
+        const nextLabel = targetLang === 'en' ? `${baseLabel}（英文）` : baseLabel;
+
+        if (Array.isArray(st.queue)) {
+            st.queue.forEach(q => {
+                if (!q) return;
+                q.label = targetLang === 'en' ? (q.enLabel || q.label) : (q.zhLabel || q.label);
+            });
+        }
+
+        if (st.activeKey !== nextKey) {
+            if (st.hasSpoken) {
+                setTtsBtnVisual(st.activeBtn, false, '', st.activeKey);
+            }
+            st.activeKey = nextKey;
+            st.activeBtn = resolveLiveTtsBtn(null, nextKey);
+        }
+        st.activeLang = targetLang;
+        st.activeLabel = nextLabel;
+        st.lastPreferredLang = targetLang;
+
+        const metaEl = document.getElementById('ttsOverlayMeta');
+        if (!st.hasSpoken) {
+            if (metaEl) metaEl.textContent = nextLabel;
+        } else if (st.isPaused && Array.isArray(st.queue) && st.queue[st.currentIdx]) {
+            const curItem = st.queue[st.currentIdx];
+            const pausedStatus = `已暫停：${curItem.label}`;
+            st.activeBtn = setTtsBtnVisual(st.activeBtn, true, pausedStatus, st.activeKey);
+            updateTtsOverlayProgress(pausedStatus, curItem.domId, false);
+        }
+    }
+
+    // 點擊循環切換「中文 -> 英文 -> 中英對照」，即時更新經文顯示並同步朗讀語系
     async function toggleMultiVersion() {
-        window._bilingualWebEnabled = !isBilingualWebOn();
+        const curMode = getOverlayLangMode();
+        const nextMode = curMode === 'zh' ? 'en' : (curMode === 'en' ? 'bilingual' : 'zh');
+        window._overlayLangMode = nextMode;
+        window._bilingualWebEnabled = (nextMode === 'bilingual');
         syncMultiVersionBtn();
-        syncBilingualShareBar();
+
+        const st = window._ttsState;
+        const targetLang = nextMode === 'zh'
+            ? 'zh'
+            : (nextMode === 'en' ? 'en' : ((st && st.originLang === 'en') ? 'en' : 'zh'));
+        const wasSpeaking = Boolean(st && st.activeKey && !st.isPaused);
+        const langChanged = Boolean(st && st.activeKey && st.activeLang !== targetLang);
+
+        if (wasSpeaking && langChanged) {
+            st.stepId++;
+            if (st.timerId) {
+                clearTimeout(st.timerId);
+                st.timerId = null;
+            }
+            st.utterance = null;
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+        }
+
         await updateActiveOverlayBilingualView();
+        if (st && st.activeKey) {
+            applyOverlayTtsLang(targetLang);
+        }
+        syncBilingualShareBar();
+
+        if (wasSpeaking && langChanged && st && st.activeKey && !st.isPaused && typeof st.speakAtFn === 'function') {
+            st.speakAtFn(st.currentIdx, false, false);
+        }
     }
 
     const _webLocalScriptPromise = null;
@@ -726,15 +939,24 @@
         }
     }
 
-    // 在不關閉經文視窗的前提下，依目前語系與中英對照開關即時切換純中文／純英文／中英對照
+    // 在不關閉經文視窗的前提下，依目前閱讀語言模式即時切換純中文／純英文／中英對照
     async function updateActiveOverlayBilingualView() {
         const st = window._ttsState;
         const contentEl = document.getElementById('ttsOverlayContent');
         if (!st || !st.activeKey || !contentEl || !Array.isArray(st.queue) || st.queue.length === 0) return;
 
-        const isEnMode = st.activeLang === 'en';
-        if (!isBilingualWebOn() && !isEnMode) {
+        const mode = getOverlayLangMode();
+        const showEnglishHeading = (mode === 'en' || mode === 'bilingual');
+        const updateHeadings = () => {
+            contentEl.querySelectorAll('.tts-passage-title').forEach(el => {
+                const h = showEnglishHeading ? el.getAttribute('data-en-heading') : el.getAttribute('data-zh-heading');
+                if (h) el.textContent = h;
+            });
+        };
+
+        if (mode === 'zh') {
             const anchor = captureOverlayScrollAnchor();
+            updateHeadings();
             contentEl.classList.remove('tts-en-only');
             contentEl.querySelectorAll('.bilingual-web-line').forEach(el => el.remove());
             contentEl.querySelectorAll('.tts-verse-item.has-web').forEach(el => el.classList.remove('has-web'));
@@ -747,7 +969,8 @@
         if (mySessionId !== window._ttsState.sessionId) return;
 
         const anchor = captureOverlayScrollAnchor();
-        contentEl.classList.toggle('tts-en-only', isEnMode && !isBilingualWebOn());
+        updateHeadings();
+        contentEl.classList.toggle('tts-en-only', mode === 'en');
         // 逐節檢查並補上尚未渲染的 WEB 英文經文節點
         st.queue.forEach(q => {
             if (!q || !q.isVerse || !q.webText || !q.domId) return;
@@ -882,7 +1105,7 @@
     function formatBilingualItemsShareText(items) {
         const groups = groupAndDedupBilingualItems(items);
         if (groups.length === 0) return '';
-        const isEnOnly = window._ttsState && window._ttsState.activeLang === 'en' && !isBilingualWebOn();
+        const isEnOnly = getOverlayLangMode() === 'en';
 
         const blocks = groups.map(g => {
             const zhRef = `${g.fullBook}${g.expr}`;
@@ -966,9 +1189,12 @@
     window._ttsState = {
         activeBtn: null,
         activeKey: '',
+        baseKey: '',
         activeLang: 'zh',
+        originLang: 'zh',
         lastPreferredLang: 'zh',
         activeLabel: '',
+        baseLabel: '',
         activeDateKey: '',
         activeStatus: '',
         isPaused: false,
@@ -1187,6 +1413,7 @@
         }
         contentEl.innerHTML = bodyHTML;
         syncMultiVersionBtn();
+        syncTtsSpeedBtn();
         syncTtsPauseBtnVisual();
         overlay.classList.add('open');
         if (bodyEl) bodyEl.scrollTop = 0;
@@ -1393,8 +1620,11 @@
             st.timerId = null;
         }
         st.utterance = null;
+        st.baseKey = '';
         st.activeLang = 'zh';
+        st.originLang = 'zh';
         st.activeLabel = '';
+        st.baseLabel = '';
         st.activeDateKey = '';
         st.isPaused = false;
         st.hasSpoken = false;
@@ -1555,18 +1785,27 @@
         // 點擊中文朗讀預設顯示純中文、點擊英文朗讀預設顯示純英文，並記住最近使用的朗讀語系
         if (autoPlay) {
             window._ttsState.lastPreferredLang = ttsLang;
+            window._overlayLangMode = isEnTts ? 'en' : 'zh';
             window._bilingualWebEnabled = false;
+            syncMultiVersionBtn();
+        } else {
+            window._bilingualWebEnabled = (getOverlayLangMode() === 'bilingual');
             syncMultiVersionBtn();
         }
 
+        const curViewMode = getOverlayLangMode();
+        const needWebInit = isEnTts || curViewMode === 'en' || curViewMode === 'bilingual';
         const dateKey = getActiveRenderedDateKey();
         const sessionId = ++window._ttsState.sessionId;
-        const needLoadBible = !LectionaryEngine._bibleIndex || (isEnTts && !window.WEB_BIBLE_DATA);
+        const needLoadBible = !LectionaryEngine._bibleIndex || (needWebInit && !window.WEB_BIBLE_DATA);
 
         window._ttsState.activeBtn = btn;
         window._ttsState.activeKey = btnKey;
+        window._ttsState.baseKey = btnKey.replace(/-en$/, '');
         window._ttsState.activeLang = ttsLang;
+        window._ttsState.originLang = ttsLang;
         window._ttsState.activeLabel = sectionLabel;
+        window._ttsState.baseLabel = sectionLabel.replace(/（英文）$/, '');
         window._ttsState.activeDateKey = dateKey;
         window._ttsState.isPaused = !autoPlay;
         window._ttsState.hasSpoken = autoPlay;
@@ -1602,9 +1841,9 @@
         let jumpTarget = null;
         try {
             await LectionaryEngine.ensureBibleLoaded();
-            if (isEnTts) {
+            if (needWebInit) {
                 const webData = await loadLocalWebBibleData();
-                if (!webData) throw new Error('WEB_LOAD_FAILED');
+                if (!webData && isEnTts) throw new Error('WEB_LOAD_FAILED');
             }
             if (sessionId !== window._ttsState.sessionId) return;
 
@@ -1644,11 +1883,12 @@
 
                 const passageId = `tts-node-${sessionId}-${++nodeSeq}`;
                 const zhHeading = u.expr ? `${u.book} ${u.expr}` : u.book;
-                const passageHeading = isEnTts
-                    ? (u.expr ? `${zhHeading} (${enBookLabel} ${u.expr})` : `${zhHeading} (${enBook})`)
-                    : zhHeading;
+											  
+                const enHeading = u.expr ? `${zhHeading} (${enBookLabel} ${u.expr})` : `${zhHeading} (${enBook})`;
+                const showEnHeadNow = (getOverlayLangMode() === 'en' || getOverlayLangMode() === 'bilingual');
+                const passageHeading = showEnHeadNow ? enHeading : zhHeading;
                 const firstChapIdx = queue.length;
-                htmlParts.push(`<div id="${passageId}" class="tts-passage-title" data-tts-idx="${firstChapIdx}">${escapeTtsHtml(passageHeading)}</div>`);
+                htmlParts.push(`<div id="${passageId}" class="tts-passage-title" data-tts-idx="${firstChapIdx}" data-zh-heading="${escapeTtsHtml(zhHeading)}" data-en-heading="${escapeTtsHtml(enHeading)}">${escapeTtsHtml(passageHeading)}</div>`);
 
                 let lastChap = null;
                 let matchedTarget = null;
@@ -1666,18 +1906,26 @@
                         const enChapCue = LectionaryEngine.SINGLE_CHAPTER_BOOKS.has(u.book)
                             ? spokenEnBook
                             : (enBook === 'Psalms' ? `Psalm ${v.chap}` : `${spokenEnBook}, Chapter ${v.chap}`);
+                        const zhChapLbl = `${u.book} ${v.chap}`;
+                        const enChapLbl = `${enBookLabel} ${v.chap}`;
                         queue.push({
                             text: chapCue,
                             enText: enChapCue,
-                            label: isEnTts ? `${enBookLabel} ${v.chap}` : `${u.book} ${v.chap}`,
+                            zhLabel: zhChapLbl,
+                            enLabel: enChapLbl,
+                            label: isEnTts ? enChapLbl : zhChapLbl,
                             domId: passageId
                         });
                         lastChap = v.chap;
                     } else if (v.chap !== lastChap) {
+                        const zhChapLbl = `${u.book} ${v.chap}`;
+                        const enChapLbl = `${enBookLabel} ${v.chap}`;
                         queue.push({
                             text: `第${v.chap}章`,
                             enText: enBook === 'Psalms' ? `Psalm ${v.chap}` : `Chapter ${v.chap}`,
-                            label: isEnTts ? `${enBookLabel} ${v.chap}` : `${u.book} ${v.chap}`,
+                            zhLabel: zhChapLbl,
+                            enLabel: enChapLbl,
+                            label: isEnTts ? enChapLbl : zhChapLbl,
                             domId: verseId
                         });
                         lastChap = v.chap;
@@ -1688,9 +1936,13 @@
                     const parsedVerseNum = (typeof v.verse === 'number' && !Number.isNaN(v.verse))
                         ? v.verse
                         : (vColonMatch ? Number(vColonMatch[1]) : (vTailMatch ? Number(vTailMatch[1]) : null));
+                    const zhVerseLbl = v.ref;
+                    const enVerseLbl = `${enBookLabel} ${v.chap}:${parsedVerseNum ?? ''}`;
                     queue.push({
                         text: v.text,
-                        label: isEnTts ? `${enBookLabel} ${v.chap}:${parsedVerseNum ?? ''}` : v.ref,
+                        zhLabel: zhVerseLbl,
+                        enLabel: enVerseLbl,
+                        label: isEnTts ? enVerseLbl : zhVerseLbl,
                         domId: verseId,
                         isVerse: true,
                         book: u.book,
@@ -1727,12 +1979,12 @@
             }
             jumpTarget = exactDivTarget || sameDivBookTarget || fallbackBookTarget;
 
-            // 若為英文朗讀模式或已開啟中英對照，預先載入 WEB 英文經文並附加至各節 HTML 內
-            if (isBilingualWebOn() || isEnTts) {
+            // 若為英文顯示／朗讀模式或已開啟中英對照，預先載入 WEB 英文經文並附加至各節 HTML 內
+            if (isBilingualWebOn() || getOverlayLangMode() === 'en' || isEnTts) {
                 await ensureQueueWebVerses(sessionId, queue);
                 if (sessionId !== window._ttsState.sessionId) return;
 
-                if (isBilingualWebOn() || isEnTts) {
+                if (isBilingualWebOn() || getOverlayLangMode() === 'en') {
                     queue.forEach(q => {
                         if (!q || !q.isVerse || !q.webText || !q.domId) return;
                         for (let idx = htmlParts.length - 1; idx >= 0; idx--) {
@@ -1787,7 +2039,7 @@
 
         const contentEl = document.getElementById('ttsOverlayContent');
         if (contentEl) {
-            contentEl.classList.toggle('tts-en-only', isEnTts && !isBilingualWebOn());
+            contentEl.classList.toggle('tts-en-only', getOverlayLangMode() === 'en');
             contentEl.innerHTML = htmlParts.join('');
         }
 
@@ -1811,13 +2063,18 @@
         // 依佇列索引依序發聲朗讀，並在每句結束後自動推進至下一句
         const speakAt = (targetIdx, instantScroll = false, delayFirst = false) => {
             if (sessionId !== window._ttsState.sessionId || window._ttsState.isPaused) return;
+            const curKey = window._ttsState.activeKey || btnKey;
+            const curIsEn = window._ttsState.activeLang === 'en';
             if (targetIdx >= queue.length) {
-                clearTtsSectionProgress(dateKey, btnKey);
-                setTtsBtnVisual(window._ttsState.activeBtn, false, '', btnKey);
+                clearTtsSectionProgress(dateKey, curKey);
+                setTtsBtnVisual(window._ttsState.activeBtn, false, '', curKey);
                 window._ttsState.activeBtn = null;
                 window._ttsState.activeKey = '';
+                window._ttsState.baseKey = '';
                 window._ttsState.activeLang = 'zh';
+                window._ttsState.originLang = 'zh';
                 window._ttsState.activeLabel = '';
+                window._ttsState.baseLabel = '';
                 window._ttsState.activeDateKey = '';
                 window._ttsState.isPaused = false;
                 window._ttsState.hasSpoken = false;
@@ -1831,10 +2088,10 @@
             }
 
             const item = queue[targetIdx];
-            const rawSpoken = isEnTts
+            const rawSpoken = curIsEn
                 ? (item.isVerse ? item.webText : (item.enText || item.text))
                 : item.text;
-            const spokenText = isEnTts
+            const spokenText = curIsEn
                 ? String(rawSpoken || '')
                     .replace(/"\s*\(Elohim\)\.?/g, '')
                     .replace(/",\s*means\s+[^.]+\.(?:\s*It is often used as an interjection\.)?/g, '')
@@ -1850,8 +2107,8 @@
             window._ttsState.hasSpoken = true;
             window._ttsState.currentIdx = targetIdx;
             const myStepId = ++window._ttsState.stepId;
-            saveTtsSectionProgress(dateKey, btnKey, targetIdx, item.label);
-            window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
+            saveTtsSectionProgress(dateKey, curKey, targetIdx, item.label);
+            window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, curKey);
             updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, true, instantScroll);
             syncBilingualShareBar();
 
@@ -1859,21 +2116,23 @@
                 if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
                 window._ttsState.timerId = null;
                 const utter = new SpeechSynthesisUtterance(spokenText);
-                if (isEnTts) {
+                const speechRate = getCurrentTtsRate();
+                if (curIsEn) {
                     const enVoice = pickEnVoice();
                     utter.lang = enVoice ? enVoice.lang : 'en-US';
                     if (enVoice) utter.voice = enVoice;
-                    utter.rate = 0.96;
+                    utter.rate = speechRate;
                 } else {
                     const zhVoice = pickZhVoice();
                     utter.lang = zhVoice ? zhVoice.lang : 'zh-TW';
                     if (zhVoice) utter.voice = zhVoice;
-                    utter.rate = 1.0;
+                    utter.rate = speechRate;
                 }
 
                 utter.onstart = () => {
                     if (sessionId !== window._ttsState.sessionId || myStepId !== window._ttsState.stepId || window._ttsState.isPaused) return;
-                    window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, btnKey);
+                    const liveKey = window._ttsState.activeKey || curKey;
+                    window._ttsState.activeBtn = setTtsBtnVisual(window._ttsState.activeBtn, true, `朗讀中：${item.label}`, liveKey);
                     updateTtsOverlayProgress(`朗讀中：${item.label}`, item.domId, false);
                 };
                 utter.onend = () => {
@@ -2108,7 +2367,7 @@
             return;
         }
 
-        if (isBilingualWebOn()) {
+        if (isBilingualWebOn() || getOverlayLangMode() === 'en') {
             if (window._bilingualLoadPromise) {
                 try { await window._bilingualLoadPromise; } catch (e) {}
             } else if (targetItems.some(it => it && it.isVerse && !it._webLoaded)) {
@@ -2221,7 +2480,10 @@
 
             const dataListEl = anchorEl.closest('.data-list');
             const titleEl = dataListEl ? dataListEl.previousElementSibling : null;
-            const prefLang = (window._ttsState && window._ttsState.lastPreferredLang === 'en') ? 'en' : 'zh';
+            const curMode = getOverlayLangMode();
+            const prefLang = curMode === 'en'
+                ? 'en'
+                : (curMode === 'zh' ? 'zh' : ((window._ttsState && window._ttsState.lastPreferredLang === 'en') ? 'en' : 'zh'));
             const sectionBtn = titleEl
                 ? (titleEl.querySelector(`.tts-btn[data-tts-lang="${prefLang}"]`) || titleEl.querySelector('.tts-btn'))
                 : null;
@@ -2555,6 +2817,8 @@
 
     // 頁面初始化：預設載入今日經課，並於背景非同步載入傳統聖詩、現代詩歌與路德金句試算表
     window.onload = function() {
+        loadTtsSpeedPref();
+        syncTtsSpeedBtn();
         syncMultiVersionBtn();
         const todayObj = new Date();
         const todayStr = getLocalDateString(todayObj);
@@ -2582,20 +2846,88 @@
         }
     }
 
+    // 解析手動輸入的各種年月日格式（支援 YYYY-MM-DD、YYYY/M/D、YYYY.M.D、YYYYMMDD），回傳標準 YYYY-MM-DD 或 null
+    function parseManualDateInput(rawStr) {
+        const s = String(rawStr || '').trim();
+        if (!s) return null;
+        let y, m, d;
+        const sepMatch = s.match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/);
+        const compactMatch = !sepMatch ? s.match(/^(\d{4})(\d{2})(\d{2})$/) : null;
+        if (sepMatch) {
+            y = Number(sepMatch[1]);
+            m = Number(sepMatch[2]);
+            d = Number(sepMatch[3]);
+        } else if (compactMatch) {
+            y = Number(compactMatch[1]);
+            m = Number(compactMatch[2]);
+            d = Number(compactMatch[3]);
+        } else {
+            return null;
+        }
+        if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+        const dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+        return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    // 點擊右側小日曆圖示時喚醒原生日期選擇器
+    function openNativeDatePicker() {
+        const picker = document.getElementById('datePickerNative');
+        const textEl = document.getElementById('dateInput');
+        if (!picker) return;
+        const parsed = parseManualDateInput(textEl ? textEl.value : '');
+        if (parsed) picker.value = parsed;
+        if (typeof picker.showPicker === 'function') {
+            try { picker.showPicker(); return; } catch (e) {}
+        }
+        picker.style.pointerEvents = 'auto';
+        picker.focus();
+        picker.click();
+        setTimeout(() => { picker.style.pointerEvents = 'none'; }, 300);
+    }
+
+    // 從原生小日曆選完日期後，同步回文字框並立即查詢
+    function syncFromNativePicker(val) {
+        if (!val) return;
+        document.getElementById('dateInput').value = val;
+        document.getElementById('keywordInput').value = '';
+        handleSearch();
+    }
+
     // 處理「查詢」按鈕點擊，依使用者輸入分流至日期查詢或節日關鍵字搜尋
     function handleSearch() {
         stopSectionTts();
-        const dateVal = document.getElementById('dateInput').value;
+        const dateInputEl = document.getElementById('dateInput');
+        const rawDateVal = dateInputEl.value.trim();
         const keywordVal = document.getElementById('keywordInput').value.trim();
 
-        if (!dateVal && !keywordVal) return;
+        if (!rawDateVal && !keywordVal) return;
 
-        document.getElementById('resultContent').innerHTML = "<p>搜尋中...</p>";
-        document.getElementById('seasonMeaningHeader').innerHTML = ""; 
+        if (rawDateVal) {
+            const normalizedDate = parseManualDateInput(rawDateVal);
+            if (!normalizedDate) {
+                const alertBox = document.getElementById('alertBox');
+                if (alertBox) {
+                    alertBox.style.display = 'block';
+                    alertBox.innerHTML = '日期格式不正確，請輸入有效的年月日（例如 <strong>2026-12-16</strong>、<strong>2026/12/16</strong> 或 <strong>20261216</strong>）。';
+                    alertBox.style.backgroundColor = '#fee2e2';
+                    alertBox.style.color = '#b91c1c';
+                    alertBox.style.border = '1px solid #fecaca';
+                }
+                return;
+            }
+            dateInputEl.value = normalizedDate;
+            const picker = document.getElementById('datePickerNative');
+            if (picker) picker.value = normalizedDate;
 
-        if (dateVal) {
-            findClosestData(dateVal);
+            document.getElementById('resultContent').innerHTML = "<p>搜尋中...</p>";
+            document.getElementById('seasonMeaningHeader').innerHTML = "";
+
+					  
+            findClosestData(normalizedDate);
         } else if (keywordVal) {
+            document.getElementById('resultContent').innerHTML = "<p>搜尋中...</p>";
+            document.getElementById('seasonMeaningHeader').innerHTML = "";
             searchByKeyword(keywordVal);
         }
     }

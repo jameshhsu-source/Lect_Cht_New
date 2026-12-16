@@ -68,8 +68,8 @@ class BibleVocabManager {
             const gidMatch = url.match(/[#&?]gid=(\d+)/);
             const gidParam = gidMatch ? `&gid=${gidMatch[1]}` : "";
             return {
-                type: "gviz",
-                url: `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json${gidParam}`
+                type: "csv",
+                url: `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv${gidParam}`
             };
         }
 

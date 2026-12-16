@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta property="og:title" content="聖經英文學習｜三代經課" />
     <meta property="og:description" content="結合中英聖經整章閱讀、四級難度單字庫與單字測驗的聖經英文自習工具。" />
     <meta property="og:type" content="website" />
@@ -233,39 +233,74 @@
         /* 聖經閱讀頂部單行整合控制列（書卷＋章數＋朗讀／標示／雙欄） */
         .reader-bar {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 5px;
         }
         .reader-selects {
             display: flex;
             align-items: center;
-            gap: 6px;
-            flex: 1;
-            min-width: 230px;
+            gap: 3px;
+            flex: 1 1 auto;
+            min-width: 0;
         }
         .reader-selects select {
-            padding: 5px 8px;
+            padding: 4px 4px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
-            font-size: 0.87rem;
+            font-size: 0.83rem;
             background-color: rgba(255, 255, 255, 0.92);
             color: #1e293b;
             line-height: 1.3;
         }
         #bookSelect {
-            flex: 2;
+            flex: 0 1 252px;
+            width: 252px;
             min-width: 0;
         }
         #chapterSelect {
-            flex: 0 0 88px;
+            flex: 0 0 73px;
+            width: 77px;
+            padding-left: 4px;
+            padding-right: 2px;
+        }
+        .top-chap-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 27px;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: #475569;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .top-chap-arrow:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .top-chap-arrow:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+        .top-chap-arrow svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+            flex-shrink: 0;
         }
         .reader-tool-btns {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
         }
         .pill-btn {
             display: inline-flex;
@@ -273,7 +308,7 @@
             gap: 3px;
             font-size: 0.76rem;
             font-weight: 500;
-            padding: 3px 9px;
+            padding: 3px 8px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
             background-color: rgba(255, 255, 255, 0.92);
@@ -292,6 +327,23 @@
             border-color: #94a3b8;
             color: #0f172a;
             font-weight: 600;
+        }
+        #chapterTtsBtn svg {
+            width: 13px;
+            height: 13px;
+            fill: currentColor;
+            display: block;
+            flex-shrink: 0;
+        }
+        .speed-icon-btn {
+            padding: 3px 7px;
+            justify-content: center;
+        }
+        .speed-icon-btn svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+            flex-shrink: 0;
         }
         .chapter-nav-bar {
             display: flex;
@@ -735,7 +787,7 @@
                 box-shadow: none;
             }
             .pinned-header {
-                padding: 8px 12px 7px;
+                padding: calc(env(safe-area-inset-top, 0px) + 18px) 12px 7px;
             }
             .scroll-content {
                 padding: 8px 12px 22px;
@@ -766,8 +818,18 @@
             .pill-short {
                 display: inline;
             }
+            .reader-bar {
+                flex-wrap: wrap;
+            }
             .reader-selects {
                 flex: 1 1 100%;
+            }
+            #bookSelect {
+                flex: 1 1 auto;
+                width: auto;
+            }
+            .reader-tool-btns {
+                flex-wrap: wrap;
             }
             .verse-card {
                 padding: 8px 10px;
@@ -829,10 +891,13 @@
             <div class="reader-bar">
                 <div class="reader-selects">
                     <select id="bookSelect" title="選擇聖經書卷" onchange="onBookChange()"></select>
+                    <button type="button" id="topPrevChapBtn" class="top-chap-arrow" title="上一章" aria-label="上一章" onclick="stepChapter(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
                     <select id="chapterSelect" title="選擇章數" onchange="onChapterChange()"></select>
+                    <button type="button" id="topNextChapBtn" class="top-chap-arrow" title="下一章" aria-label="下一章" onclick="stepChapter(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
                 </div>
                 <div class="reader-tool-btns">
-                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleChapterEnglishTts()">🔊 朗讀本章</button>
+                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleChapterEnglishTts()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>朗讀本章</span></button>
+                    <button type="button" id="readerSpeedBtn" class="pill-btn speed-icon-btn" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）" aria-label="朗讀語速：中"></button>
                     <button type="button" id="highlightToggleBtn" class="pill-btn active" aria-pressed="true" onclick="toggleWordHighlight()">單字標示</button>
                     <button type="button" id="layoutToggleBtn" class="pill-btn" onclick="toggleReaderLayout()">雙欄整章</button>
                 </div>
@@ -928,9 +993,18 @@
 
     const BOOK_ZH_TO_INDEX = new Map(BIBLE_BOOKS.map((b, idx) => [b[0], idx + 1]));
     const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    const STOP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
 
     const STORAGE_KEY_LEVELS = "lect_bible_en_levels_v1";
     const STORAGE_KEY_READER_POS = "lect_bible_en_pos_v1";
+    const STORAGE_KEY_TTS_SPEED = "lect_tts_speed_idx_v1";
+    const TTS_SPEED_STEPS = [
+        { rate: 0.70, label: "緩慢", nx: "6.44", ny: "15.75", ax: "4.40", ay: "14.93" },
+        { rate: 0.85, label: "慢",   nx: "8.64", ny: "13.03", ax: "7.41", ay: "11.20" },
+        { rate: 1.00, label: "中",   nx: "12.00", ny: "12.00", ax: "12.00", ay: "9.80" },
+        { rate: 1.15, label: "快",   nx: "15.36", ny: "13.03", ax: "16.59", ay: "11.20" },
+        { rate: 1.30, label: "特快", nx: "17.56", ny: "15.75", ax: "19.60", ay: "14.93" }
+    ];
     const VOCAB_PAGE_SIZE = 60;
 
     // 頁面核心執行狀態
@@ -951,8 +1025,12 @@
         vocabRenderLimit: VOCAB_PAGE_SIZE,
         currentQuiz: null,
         lastQuizWordKey: "",
+        ttsSpeedIdx: 2,
         chapterTtsActive: false,
-        chapterTtsSession: 0
+        chapterTtsSession: 0,
+        chapterTtsStep: 0,
+        chapterTtsIdx: 0,
+        chapterSpeakFn: null
     };
 
     // 轉義 HTML 特殊字元
@@ -1449,10 +1527,16 @@
 
         // 更新上下章按鈕可用狀態
         const curPos = state.chapterKeys.findIndex(([b, c]) => b === state.bookIdx && c === state.chapterStr);
+        const isFirstChap = curPos <= 0;
+        const isLastChap = curPos === -1 || curPos >= state.chapterKeys.length - 1;
         const prevBtn = document.getElementById("prevChapBtn");
         const nextBtn = document.getElementById("nextChapBtn");
-        if (prevBtn) prevBtn.disabled = curPos <= 0;
-        if (nextBtn) nextBtn.disabled = curPos === -1 || curPos >= state.chapterKeys.length - 1;
+        const topPrevBtn = document.getElementById("topPrevChapBtn");
+        const topNextBtn = document.getElementById("topNextChapBtn");
+        if (prevBtn) prevBtn.disabled = isFirstChap;
+        if (nextBtn) nextBtn.disabled = isLastChap;
+        if (topPrevBtn) topPrevBtn.disabled = isFirstChap;
+        if (topNextBtn) topNextBtn.disabled = isLastChap;
 
         if (highlightVerseNum) {
             const targetEl = document.getElementById(`read-verse-${highlightVerseNum}`);
@@ -1508,6 +1592,53 @@
         return enVoices.slice().sort((a, b) => score(b) - score(a))[0];
     }
 
+    // 讀取、切換與渲染五段純圖示朗讀語速（與三代經課首頁共用記憶設定）
+    function loadSavedSpeedPref() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_TTS_SPEED);
+            if (raw !== null) {
+                const idx = Number(raw);
+                if (Number.isInteger(idx) && idx >= 0 && idx < TTS_SPEED_STEPS.length) {
+                    state.ttsSpeedIdx = idx;
+                }
+            }
+        } catch (_) {}
+    }
+
+    function getCurrentTtsRate() {
+        const step = TTS_SPEED_STEPS[state.ttsSpeedIdx] || TTS_SPEED_STEPS[2];
+        return step.rate;
+    }
+
+    function buildSpeedGaugeSvg(step) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" stroke-width="1.65" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 ${step.ax} ${step.ay}" stroke-width="1.8"/><line x1="12" y1="18" x2="${step.nx}" y2="${step.ny}" stroke-width="1.8"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+    }
+
+    function syncSpeedBtn() {
+        const btn = document.getElementById("readerSpeedBtn");
+        if (!btn) return;
+        const step = TTS_SPEED_STEPS[state.ttsSpeedIdx] || TTS_SPEED_STEPS[2];
+        btn.innerHTML = buildSpeedGaugeSvg(step);
+        btn.title = `朗讀語速：${step.label}（點擊切換）`;
+        btn.setAttribute("aria-label", `朗讀語速：${step.label}`);
+    }
+
+    function cycleTtsSpeed() {
+        state.ttsSpeedIdx = (state.ttsSpeedIdx + 1) % TTS_SPEED_STEPS.length;
+        try {
+            localStorage.setItem(STORAGE_KEY_TTS_SPEED, String(state.ttsSpeedIdx));
+        } catch (_) {}
+        syncSpeedBtn();
+
+        if (state.chapterTtsActive && typeof state.chapterSpeakFn === "function") {
+            state.chapterTtsStep++;
+            if ("speechSynthesis" in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+            state.chapterSpeakFn(state.chapterTtsIdx);
+        }
+    }
+
     // 朗讀單一英文單字或例句
     function speakEnglishText(text) {
         if (!("speechSynthesis" in window) || !text) return;
@@ -1518,7 +1649,7 @@
             const voice = pickEnglishVoice();
             utter.lang = voice ? voice.lang : "en-US";
             if (voice) utter.voice = voice;
-            utter.rate = 0.95;
+            utter.rate = getCurrentTtsRate();
             window.speechSynthesis.speak(utter);
         } catch (_) {}
     }
@@ -1541,14 +1672,16 @@
     // 整章英文連續語音朗讀與停止控制
     function stopChapterEnglishTts() {
         state.chapterTtsSession++;
+        state.chapterTtsStep++;
         state.chapterTtsActive = false;
+        state.chapterSpeakFn = null;
         if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
         }
         const btn = document.getElementById("chapterTtsBtn");
         if (btn) {
             btn.classList.remove("active");
-            btn.textContent = "🔊 朗讀本章";
+            btn.innerHTML = `${SPEAKER_SVG}<span>朗讀本章</span>`;
         }
         document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
     }
@@ -1568,7 +1701,7 @@
         const btn = document.getElementById("chapterTtsBtn");
         if (btn) {
             btn.classList.add("active");
-            btn.textContent = "⏹ 停止朗讀";
+            btn.innerHTML = `${STOP_SVG}<span>停止朗讀</span>`;
         }
 
         const speakIdx = (idx) => {
@@ -1577,28 +1710,36 @@
                 stopChapterEnglishTts();
                 return;
             }
+            const curText = String(verses[idx] || "").trim();
+            if (!curText) {
+                speakIdx(idx + 1);
+                return;
+            }
+            state.chapterTtsIdx = idx;
+            const myStep = ++state.chapterTtsStep;
             document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
             const vEl = document.getElementById(`read-verse-${idx + 1}`);
             if (vEl && vEl.classList.contains("verse-card")) {
                 vEl.classList.add("speaking");
                 vEl.scrollIntoView({ behavior: "smooth", block: "center" });
             }
-            const utter = new SpeechSynthesisUtterance(verses[idx]);
+            const utter = new SpeechSynthesisUtterance(curText);
             const voice = pickEnglishVoice();
             utter.lang = voice ? voice.lang : "en-US";
             if (voice) utter.voice = voice;
-            utter.rate = 0.96;
+            utter.rate = getCurrentTtsRate();
             utter.onend = () => {
-                if (mySession === state.chapterTtsSession && state.chapterTtsActive) {
+                if (mySession === state.chapterTtsSession && myStep === state.chapterTtsStep && state.chapterTtsActive) {
                     speakIdx(idx + 1);
                 }
             };
             utter.onerror = () => {
-                if (mySession === state.chapterTtsSession) stopChapterEnglishTts();
+                if (mySession === state.chapterTtsSession && myStep === state.chapterTtsStep) stopChapterEnglishTts();
             };
             window.speechSynthesis.speak(utter);
         };
 
+        state.chapterSpeakFn = speakIdx;
         speakIdx(0);
     }
 
@@ -1885,6 +2026,8 @@
     // 頁面啟動流程：套用節期淡色背景、載入單字庫與站內中英聖經資料
     window.onload = async function() {
         applyTodaySeasonBackground();
+        loadSavedSpeedPref();
+        syncSpeedBtn();
         loadSavedLevelPrefs();
         loadSavedReaderPos();
         renderLevelPills();
