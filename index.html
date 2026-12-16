@@ -1687,7 +1687,7 @@
         return zhVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
     }
 
-    // 從瀏覽器可用語音清單中依權重評分挑選自然清晰的英文語音
+	// 從瀏覽器可用語音清單中依權重評分挑選自然清晰的英文語音
     function pickEnVoice() {
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
@@ -1702,6 +1702,7 @@
             else if (/^en[-_]GB/i.test(lang)) s += 35;
             if (/Natural|Neural/i.test(name)) s += 40;
             if (/Online|Premium|Enhanced|Google|Siri/i.test(name)) s += 20;
+            if (/Zira|Aria|Jenny|Michelle|Susan|Linda|Hazel|Sonia|Libby|Natasha/i.test(name)) s += 15;
             return s;
         };
 
