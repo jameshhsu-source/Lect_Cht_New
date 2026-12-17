@@ -134,8 +134,48 @@ class LectionaryEngine {
         "腓立比書": "腓", "歌羅西書": "西", "帖撒羅尼迦前書": "帖前", "帖撒羅尼迦後書": "帖後",
         "提摩太前書": "提前", "提摩太後書": "提後", "提多書": "多", "腓利門書": "門",
         "希伯來書": "來", "雅各書": "雅", "彼得前書": "彼前", "彼得後書": "彼後",
-        "約翰一書": "約一", "約翰二書": "約二", "約翰三書": "約三", "猶大書": "猶", "啟示錄": "啟"
+        "約翰一書": "約一", "約翰二書": "約二", "約翰三書": "約三", "猶大書": "猶", "啟示錄": "啟",
+        "所羅門智訓": "智", "所羅門智慧書": "智", "便西拉智訓": "德", "巴錄書": "巴",
+        "多比傳": "多比", "猶滴傳": "猶滴", "馬加比一書": "加一", "馬加比二書": "加二"
     };
+
+    static APOCRYPHA_BOOK_SET = new Set([
+        "所羅門智訓", "所羅門智慧書", "便西拉智訓", "巴錄書",
+        "多比傳", "猶滴傳", "馬加比一書", "馬加比二書"
+    ]);
+
+    static _apocryphaLoadPromise = null;
+
+    // 按需動態載入站內次經資料檔 apocrypha_bible.js
+    static ensureApocryphaLoaded() {
+        if (typeof window !== "undefined" && window.APOCRYPHA_BIBLE_DATA && typeof window.APOCRYPHA_BIBLE_DATA === "object") {
+            return Promise.resolve(window.APOCRYPHA_BIBLE_DATA);
+        }
+        if (this._apocryphaLoadPromise) return this._apocryphaLoadPromise;
+        if (typeof document === "undefined") return Promise.resolve(null);
+
+        this._apocryphaLoadPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "apocrypha_bible.js";
+            script.async = true;
+            script.onload = () => {
+                if (window.APOCRYPHA_BIBLE_DATA && typeof window.APOCRYPHA_BIBLE_DATA === "object") {
+                    resolve(window.APOCRYPHA_BIBLE_DATA);
+                } else {
+                    this._apocryphaLoadPromise = null;
+                    reject(new Error("apocrypha_bible.js 未定義 APOCRYPHA_BIBLE_DATA"));
+                }
+            };
+            script.onerror = () => {
+                this._apocryphaLoadPromise = null;
+                if (script.parentNode) script.parentNode.removeChild(script);
+                reject(new Error("無法載入 apocrypha_bible.js"));
+            };
+            document.head.appendChild(script);
+        });
+
+        return this._apocryphaLoadPromise;
+    }
 
     // 聖經中僅有單一章的書卷集合（解析不帶章號的數字時直接視為第 1 章的節次）
     static SINGLE_CHAPTER_BOOKS = new Set(["俄巴底亞書", "腓利門書", "約翰二書", "約翰三書", "猶大書"]);
@@ -515,13 +555,69 @@ class LectionaryEngine {
 
     // 依書卷名稱與章節表達式，從站內索引取出不重複且按順序排列的和合本經文陣列
     static async getScriptureContent(book, expr) {
+        const segments = this.parseScriptureSegments(book, expr);
+        if (!segments || segments.length === 0) return [];
+
+        if (this.APOCRYPHA_BOOK_SET.has(book)) {
+            const apoData = await this.ensureApocryphaLoaded();
+            const zhRoot = apoData && apoData.zh ? apoData.zh : {};
+            const apoBookData = zhRoot[book] || (book === "所羅門智慧書" ? zhRoot["所羅門智訓"] : null);
+            if (!apoBookData) return [];
+
+            const verses = [];
+            const seenKey = new Set();
+            let prevSeq = null;
+            let seqCounter = 0;
+
+            segments.forEach(seg => {
+                const chapObj = apoBookData[String(seg.chap)];
+                if (!chapObj) return;
+
+                const allVerseNums = Object.keys(chapObj)
+                    .map(k => parseInt(k, 10))
+                    .filter(n => !Number.isNaN(n))
+                    .sort((a, b) => a - b);
+
+                if (allVerseNums.length === 0) return;
+
+                const minV = seg.all ? allVerseNums[0] : seg.start;
+                const maxV = (seg.all || seg.end === Infinity) ? allVerseNums[allVerseNums.length - 1] : seg.end;
+                const picked = allVerseNums.filter(v => v >= minV && v <= maxV);
+
+                picked.forEach(vNum => {
+                    const txt = chapObj[String(vNum)];
+                    if (typeof txt !== "string" || !txt.trim()) return;
+                    const vKey = `${seg.chap}:${vNum}`;
+                    if (seenKey.has(vKey)) return;
+                    seenKey.add(vKey);
+
+                    const seq = ++seqCounter;
+                    const hasGapBefore = prevSeq !== null && seq !== prevSeq + 1;
+                    prevSeq = seq;
+
+                    const cleanTxt = txt.replace(/\s+/g, " ").trim();
+                    const ref = `${book} ${seg.chap}:${vNum}`;
+                    verses.push({
+                        chap: String(seg.chap),
+                        num: vNum,
+                        ref,
+                        text: cleanTxt,
+                        raw: `${ref} ${cleanTxt}`,
+                        hasGapBefore
+                    });
+                });
+            });
+
+            return verses;
+        }
+
         const index = await this.ensureBibleLoaded();
         const abbr = this.FHL_BOOK_MAP[book] || book;
         const bookData = index[abbr];
         if (!bookData) return [];
 
-        const segments = this.parseScriptureSegments(book, expr);
-        if (!segments || segments.length === 0) return [];
+																 
+														  
 
         const verses = [];
         const seenSeq = new Set();
@@ -596,12 +692,12 @@ class LectionaryEngine {
             if (platform === "sigao") {
                 const chapMatch = expr.match(/^(\d+)/);
                 const chap = chapMatch ? chapMatch[1] : "1";
-                const url = `https://www.ccreadbible.org/chinesebible/sigao/${code}_bible_Ch_${chap}_.html`;
-                return this.wrapScriptureAnchor(
-                    url,
-                    `${book}${spaceAfterBook}${expr}`,
-                    ` <span style="font-size: 0.85em; color: #64748b;">(次經)</span>`
-                ) + trailingSuffix;
+                const internalHref = `#apocrypha-${encodeURIComponent(code || book)}-${chap}`;
+                return `<a href="${internalHref}" data-apocrypha-sigao="1" style="color: inherit; text-decoration: none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='inherit'">${book}${spaceAfterBook}${expr}</a> <span style="font-size: 0.85em; color: #64748b;">(次經)</span>${trailingSuffix}`;
+						
+													  
+																													
+								   
             }
 
             if (platform === "wdb") {

@@ -634,7 +634,17 @@
         "彼前", "彼後", "約一", "約二", "約三",
         "猶", "啟"
     ];
-    const _webBookMap = new Map(_webBookOrder.map((zh, i) => [zh, { index: i + 1, en: _webBookEnNames[i] }]));
+    const _webBookMap = new Map([
+        ..._webBookOrder.map((zh, i) => [zh, { index: i + 1, en: _webBookEnNames[i] }]),
+        ["所羅門智訓", { index: "apo_wis", en: "Wisdom" }],
+        ["所羅門智慧書", { index: "apo_wis", en: "Wisdom" }],
+        ["便西拉智訓", { index: "apo_sir", en: "Sirach" }],
+        ["巴錄書", { index: "apo_bar", en: "Baruch" }],
+        ["多比傳", { index: "apo_tob", en: "Tobit" }],
+        ["猶滴傳", { index: "apo_jdt", en: "Judith" }],
+        ["馬加比一書", { index: "apo_1ma", en: "1 Maccabees" }],
+        ["馬加比二書", { index: "apo_2ma", en: "2 Maccabees" }]
+    ]);
     const _cuvAbbrevToFullMap = new Map(_webBookAbbrevs.map((ab, i) => [ab, _webBookOrder[i]]));
     window._bilingualSelectedSet = new Set();
     window._bilingualLastClickedIdx = null;
@@ -836,8 +846,15 @@
         const key = `${info.index}:${chapNum}`;
         if (_webVerseCache.has(key)) return _webVerseCache.get(key);
 
-        const data = await loadLocalWebBibleData();
-        const bookData = data ? (data[bookZh] || data[info.en] || data[String(info.index)]) : null;
+        let bookData = null;
+        if (typeof LectionaryEngine !== "undefined" && LectionaryEngine.APOCRYPHA_BOOK_SET && LectionaryEngine.APOCRYPHA_BOOK_SET.has(bookZh)) {
+            const apoData = await LectionaryEngine.ensureApocryphaLoaded().catch(() => null);
+            const enRoot = apoData && apoData.en ? apoData.en : null;
+            bookData = enRoot ? (enRoot[bookZh] || (bookZh === "所羅門智慧書" ? enRoot["所羅門智訓"] : null)) : null;
+        } else {
+            const data = await loadLocalWebBibleData();
+            bookData = data ? (data[bookZh] || data[info.en] || data[String(info.index)]) : null;
+        }
         const rawChap = bookData ? (bookData[String(chapNum)] || bookData[Number(chapNum)]) : null;
         if (!rawChap) return null;
 
@@ -1123,7 +1140,8 @@
             if (isEnOnly && enTexts.length > 0) {
                 return `${enTexts.join(' ')}(${enRef} WEB)`;
             }
-            const zhLine = `${zhText}(${zhRef} 和合本)`;
+            const zhVerLabel = (typeof LectionaryEngine !== "undefined" && LectionaryEngine.APOCRYPHA_BOOK_SET && LectionaryEngine.APOCRYPHA_BOOK_SET.has(g.fullBook)) ? "思高本" : "和合本";
+            const zhLine = `${zhText}(${zhRef} ${zhVerLabel})`;
             if (enTexts.length > 0) {
                 return `${zhLine}\n${enTexts.join(' ')}(${enRef} WEB)`;
             }
@@ -1796,9 +1814,10 @@
 
         const curViewMode = getOverlayLangMode();
         const needWebInit = isEnTts || curViewMode === 'en' || curViewMode === 'bilingual';
+        const hasApocryphaUnit = units.some(u => u.type === 'ref' && LectionaryEngine.APOCRYPHA_BOOK_SET && LectionaryEngine.APOCRYPHA_BOOK_SET.has(u.book));
         const dateKey = getActiveRenderedDateKey();
         const sessionId = ++window._ttsState.sessionId;
-        const needLoadBible = !LectionaryEngine._bibleIndex || (needWebInit && !window.WEB_BIBLE_DATA);
+        const needLoadBible = !LectionaryEngine._bibleIndex || (needWebInit && !window.WEB_BIBLE_DATA) || (hasApocryphaUnit && !window.APOCRYPHA_BIBLE_DATA);
 
         window._ttsState.activeBtn = btn;
         window._ttsState.activeKey = btnKey;
@@ -1842,6 +1861,9 @@
         let jumpTarget = null;
         try {
             await LectionaryEngine.ensureBibleLoaded();
+            if (hasApocryphaUnit) {
+                await LectionaryEngine.ensureApocryphaLoaded();
+            }
             if (needWebInit) {
                 const webData = await loadLocalWebBibleData();
                 if (!webData && isEnTts) throw new Error('WEB_LOAD_FAILED');
@@ -2412,18 +2434,18 @@
     function resolveClickedScriptureRefs(anchorEl) {
         if (!anchorEl || typeof LectionaryEngine === 'undefined' || !LectionaryEngine.extractScriptureRefs) return [];
         const rawHref = (anchorEl.getAttribute('href') || '').trim();
-		  
-        if (!rawHref || rawHref.startsWith('#') || !/bible\.fhl\.net/i.test(rawHref) || /sigao/i.test(rawHref)) {
+        const isInternalApocrypha = anchorEl.getAttribute('data-apocrypha-sigao') === '1';
+        if (!isInternalApocrypha && (!rawHref || rawHref.startsWith('#') || !/bible\.fhl\.net/i.test(rawHref) || /sigao/i.test(rawHref))) {
             return [];
         }
 
         const linkText = (anchorEl.textContent || '').trim();
-        if (!linkText || linkText.includes('次經')) return [];
+        if (!linkText) return [];
 
-        const nextNode = anchorEl.nextSibling;
-        if (nextNode && nextNode.nodeType === 3 && /^\s*[（(]?次經/.test(nextNode.nodeValue || '')) {
-            return [];
-        }
+											  
+																										
+					  
+		 
 
         let refs = LectionaryEngine.extractScriptureRefs(linkText);
         // 若點擊的是同一書卷後段省略書名之純數字連結（如「8-13」），往前找同列前一個帶書卷名的連結補齊書卷與章號
@@ -2459,7 +2481,7 @@
         }
 
         if (!refs || refs.length === 0) return [];
-        const allCanonical = refs.every(r => r && CUV_CANONICAL_BOOKS.has(r.book));
+        const allCanonical = refs.every(r => r && (CUV_CANONICAL_BOOKS.has(r.book) || (LectionaryEngine.APOCRYPHA_BOOK_SET && LectionaryEngine.APOCRYPHA_BOOK_SET.has(r.book))));
         return allCanonical ? refs : [];
     }
 
