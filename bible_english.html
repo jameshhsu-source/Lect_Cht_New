@@ -424,16 +424,85 @@
             flex-shrink: 0;
         }
 
-        /* 逐節中英對照閱讀樣式 */
+        /* 逐節中英對照閱讀與點選複製列樣式 */
+        .reader-share-bar {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .reader-share-bar.open {
+            display: flex;
+        }
+        .reader-share-hint {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.8rem;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .reader-share-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .reader-clear-btn {
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #475569;
+            font-size: 0.76rem;
+            font-weight: 500;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .reader-clear-btn:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .reader-copy-btn {
+            padding: 3px 11px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .reader-copy-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .reader-copy-btn.copied {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
         .verse-card {
             background-color: rgba(255, 255, 255, 0.82);
             border-radius: 8px;
             padding: 10px 12px;
             margin-bottom: 8px;
             border-left: 3px solid transparent;
+            cursor: pointer;
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
+        .verse-card:hover:not(.speaking):not(.selected):not(.jumped) {
+            background-color: rgba(226, 232, 240, 0.48);
+        }
         .verse-card.speaking,
+        .verse-card.selected,
         .verse-card.jumped {
             background-color: #fef3c7;
             border-left-color: #d97706;
@@ -904,6 +973,13 @@
                 </div>
             </div>
             <div id="wordInspectCard" class="word-inspect-card" role="region" aria-live="polite"></div>
+            <div id="readerShareBar" class="reader-share-bar">
+                <span id="readerShareLabel" class="reader-share-hint"></span>
+                <div class="reader-share-actions">
+                    <button type="button" id="readerClearBtn" class="reader-clear-btn" onmousedown="event.preventDefault()" onclick="clearReaderSelection()">重選</button>
+                    <button type="button" id="readerCopyBtn" class="reader-copy-btn" onmousedown="event.preventDefault()" onclick="copySelectedReaderVerses()">複製經文</button>
+                </div>
+            </div>
         </div>
 
         <!-- 單字庫專屬頂部搜尋列 -->
@@ -1022,6 +1098,7 @@
         chapterStr: "1",
         langOrder: "zh-en",
         parallelMode: false,
+        selectedVerses: new Set(),
         highlightWords: true,
         bibleReady: false,
         webData: null,
@@ -1501,6 +1578,7 @@
     function onBookChange() {
         stopChapterEnglishTts();
         closeWordInspectCard();
+        clearReaderSelection(false);
         const bookSel = document.getElementById("bookSelect");
         state.bookIdx = Number(bookSel.value) || 1;
         state.chapterStr = "1";
@@ -1513,6 +1591,7 @@
     function onChapterChange() {
         stopChapterEnglishTts();
         closeWordInspectCard();
+        clearReaderSelection(false);
         const chapSel = document.getElementById("chapterSelect");
         state.chapterStr = String(chapSel.value || "1");
         saveReaderPos();
@@ -1528,6 +1607,7 @@
         if (nextIdx < 0 || nextIdx >= state.chapterKeys.length) return;
         stopChapterEnglishTts();
         closeWordInspectCard();
+        clearReaderSelection(false);
         const [nb, nc] = state.chapterKeys[nextIdx];
         state.bookIdx = nb;
         state.chapterStr = nc;
@@ -1540,6 +1620,9 @@
     // 切換「逐節對照」與「雙欄整章」閱讀模式
     function toggleReaderLayout() {
         state.parallelMode = !state.parallelMode;
+        if (state.parallelMode) {
+            clearReaderSelection(false);
+        }
         const btn = document.getElementById("layoutToggleBtn");
         if (btn) {
             btn.classList.toggle("active", state.parallelMode);
@@ -1646,8 +1729,9 @@
         const bodyEl = document.getElementById("readerBody");
         if (!bodyEl) return;
 
-        // 節數不同或使用者開啟「雙欄整章」時，以左右雙欄各自保留原始節號呈現整章
+        // 節數不同或使用者開啟「雙欄整章」時，以左右雙欄各自保留原始節號呈現整章（不啟用逐節點選）
         if (!isAligned || state.parallelMode) {
+            if (state.selectedVerses.size > 0) state.selectedVerses.clear();
             const enHtml = enKeys.map(vNum => {
                 const idAttr = !zhFirst ? ` id="read-verse-${vNum}"` : "";
                 return `<span${idAttr}><sup>${vNum}</sup> ${formatEnglishTextWithHighlights(enMap.get(vNum) || "")}</span>`;
@@ -1659,7 +1743,7 @@
             }).join(" ");
 
             const enColHtml = `
-										   
+			 
                     <div class="parallel-col">
                         <h4>英文 · WEB</h4>
                         <p class="parallel-passage">${enHtml}</p>
@@ -1683,8 +1767,9 @@
                 const primaryHtml = zhFirst ? zhEscaped : enFormatted;
                 const secondaryHtml = zhFirst ? enFormatted : zhEscaped;
                 const jumpedCls = highlightVerseNum === vNum ? " jumped" : "";
+                const selectedCls = (!state.chapterTtsActive && state.selectedVerses.has(vNum)) ? " selected" : "";
                 return `
-                    <div id="read-verse-${vNum}" class="verse-card${jumpedCls}">
+                    <div id="read-verse-${vNum}" class="verse-card${jumpedCls}${selectedCls}" data-verse-num="${vNum}">
                         <div class="verse-en-row">
                             <span class="verse-num">${vNum}</span>
                             <div class="verse-en-text">${primaryHtml}</div>
@@ -1708,6 +1793,8 @@
         if (nextBtn) nextBtn.disabled = isLastChap;
         if (topPrevBtn) topPrevBtn.disabled = isFirstChap;
         if (topNextBtn) topNextBtn.disabled = isLastChap;
+
+        syncReaderShareBar();
 
         if (highlightVerseNum) {
             const targetEl = document.getElementById(`read-verse-${highlightVerseNum}`);
@@ -1737,6 +1824,7 @@
 
         switchTab("read");
         if (!state.bibleReady) return;
+        clearReaderSelection(false);
         state.bookIdx = bIdx;
         state.chapterStr = chStr;
         document.getElementById("bookSelect").value = String(bIdx);
@@ -1991,7 +2079,153 @@
             stopChapterEnglishTts();
             return;
         }
-        startChapterTtsFromVerse(null, 0);
+        let firstSelectedVerse = null;
+        if (state.selectedVerses.size > 0) {
+            const sorted = Array.from(state.selectedVerses).sort((a, b) => a - b);
+            firstSelectedVerse = sorted[0];
+            clearReaderSelection(true);
+        }
+        startChapterTtsFromVerse(firstSelectedVerse, 0);
+    }
+
+    // 將本章選取的節號陣列收斂為緊湊節次字串（如 [1,2,3,5] -> "1-3,5"）
+    function formatSelectedVerseNumbersExpr(sortedNums) {
+        if (!sortedNums || sortedNums.length === 0) return "";
+        const ranges = [];
+        let start = sortedNums[0];
+        let prev = sortedNums[0];
+        for (let i = 1; i < sortedNums.length; i++) {
+            const cur = sortedNums[i];
+            if (cur === prev + 1) {
+                prev = cur;
+            } else {
+                ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+                start = cur;
+                prev = cur;
+            }
+        }
+        ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+        return ranges.join(",");
+    }
+
+    // 同步閱讀區頂部動態選取複製列的顯示／隱藏與節次摘要
+    function syncReaderShareBar() {
+        const bar = document.getElementById("readerShareBar");
+        const labelEl = document.getElementById("readerShareLabel");
+        const copyBtn = document.getElementById("readerCopyBtn");
+        if (!bar) return;
+
+        const canShow = state.activeTab === "read" && !state.parallelMode && !state.chapterTtsActive && state.selectedVerses.size > 0;
+        bar.classList.toggle("open", canShow);
+        if (copyBtn && copyBtn.dataset.feedback !== "1") {
+            copyBtn.textContent = "複製經文";
+            copyBtn.classList.remove("copied");
+        }
+        if (!canShow) {
+            if (labelEl) labelEl.textContent = "";
+            return;
+        }
+
+        const sorted = Array.from(state.selectedVerses).sort((a, b) => a - b);
+        const zhBook = (BIBLE_BOOKS[state.bookIdx - 1] && BIBLE_BOOKS[state.bookIdx - 1][0]) || "";
+        const vExpr = formatSelectedVerseNumbersExpr(sorted);
+        const refSummary = `${zhBook}${state.chapterStr}:${vExpr}`;
+        if (labelEl) {
+            labelEl.textContent = sorted.length > 1
+                ? `已選 ${sorted.length} 節：${refSummary}`
+                : `已選：${refSummary}`;
+        }
+    }
+
+    // 清空目前已點選的經文節次
+    function clearReaderSelection(updateDom = true) {
+        state.selectedVerses.clear();
+        if (updateDom) {
+            document.querySelectorAll(".verse-card.selected").forEach(el => el.classList.remove("selected"));
+            syncReaderShareBar();
+        }
+    }
+
+    // 切換單節選取狀態（不需按 Shift，直接點擊即可單選或多選）
+    function toggleReaderVerseSelection(vNum) {
+        if (!Number.isInteger(vNum) || vNum <= 0) return;
+        document.querySelectorAll(".verse-card.jumped").forEach(el => el.classList.remove("jumped"));
+        const cardEl = document.getElementById(`read-verse-${vNum}`);
+        if (state.selectedVerses.has(vNum)) {
+            state.selectedVerses.delete(vNum);
+            if (cardEl) cardEl.classList.remove("selected");
+        } else {
+            state.selectedVerses.add(vNum);
+            if (cardEl) cardEl.classList.add("selected");
+        }
+        syncReaderShareBar();
+    }
+
+    // 將文字寫入系統剪貼簿（含隱藏 textarea 降級備援）
+    function copyTextToClipboard(text) {
+        const fallback = (str) => {
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = str;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                return ok;
+            } catch (_) {
+                return false;
+            }
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            return navigator.clipboard.writeText(text).then(() => true).catch(() => fallback(text));
+        }
+        return Promise.resolve(fallback(text));
+    }
+
+    // 依目前「中英／英中」模式組裝所選經文並複製到剪貼簿
+    async function copySelectedReaderVerses() {
+        if (!state.bibleReady || state.selectedVerses.size === 0) return;
+        const copyBtn = document.getElementById("readerCopyBtn");
+        const sorted = Array.from(state.selectedVerses).sort((a, b) => a - b);
+        const bookMeta = BIBLE_BOOKS[state.bookIdx - 1];
+        if (!bookMeta) return;
+
+        const [zhBook, enBook] = bookMeta;
+        const vExpr = formatSelectedVerseNumbersExpr(sorted);
+        const zhRef = `${zhBook}${state.chapterStr}:${vExpr}`;
+        const enBookCompact = enBook === "Psalms" ? "Psalm" : enBook.replace(/\s+/g, "");
+        const enRef = `${enBookCompact}${state.chapterStr}:${vExpr}`;
+        const zhVerName = isApocryphaBookIdx(state.bookIdx) ? "思高本" : "和合本";
+
+        const cuvMap = getCuvChapterMap(state.bookIdx, state.chapterStr);
+        const enMap = getEnChapterMap(state.bookIdx, state.chapterStr);
+        const zhText = sorted.map(v => String(cuvMap.get(v) || "").trim()).filter(Boolean).join("");
+        const enText = sorted.map(v => String(enMap.get(v) || "").trim()).filter(Boolean).join(" ");
+
+        const zhLine = zhText ? `${zhText}(${zhRef} ${zhVerName})` : "";
+        const enLine = enText ? `${enText}(${enRef} WEB)` : "";
+        const lines = isZhFirstOrder()
+            ? [zhLine, enLine].filter(Boolean)
+            : [enLine, zhLine].filter(Boolean);
+        const shareText = lines.join("\n");
+        if (!shareText) return;
+
+        const ok = await copyTextToClipboard(shareText);
+        if (copyBtn) {
+            copyBtn.dataset.feedback = "1";
+            copyBtn.textContent = ok ? `已複製（${sorted.length}節）` : "複製失敗";
+            copyBtn.classList.toggle("copied", ok);
+            setTimeout(() => {
+                if (copyBtn.isConnected) {
+                    delete copyBtn.dataset.feedback;
+                    copyBtn.textContent = "複製經文";
+                    copyBtn.classList.remove("copied");
+                }
+            }, 1500);
+        }
     }
 
     // 將例句中的目標單字加粗凸顯
@@ -2259,6 +2493,28 @@
         } catch (_) {}
     }
     window.addEventListener("pagehide", stopChapterEnglishTts);
+
+    // 綁定逐節閱讀區的經文卡片點擊：朗讀本章時點擊即跳讀該節；未朗讀時點擊即單選／多選節次
+    (function bindReaderBodyVerseClick() {
+        const bodyEl = document.getElementById("readerBody");
+        if (!bodyEl) return;
+        bodyEl.addEventListener("click", (ev) => {
+            if (state.parallelMode) return;
+            if (ev.target.closest(".vocab-hit") || ev.target.closest(".speak-mini-btn") || ev.target.closest("button") || ev.target.closest("a")) return;
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (sel && String(sel).trim().length > 0) return;
+            const cardEl = ev.target.closest(".verse-card[data-verse-num]");
+            if (!cardEl) return;
+            const vNum = parseInt(cardEl.getAttribute("data-verse-num"), 10);
+            if (!Number.isInteger(vNum) || vNum <= 0) return;
+
+            if (state.chapterTtsActive) {
+                startChapterTtsFromVerse(vNum, 0);
+            } else {
+                toggleReaderVerseSelection(vNum);
+            }
+        });
+    })();
 
     // 滑鼠停留在頂部固定區滾動滾輪時，自動將捲動導向下方內容區
     (function bindPinnedHeaderWheelForward() {
