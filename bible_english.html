@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta property="og:title" content="聖經英文學習｜三代經課" />
+    <meta property="og:title" content="中英對照聖經｜三代經課" />
     <meta property="og:description" content="結合中英聖經整章閱讀、四級難度單字庫與單字測驗的聖經英文自習工具。" />
     <meta property="og:type" content="website" />
-    <title>聖經英文學習｜三代經課</title>
+    <title>中英對照聖經｜三代經課</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2563eb">
@@ -300,7 +300,7 @@
             flex-wrap: nowrap;
             flex-shrink: 0;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
         }
         .pill-btn {
             display: inline-flex;
@@ -308,7 +308,7 @@
             gap: 3px;
             font-size: 0.76rem;
             font-weight: 500;
-            padding: 3px 8px;
+            padding: 3px 7px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
             background-color: rgba(255, 255, 255, 0.92);
@@ -336,7 +336,7 @@
             flex-shrink: 0;
         }
         .speed-icon-btn {
-            padding: 3px 7px;
+            padding: 3px 6px;
             justify-content: center;
         }
         .speed-icon-btn svg {
@@ -869,12 +869,12 @@
     <!-- 頂部固定不捲動控制區：標題、分頁、難易度篩選與當前分頁工具列 -->
     <div id="pinnedHeader" class="pinned-header">
         <div class="header-area">
-            <h2>聖經英文學習</h2>
+            <h2>中英對照聖經</h2>
             <a href="index.html" class="about-link">← 返回三代經課</a>
         </div>
 
         <!-- 主功能切換分頁 -->
-        <div class="nav-tabs" role="tablist" aria-label="聖經英文學習功能">
+        <div class="nav-tabs" role="tablist" aria-label="中英對照聖經">
             <button type="button" class="nav-tab-btn active" data-tab="read" onclick="switchTab('read')">聖經閱讀</button>
             <button type="button" class="nav-tab-btn" data-tab="vocab" onclick="switchTab('vocab')">單字庫</button>
             <button type="button" class="nav-tab-btn" data-tab="quiz" onclick="switchTab('quiz')">單字測驗</button>
@@ -896,6 +896,7 @@
                     <button type="button" id="topNextChapBtn" class="top-chap-arrow" title="下一章" aria-label="下一章" onclick="stepChapter(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
                 </div>
                 <div class="reader-tool-btns">
+                    <button type="button" id="langOrderBtn" class="pill-btn" onclick="toggleLangOrder()" title="顯示順序：中英對照（點擊切換）" aria-label="顯示順序：中英對照">中英</button>
                     <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleChapterEnglishTts()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>朗讀本章</span></button>
                     <button type="button" id="readerSpeedBtn" class="pill-btn speed-icon-btn" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）" aria-label="朗讀語速：中"></button>
                     <button type="button" id="highlightToggleBtn" class="pill-btn active" aria-pressed="true" onclick="toggleWordHighlight()">單字標示</button>
@@ -941,7 +942,7 @@
         </section>
 
         <div class="footer-note">
-            英文經文採用公有領域之 World English Bible (WEB)；中文經文採用和合本。
+            英文經文採用公有領域之 World English Bible (WEB)；中文經文採用和合本（次經採用思高本）。
         </div>
     </div>
 </div>
@@ -988,15 +989,21 @@
         ["腓利門書", "Philemon", "門"], ["希伯來書", "Hebrews", "來"], ["雅各書", "James", "雅"],
         ["彼得前書", "1 Peter", "彼前"], ["彼得後書", "2 Peter", "彼後"], ["約翰一書", "1 John", "約一"],
         ["約翰二書", "2 John", "約二"], ["約翰三書", "3 John", "約三"], ["猶大書", "Jude", "猶"],
-        ["啟示錄", "Revelation", "啟"]
+        ["啟示錄", "Revelation", "啟"],
+        ["多比傳", "Tobit", "多比"], ["猶滴傳", "Judith", "猶滴"], ["所羅門智訓", "Wisdom", "智"],
+        ["便西拉智訓", "Sirach", "德"], ["巴錄書", "Baruch", "巴"], ["馬加比一書", "1 Maccabees", "加一"],
+        ["馬加比二書", "2 Maccabees", "加二"]
     ];
 
     const BOOK_ZH_TO_INDEX = new Map(BIBLE_BOOKS.map((b, idx) => [b[0], idx + 1]));
+    BOOK_ZH_TO_INDEX.set("所羅門智慧書", 69);
+    function isApocryphaBookIdx(bIdx) { return bIdx > 66 && bIdx <= BIBLE_BOOKS.length; }
     const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
     const STOP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
 
     const STORAGE_KEY_LEVELS = "lect_bible_en_levels_v1";
     const STORAGE_KEY_READER_POS = "lect_bible_en_pos_v1";
+    const STORAGE_KEY_LANG_ORDER = "lect_bible_en_lang_order_v1";
     const STORAGE_KEY_TTS_SPEED = "lect_tts_speed_idx_v1";
     const TTS_SPEED_STEPS = [
         { rate: 0.70, label: "緩慢", nx: "6.44", ny: "15.75", ax: "4.40", ay: "14.93" },
@@ -1013,11 +1020,13 @@
         activeLevels: new Set(["基礎", "中級", "進階", "聖經神學"]),
         bookIdx: 1,
         chapterStr: "1",
+        langOrder: "zh-en",
         parallelMode: false,
         highlightWords: true,
         bibleReady: false,
         webData: null,
         cuvIndex: null,
+        apoData: null,
         chapterKeys: [],
         vocabList: [],
         vocabByKey: new Map(),
@@ -1030,6 +1039,7 @@
         chapterTtsSession: 0,
         chapterTtsStep: 0,
         chapterTtsIdx: 0,
+        chapterTtsVerseNum: null,
         chapterSpeakFn: null
     };
 
@@ -1098,7 +1108,7 @@
             const raw = localStorage.getItem(STORAGE_KEY_READER_POS);
             if (!raw) return;
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.b >= 1 && parsed.b <= 66) {
+            if (parsed && parsed.b >= 1 && parsed.b <= BIBLE_BOOKS.length) {
                 state.bookIdx = Number(parsed.b);
                 state.chapterStr = String(parsed.ch || "1");
             }
@@ -1112,6 +1122,60 @@
                 ch: state.chapterStr
             }));
         } catch (_) {}
+    }
+
+    // 讀取、同步與切換「中英對照 ⇄ 英中對照」顯示順序（預設中英對照）
+    function loadSavedLangOrder() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_LANG_ORDER);
+            if (raw === "zh-en" || raw === "en-zh") {
+                state.langOrder = raw;
+            }
+        } catch (_) {}
+    }
+
+    function isZhFirstOrder() {
+        return state.langOrder !== "en-zh";
+    }
+
+    function syncLangOrderBtn() {
+        const btn = document.getElementById("langOrderBtn");
+        if (!btn) return;
+        const zhFirst = isZhFirstOrder();
+        btn.textContent = zhFirst ? "中英" : "英中";
+        const fullLabel = zhFirst ? "中英對照" : "英中對照";
+        btn.title = `顯示順序：${fullLabel}（點擊切換）`;
+        btn.setAttribute("aria-label", `顯示順序：${fullLabel}`);
+    }
+
+    function toggleLangOrder() {
+        const wasChapterSpeaking = state.chapterTtsActive;
+        const resumeVerseNum = state.chapterTtsVerseNum;
+        const resumeFallbackIdx = state.chapterTtsIdx;
+
+        if (wasChapterSpeaking) {
+            state.chapterTtsStep++;
+            if ("speechSynthesis" in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+        }
+
+        state.langOrder = isZhFirstOrder() ? "en-zh" : "zh-en";
+        try {
+            localStorage.setItem(STORAGE_KEY_LANG_ORDER, state.langOrder);
+        } catch (_) {}
+        syncLangOrderBtn();
+
+        const sc = document.getElementById("scrollContent");
+        const prevScroll = sc ? sc.scrollTop : 0;
+        if (state.bibleReady) {
+            renderCurrentChapter();
+            if (sc) sc.scrollTop = prevScroll;
+        }
+
+        if (wasChapterSpeaking && state.bibleReady) {
+            startChapterTtsFromVerse(resumeVerseNum, resumeFallbackIdx);
+        }
     }
 
     // 回傳難易度等級對應的 CSS 樣式類別、代表色與顯示標籤
@@ -1242,9 +1306,81 @@
         return window._siteWebBiblePromise;
     }
 
-    // 從站內 LectionaryEngine._bibleIndex 取出指定書卷與章號的和合本各節文字 Map
+    // 動態載入站內次經資料檔 apocrypha_bible.js（若檔案不存在則安全回傳 null）
+    function loadSiteApocryphaBible() {
+        if (window.APOCRYPHA_BIBLE_DATA && typeof window.APOCRYPHA_BIBLE_DATA === "object") {
+            return Promise.resolve(window.APOCRYPHA_BIBLE_DATA);
+        }
+        if (typeof LectionaryEngine !== "undefined" && typeof LectionaryEngine.ensureApocryphaLoaded === "function") {
+            return LectionaryEngine.ensureApocryphaLoaded().catch(() => null);
+        }
+        if (window._siteApoBiblePromise) return window._siteApoBiblePromise;
+        window._siteApoBiblePromise = new Promise((resolve) => {
+            const script = document.createElement("script");
+            script.src = "apocrypha_bible.js";
+            script.async = true;
+            script.onload = () => resolve(window.APOCRYPHA_BIBLE_DATA && typeof window.APOCRYPHA_BIBLE_DATA === "object" ? window.APOCRYPHA_BIBLE_DATA : null);
+            script.onerror = () => { window._siteApoBiblePromise = null; resolve(null); };
+            document.head.appendChild(script);
+        });
+        return window._siteApoBiblePromise;
+    }
+
+    // 取得指定書卷所有可用章號清單（支援正典與次經）
+    function getBookChapterNums(bookIdx) {
+        if (isApocryphaBookIdx(bookIdx)) {
+            if (!state.apoData) return [];
+            const zhName = BIBLE_BOOKS[bookIdx - 1][0];
+            const enCh = (state.apoData.en && state.apoData.en[zhName]) || {};
+            const zhCh = (state.apoData.zh && state.apoData.zh[zhName]) || {};
+            const keys = new Set([...Object.keys(enCh), ...Object.keys(zhCh)]);
+            return Array.from(keys).sort((a, b) => Number(a) - Number(b));
+        }
+        const chObj = (state.webData && state.webData[String(bookIdx)]) || {};
+        return Object.keys(chObj).sort((a, b) => Number(a) - Number(b));
+    }
+
+    // 取得指定書卷與章號的英文 WEB 各節文字 Map（支援正典與次經）
+    function getEnChapterMap(bookIdx, chapStr) {
+        const res = new Map();
+        if (isApocryphaBookIdx(bookIdx)) {
+            const zhName = BIBLE_BOOKS[bookIdx - 1][0];
+            const chapObj = state.apoData && state.apoData.en && state.apoData.en[zhName] && state.apoData.en[zhName][String(chapStr)];
+            if (!chapObj) return res;
+            Object.keys(chapObj)
+                .map(k => parseInt(k, 10))
+                .filter(n => !Number.isNaN(n))
+                .sort((a, b) => a - b)
+                .forEach(vNum => {
+                    const txt = String(chapObj[String(vNum)] || "").trim();
+                    if (txt) res.set(vNum, txt);
+                });
+            return res;
+        }
+        const arr = (state.webData && state.webData[String(bookIdx)] && state.webData[String(bookIdx)][String(chapStr)]) || [];
+        arr.forEach((txt, idx) => {
+            res.set(idx + 1, String(txt || ""));
+        });
+        return res;
+    }
+
+    // 從站內 LectionaryEngine._bibleIndex 或 apocrypha_bible.js 取出指定書卷與章號的中文各節文字 Map
     function getCuvChapterMap(bookIdx, chapStr) {
         const res = new Map();
+        if (isApocryphaBookIdx(bookIdx)) {
+            const zhName = BIBLE_BOOKS[bookIdx - 1][0];
+            const chapObj = state.apoData && state.apoData.zh && state.apoData.zh[zhName] && state.apoData.zh[zhName][String(chapStr)];
+            if (!chapObj) return res;
+            Object.keys(chapObj)
+                .map(k => parseInt(k, 10))
+                .filter(n => !Number.isNaN(n))
+                .sort((a, b) => a - b)
+                .forEach(vNum => {
+                    const txt = String(chapObj[String(vNum)] || "").trim();
+                    if (txt) res.set(vNum, txt);
+                });
+            return res;
+        }
         if (!state.cuvIndex || bookIdx < 1 || bookIdx > 66) return res;
         const abbr = BIBLE_BOOKS[bookIdx - 1][2];
         const chapObj = state.cuvIndex[abbr] && state.cuvIndex[abbr][String(chapStr)];
@@ -1301,27 +1437,48 @@
         });
     }
 
-    // 初始化 66 卷書卷與章數下拉選單，並建立全本 1,189 章順序索引
+    // 初始化書卷與章數下拉選單（依「舊約 → 次經 → 新約」分組），並建立全本順序索引
     function initReaderSelectors() {
         const bookSel = document.getElementById("bookSelect");
         if (!bookSel || !state.webData) return;
 
         state.chapterKeys = [];
-        const bookOpts = [];
-        for (let i = 1; i <= 66; i++) {
-            const bStr = String(i);
-            const [zhName, enName] = BIBLE_BOOKS[i - 1];
-            bookOpts.push(`<option value="${i}">${i}. ${escapeHtml(zhName)} (${escapeHtml(enName)})</option>`);
-            const chObj = state.webData[bStr] || {};
-            Object.keys(chObj)
-                .sort((a, b) => Number(a) - Number(b))
-                .forEach(cStr => state.chapterKeys.push([i, cStr]));
-        }
-        bookSel.innerHTML = bookOpts.join("");
+        const otOpts = [];
+        const apoOpts = [];
+        const ntOpts = [];
 
-        const bStr = String(state.bookIdx);
-        if (!state.webData[bStr]) state.bookIdx = 1;
-        if (!state.webData[String(state.bookIdx)][state.chapterStr]) state.chapterStr = "1";
+        for (let i = 1; i <= 39; i++) {
+								   
+            const [zhName, enName] = BIBLE_BOOKS[i - 1];
+            otOpts.push(`<option value="${i}">${i}. ${escapeHtml(zhName)} (${escapeHtml(enName)})</option>`);
+													
+							  
+													  
+            getBookChapterNums(i).forEach(cStr => state.chapterKeys.push([i, cStr]));
+        }
+        for (let i = 67; i <= BIBLE_BOOKS.length; i++) {
+            const chNums = getBookChapterNums(i);
+            if (chNums.length === 0) continue;
+            const [zhName, enName] = BIBLE_BOOKS[i - 1];
+            apoOpts.push(`<option value="${i}">${escapeHtml(zhName)} (${escapeHtml(enName)})</option>`);
+            chNums.forEach(cStr => state.chapterKeys.push([i, cStr]));
+        }
+        for (let i = 40; i <= 66; i++) {
+            const [zhName, enName] = BIBLE_BOOKS[i - 1];
+            ntOpts.push(`<option value="${i}">${i}. ${escapeHtml(zhName)} (${escapeHtml(enName)})</option>`);
+            getBookChapterNums(i).forEach(cStr => state.chapterKeys.push([i, cStr]));
+        }
+
+        const groups = [`<optgroup label="舊約">${otOpts.join("")}</optgroup>`];
+        if (apoOpts.length > 0) {
+            groups.push(`<optgroup label="次經">${apoOpts.join("")}</optgroup>`);
+        }
+        groups.push(`<optgroup label="新約">${ntOpts.join("")}</optgroup>`);
+        bookSel.innerHTML = groups.join("");
+
+        if (getBookChapterNums(state.bookIdx).length === 0) state.bookIdx = 1;
+        const validChaps = getBookChapterNums(state.bookIdx);
+        if (!validChaps.includes(state.chapterStr)) state.chapterStr = validChaps[0] || "1";
 
         bookSel.value = String(state.bookIdx);
         populateChapterSelector();
@@ -1331,8 +1488,8 @@
     function populateChapterSelector() {
         const chapSel = document.getElementById("chapterSelect");
         if (!chapSel || !state.webData) return;
-        const chObj = state.webData[String(state.bookIdx)] || {};
-        const chNums = Object.keys(chObj).sort((a, b) => Number(a) - Number(b));
+        const chNums = getBookChapterNums(state.bookIdx);
+																				
         if (!chNums.includes(state.chapterStr)) {
             state.chapterStr = chNums[0] || "1";
         }
@@ -1464,16 +1621,22 @@
     function renderCurrentChapter(highlightVerseNum = null, resetScroll = false) {
         if (!state.bibleReady || !state.webData) return;
 
-        const enVerses = (state.webData[String(state.bookIdx)] && state.webData[String(state.bookIdx)][state.chapterStr]) || [];
+        const enMap = getEnChapterMap(state.bookIdx, state.chapterStr);
+        const enKeys = Array.from(enMap.keys());
         const cuvMap = getCuvChapterMap(state.bookIdx, state.chapterStr);
         const cuvKeys = Array.from(cuvMap.keys());
-        const isAligned = cuvKeys.length === enVerses.length && cuvKeys.every((k, i) => k === i + 1);
+        const zhVerName = isApocryphaBookIdx(state.bookIdx) ? "思高本" : "和合本";
+        const zhFirst = isZhFirstOrder();
+        const isAligned = enKeys.length > 0 && cuvKeys.length === enKeys.length && cuvKeys.every((k, i) => k === enKeys[i]);
 
         const bannerEl = document.getElementById("mismatchBanner");
         if (bannerEl) {
             if (!isAligned) {
                 bannerEl.style.display = "block";
-                bannerEl.textContent = `本章兩個譯本節數分法不同（英文 WEB 共 ${enVerses.length} 節／中文和合本共 ${cuvKeys.length} 節），以下各自保留原始節號呈現，不強制逐節對齊。`;
+                const countDesc = zhFirst
+                    ? `中文${zhVerName}共 ${cuvKeys.length} 節／英文 WEB 共 ${enKeys.length} 節`
+                    : `英文 WEB 共 ${enKeys.length} 節／中文${zhVerName}共 ${cuvKeys.length} 節`;
+                bannerEl.textContent = `本章兩個譯本節數分法不同（${countDesc}），以下各自保留原始節號呈現，不強制逐節對齊。`;
             } else {
                 bannerEl.style.display = "none";
                 bannerEl.textContent = "";
@@ -1485,41 +1648,49 @@
 
         // 節數不同或使用者開啟「雙欄整章」時，以左右雙欄各自保留原始節號呈現整章
         if (!isAligned || state.parallelMode) {
-            const enHtml = enVerses.map((txt, idx) => {
-                const vNum = idx + 1;
-                return `<span id="read-verse-${vNum}"><sup>${vNum}</sup> ${formatEnglishTextWithHighlights(txt)}</span>`;
+            const enHtml = enKeys.map(vNum => {
+                const idAttr = !zhFirst ? ` id="read-verse-${vNum}"` : "";
+                return `<span${idAttr}><sup>${vNum}</sup> ${formatEnglishTextWithHighlights(enMap.get(vNum) || "")}</span>`;
             }).join(" ");
 
             const zhHtml = cuvKeys.map(vNum => {
-                return `<span><sup>${vNum}</sup> ${escapeHtml(cuvMap.get(vNum) || "")}</span>`;
+                const idAttr = zhFirst ? ` id="read-verse-${vNum}"` : "";
+                return `<span${idAttr}><sup>${vNum}</sup> ${escapeHtml(cuvMap.get(vNum) || "")}</span>`;
             }).join(" ");
 
-            bodyEl.innerHTML = `
-                <div class="parallel-grid">
+            const enColHtml = `
+										   
                     <div class="parallel-col">
                         <h4>英文 · WEB</h4>
                         <p class="parallel-passage">${enHtml}</p>
-                    </div>
+                    </div>`;
+            const zhColHtml = `
                     <div class="parallel-col">
-                        <h4>中文 · 和合本</h4>
+                        <h4>中文 · ${zhVerName}</h4>
                         <p class="parallel-passage">${zhHtml}</p>
-                    </div>
+                    </div>`;
+
+            bodyEl.innerHTML = `
+                <div class="parallel-grid">${zhFirst ? (zhColHtml + enColHtml) : (enColHtml + zhColHtml)}
                 </div>
             `;
         } else {
-            // 節數一致時預設採用逐節中英對照，方便手機閱讀與單節發音
-            bodyEl.innerHTML = enVerses.map((enTxt, idx) => {
-                const vNum = idx + 1;
-                const zhTxt = cuvMap.get(vNum) || "";
+            // 節數一致時預設採用逐節對照，依「中英／英中」切換主次順序與發音語系
+            const speakLangLabel = zhFirst ? "中文" : "英文";
+            bodyEl.innerHTML = enKeys.map(vNum => {
+                const enFormatted = formatEnglishTextWithHighlights(enMap.get(vNum) || "");
+                const zhEscaped = escapeHtml(cuvMap.get(vNum) || "");
+                const primaryHtml = zhFirst ? zhEscaped : enFormatted;
+                const secondaryHtml = zhFirst ? enFormatted : zhEscaped;
                 const jumpedCls = highlightVerseNum === vNum ? " jumped" : "";
                 return `
                     <div id="read-verse-${vNum}" class="verse-card${jumpedCls}">
                         <div class="verse-en-row">
                             <span class="verse-num">${vNum}</span>
-                            <div class="verse-en-text">${formatEnglishTextWithHighlights(enTxt)}</div>
-                            <button type="button" class="speak-mini-btn" title="朗讀第 ${vNum} 節英文" onclick="speakSingleVerse(${vNum})">${SPEAKER_SVG}</button>
+                            <div class="verse-en-text">${primaryHtml}</div>
+                            <button type="button" class="speak-mini-btn" title="朗讀第 ${vNum} 節${speakLangLabel}" onclick="speakSingleVerse(${vNum})">${SPEAKER_SVG}</button>
                         </div>
-                        <div class="verse-zh-text">${escapeHtml(zhTxt)}</div>
+                        <div class="verse-zh-text">${secondaryHtml}</div>
                     </div>
                 `;
             }).join("");
@@ -1572,6 +1743,32 @@
         populateChapterSelector();
         saveReaderPos();
         renderCurrentChapter(vNum);
+    }
+
+    // 挑選最適合讀經的繁體中文語音（與三代經課首頁同款評分邏輯）
+    function pickChineseVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const zhVoices = voices.filter(v =>
+            /^zh[-_](TW|HK|Hant)/i.test(v.lang) ||
+            /^zh/i.test(v.lang) ||
+            /chinese|mandarin|中文|國語/i.test(v.name)
+        );
+        if (zhVoices.length === 0) return null;
+
+        const score = (v) => {
+            let s = 0;
+            const lang = v.lang || "";
+            const name = v.name || "";
+            if (/^zh[-_]TW/i.test(lang) || /Taiwan|臺灣|台灣/i.test(name)) s += 100;
+            else if (/^zh[-_](HK|Hant)/i.test(lang)) s += 40;
+            if (/Natural|Neural/i.test(name)) s += 50;
+            if (/Online|Premium|Enhanced|高音質|進階|Siri/i.test(name)) s += 25;
+            if (/Google/i.test(name)) s += 20;
+            if (/HsiaoChen|曉臻/i.test(name)) s += 5;
+            return s;
+        };
+        return zhVoices.slice().sort((a, b) => score(b) - score(a))[0];
     }
 
     // 挑選自然清晰的英文語音（優先挑選美式／英式高音質神經語音）
@@ -1661,19 +1858,41 @@
         speakEnglishText(field === "example" ? item.exampleEn : item.word);
     }
 
-    // 朗讀目前章節中的指定單節英文經文
-    function speakSingleVerse(vNum) {
-        if (!state.webData) return;
-        const verses = state.webData[String(state.bookIdx)] && state.webData[String(state.bookIdx)][state.chapterStr];
-        if (!Array.isArray(verses) || !verses[vNum - 1]) return;
-        speakEnglishText(verses[vNum - 1]);
+    // 朗讀單一中文經文句子
+    function speakChineseText(text) {
+        if (!("speechSynthesis" in window) || !text) return;
+        stopChapterEnglishTts();
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(String(text));
+            const voice = pickChineseVoice();
+            utter.lang = voice ? voice.lang : "zh-TW";
+            if (voice) utter.voice = voice;
+            utter.rate = getCurrentTtsRate();
+            window.speechSynthesis.speak(utter);
+        } catch (_) {}
     }
 
-    // 整章英文連續語音朗讀與停止控制
+    // 朗讀目前章節中的指定單節經文（依「中英／英中」模式決定朗讀中文或英文）
+    function speakSingleVerse(vNum) {
+        if (!state.bibleReady) return;
+        if (isZhFirstOrder()) {
+            const txt = getCuvChapterMap(state.bookIdx, state.chapterStr).get(vNum);
+            if (!txt) return;
+            speakChineseText(txt);
+        } else {
+            const txt = getEnChapterMap(state.bookIdx, state.chapterStr).get(vNum);
+            if (!txt) return;
+            speakEnglishText(txt);
+        }
+    }
+
+    // 整章連續語音朗讀與停止控制（隨「中英／英中」模式朗讀中文或英文，切換時無縫接續當前節次）
     function stopChapterEnglishTts() {
         state.chapterTtsSession++;
         state.chapterTtsStep++;
         state.chapterTtsActive = false;
+        state.chapterTtsVerseNum = null;
         state.chapterSpeakFn = null;
         if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -1686,14 +1905,30 @@
         document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
     }
 
-    function toggleChapterEnglishTts() {
-        if (state.chapterTtsActive) {
+    function startChapterTtsFromVerse(targetVerseNum = null, fallbackIdx = 0) {
+        if (!("speechSynthesis" in window) || !state.bibleReady) return;
+        const speakZh = isZhFirstOrder();
+        const sourceMap = speakZh
+            ? getCuvChapterMap(state.bookIdx, state.chapterStr)
+            : getEnChapterMap(state.bookIdx, state.chapterStr);
+        const entries = Array.from(sourceMap.entries());
+        if (entries.length === 0) {
             stopChapterEnglishTts();
             return;
         }
-        if (!("speechSynthesis" in window) || !state.webData) return;
-        const verses = state.webData[String(state.bookIdx)] && state.webData[String(state.bookIdx)][state.chapterStr];
-        if (!Array.isArray(verses) || verses.length === 0) return;
+
+        let startIdx = 0;
+        if (targetVerseNum !== null && targetVerseNum !== undefined) {
+            const exactIdx = entries.findIndex(([v]) => v === targetVerseNum);
+            if (exactIdx !== -1) {
+                startIdx = exactIdx;
+            } else {
+                const nextIdx = entries.findIndex(([v]) => v >= targetVerseNum);
+                startIdx = nextIdx !== -1 ? nextIdx : Math.min(fallbackIdx, entries.length - 1);
+            }
+        } else if (fallbackIdx > 0 && fallbackIdx < entries.length) {
+            startIdx = fallbackIdx;
+        }
 
         stopChapterEnglishTts();
         const mySession = state.chapterTtsSession;
@@ -1706,27 +1941,35 @@
 
         const speakIdx = (idx) => {
             if (mySession !== state.chapterTtsSession || !state.chapterTtsActive) return;
-            if (idx >= verses.length) {
+            if (idx >= entries.length) {
                 stopChapterEnglishTts();
                 return;
             }
-            const curText = String(verses[idx] || "").trim();
+            const [vNum, rawText] = entries[idx];
+            const curText = String(rawText || "").trim();
             if (!curText) {
                 speakIdx(idx + 1);
                 return;
             }
             state.chapterTtsIdx = idx;
+            state.chapterTtsVerseNum = vNum;
             const myStep = ++state.chapterTtsStep;
             document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
-            const vEl = document.getElementById(`read-verse-${idx + 1}`);
+            const vEl = document.getElementById(`read-verse-${vNum}`);
             if (vEl && vEl.classList.contains("verse-card")) {
                 vEl.classList.add("speaking");
                 vEl.scrollIntoView({ behavior: "smooth", block: "center" });
             }
             const utter = new SpeechSynthesisUtterance(curText);
-            const voice = pickEnglishVoice();
-            utter.lang = voice ? voice.lang : "en-US";
-            if (voice) utter.voice = voice;
+            if (speakZh) {
+                const voice = pickChineseVoice();
+                utter.lang = voice ? voice.lang : "zh-TW";
+                if (voice) utter.voice = voice;
+            } else {
+                const voice = pickEnglishVoice();
+                utter.lang = voice ? voice.lang : "en-US";
+                if (voice) utter.voice = voice;
+            }
             utter.rate = getCurrentTtsRate();
             utter.onend = () => {
                 if (mySession === state.chapterTtsSession && myStep === state.chapterTtsStep && state.chapterTtsActive) {
@@ -1740,7 +1983,15 @@
         };
 
         state.chapterSpeakFn = speakIdx;
-        speakIdx(0);
+        speakIdx(startIdx);
+    }
+
+    function toggleChapterEnglishTts() {
+        if (state.chapterTtsActive) {
+            stopChapterEnglishTts();
+            return;
+        }
+        startChapterTtsFromVerse(null, 0);
     }
 
     // 將例句中的目標單字加粗凸顯
@@ -2026,6 +2277,8 @@
     // 頁面啟動流程：套用節期淡色背景、載入單字庫與站內中英聖經資料
     window.onload = async function() {
         applyTodaySeasonBackground();
+        loadSavedLangOrder();
+        syncLangOrderBtn();
         loadSavedSpeedPref();
         syncSpeedBtn();
         loadSavedLevelPrefs();
@@ -2041,12 +2294,14 @@
 
         // 2. 並行載入站內既有的 web_bible.js 與 bible.js，免上傳即可線上整章閱讀
         try {
-            const [webData, cuvIndex] = await Promise.all([
+            const [webData, cuvIndex, apoData] = await Promise.all([
                 loadSiteWebBible(),
-                LectionaryEngine.ensureBibleLoaded()
+                LectionaryEngine.ensureBibleLoaded(),
+                loadSiteApocryphaBible()
             ]);
             state.webData = webData;
             state.cuvIndex = cuvIndex;
+            state.apoData = apoData;
             state.bibleReady = true;
 
             autoEnrichMissingExamples();
