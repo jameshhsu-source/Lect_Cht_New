@@ -187,6 +187,18 @@
         .tts-overlay.open {
             display: flex;
         }
+        @media (orientation: portrait) {
+            .tts-overlay {
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+            }
+        }
+        @media (orientation: landscape) {
+            .tts-overlay {
+                -webkit-text-size-adjust: auto;
+                text-size-adjust: auto;
+            }
+        }
         .tts-overlay-header {
             flex-shrink: 0;
             background-color: rgba(255, 255, 255, 0.94);
@@ -2442,10 +2454,10 @@
         const linkText = (anchorEl.textContent || '').trim();
         if (!linkText) return [];
 
-											  
-																										
-					  
-		 
+			 
+																															
+	   
+   
 
         let refs = LectionaryEngine.extractScriptureRefs(linkText);
         // 若點擊的是同一書卷後段省略書名之純數字連結（如「8-13」），往前找同列前一個帶書卷名的連結補齊書卷與章號
@@ -2582,6 +2594,63 @@
             }
         }
     });
+
+    // 手機螢幕橫直旋轉時，強制經文視窗重建文字排版以隨方向放大或縮回正常字級，並維持目前閱讀位置
+    (function bindOverlayOrientationReflow() {
+        let lastOverlayWidth = window.innerWidth;
+        let settleTimer = null;
+        const reflowOverlayContent = () => {
+            const overlay = document.getElementById('ttsOverlay');
+            const bodyEl = document.getElementById('ttsOverlayBody');
+            const contentEl = document.getElementById('ttsOverlayContent');
+            if (!overlay || !overlay.classList.contains('open') || !bodyEl || !contentEl) return;
+
+            let anchorEl = null;
+            let prevOffset = 0;
+            if (bodyEl.scrollTop > 0) {
+                const bodyTop = bodyEl.getBoundingClientRect().top;
+                const children = contentEl.children;
+                for (let i = 0; i < children.length; i++) {
+                    const rect = children[i].getBoundingClientRect();
+                    if (rect.bottom > bodyTop + 4) {
+                        anchorEl = children[i];
+                        prevOffset = rect.top - bodyTop;
+                        break;
+                    }
+                }
+            }
+
+            contentEl.style.display = 'none';
+            void contentEl.offsetHeight;
+            contentEl.style.display = '';
+            void contentEl.offsetHeight;
+
+            if (anchorEl && anchorEl.isConnected) {
+                const newBodyTop = bodyEl.getBoundingClientRect().top;
+                const curOffset = anchorEl.getBoundingClientRect().top - newBodyTop;
+                bodyEl.scrollTop += (curOffset - prevOffset);
+            }
+        };
+
+        const scheduleReflow = (force) => {
+            const curW = window.innerWidth;
+            if (!force && Math.abs(curW - lastOverlayWidth) < 20) return;
+            lastOverlayWidth = curW;
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(reflowOverlayContent);
+            } else {
+                reflowOverlayContent();
+            }
+            if (settleTimer) clearTimeout(settleTimer);
+            settleTimer = setTimeout(() => {
+                lastOverlayWidth = window.innerWidth;
+                reflowOverlayContent();
+            }, 150);
+        };
+
+        window.addEventListener('orientationchange', () => scheduleReflow(true));
+        window.addEventListener('resize', () => scheduleReflow(false));
+    })();
 
     // 離開或重新整理頁面時確保取消背景語音合成
     window.addEventListener('pagehide', stopSectionTts);
