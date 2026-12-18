@@ -1117,7 +1117,8 @@
         chapterTtsStep: 0,
         chapterTtsIdx: 0,
         chapterTtsVerseNum: null,
-        chapterSpeakFn: null
+        chapterSpeakFn: null,
+        wakeLock: null
     };
 
     // 轉義 HTML 特殊字元
@@ -1743,7 +1744,7 @@
             }).join(" ");
 
             const enColHtml = `
-			 
+	
                     <div class="parallel-col">
                         <h4>英文 · WEB</h4>
                         <p class="parallel-passage">${enHtml}</p>
@@ -1975,6 +1976,33 @@
         }
     }
 
+    // 整章朗讀期間向瀏覽器申請螢幕常亮鎖（Screen Wake Lock），防止手機螢幕休眠中斷語音
+    async function acquireChapterWakeLock(sessionId) {
+        if (!("wakeLock" in navigator) || !navigator.wakeLock || !navigator.wakeLock.request) return;
+        if (state.wakeLock && !state.wakeLock.released) return;
+        try {
+            const sentinel = await navigator.wakeLock.request("screen");
+            if (sessionId !== state.chapterTtsSession || !state.chapterTtsActive) {
+                try { await sentinel.release(); } catch (_) {}
+                return;
+            }
+            state.wakeLock = sentinel;
+            sentinel.addEventListener("release", () => {
+                if (state.wakeLock === sentinel) {
+                    state.wakeLock = null;
+                }
+            });
+        } catch (_) {}
+    }
+
+    function releaseChapterWakeLock() {
+        const sentinel = state.wakeLock;
+        state.wakeLock = null;
+        if (sentinel) {
+            try { sentinel.release().catch(() => {}); } catch (_) {}
+        }
+    }
+
     // 整章連續語音朗讀與停止控制（隨「中英／英中」模式朗讀中文或英文，切換時無縫接續當前節次）
     function stopChapterEnglishTts() {
         state.chapterTtsSession++;
@@ -1982,6 +2010,7 @@
         state.chapterTtsActive = false;
         state.chapterTtsVerseNum = null;
         state.chapterSpeakFn = null;
+        releaseChapterWakeLock();
         if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
         }
@@ -2021,6 +2050,7 @@
         stopChapterEnglishTts();
         const mySession = state.chapterTtsSession;
         state.chapterTtsActive = true;
+        acquireChapterWakeLock(mySession);
         const btn = document.getElementById("chapterTtsBtn");
         if (btn) {
             btn.classList.add("active");
@@ -2492,6 +2522,20 @@
             }
         } catch (_) {}
     }
+    document.addEventListener("visibilitychange", () => {
+        if (!state.chapterTtsActive) return;
+        if (document.visibilityState === "visible") {
+            const checkSession = state.chapterTtsSession;
+            const checkStep = state.chapterTtsStep;
+            acquireChapterWakeLock(checkSession);
+            setTimeout(() => {
+                if (checkSession !== state.chapterTtsSession || checkStep !== state.chapterTtsStep) return;
+                if (state.chapterTtsActive && "speechSynthesis" in window && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+                    stopChapterEnglishTts();
+                }
+            }, 150);
+        }
+    });
     window.addEventListener("pagehide", stopChapterEnglishTts);
 
     // 綁定逐節閱讀區的經文卡片點擊：朗讀本章時點擊即跳讀該節；未朗讀時點擊即單選／多選節次
