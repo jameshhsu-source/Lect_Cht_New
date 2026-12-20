@@ -362,8 +362,10 @@
         .tts-interactive .tts-passage-title {
             cursor: pointer;
         }
-        .tts-interactive .tts-passage-title:hover:not(.active) {
-            background-color: rgba(226, 232, 240, 0.45);
+        @media (hover: hover) {
+            .tts-interactive .tts-passage-title:hover:not(.active) {
+                background-color: rgba(226, 232, 240, 0.45);
+            }
         }
         .tts-passage-title:first-child {
             margin-top: 0;
@@ -385,8 +387,10 @@
         .tts-interactive .tts-verse-item {
             cursor: pointer;
         }
-        .tts-interactive .tts-verse-item:hover:not(.active) {
-            background-color: rgba(226, 232, 240, 0.5);
+        @media (hover: hover) {
+            .tts-interactive .tts-verse-item:hover:not(.active) {
+                background-color: rgba(226, 232, 240, 0.5);
+            }
         }
         .tts-verse-item.active {
             background-color: #fef3c7;
@@ -429,9 +433,10 @@
             padding-top: 8px;
             border-top: 1px dashed #cbd5e1;
             display: none;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px 8px;
         }
         .bilingual-share-bar.open {
             display: flex;
@@ -487,6 +492,39 @@
             background-color: #e2e8f0;
             border-color: #94a3b8;
             color: #0f172a;
+        }
+        .bilingual-cal-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+        .bilingual-cal-pill svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+            color: #475569;
+        }
+        .bilingual-cal-pill a {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .bilingual-cal-pill a:hover {
+            color: #1d4ed8;
+        }
+        .bilingual-cal-sep {
+            color: #94a3b8;
+            font-weight: 400;
         }
     </style>
 </head>
@@ -557,6 +595,7 @@
             <div class="bilingual-share-actions">
                 <button type="button" id="bilingualClearBtn" class="bilingual-clear-btn" style="display: none;" onmousedown="event.preventDefault()" onclick="clearBilingualSelection()">重選</button>
                 <button type="button" id="bilingualCopyBtn" class="bilingual-copy-btn" onmousedown="event.preventDefault()" onclick="copySelectedBilingualVerse()">複製經文</button>
+                <span class="bilingual-cal-pill" title="將所選經文與讀經心得記錄至今日日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>心得：</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedNoteToCalendar('google'); return false;">Google</a><span class="bilingual-cal-sep">/</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedNoteToCalendar('apple'); return false;">Apple</a></span>
             </div>
         </div>
     </div>
@@ -2424,6 +2463,110 @@
                 }
             }, 1500);
         }
+    }
+
+    // 將目前已選取的經文與「心得：」欄位匯出至今日（操作當下日期）的 Google 或 Apple 日曆
+    async function recordSelectedNoteToCalendar(provider) {
+        const st = window._ttsState;
+        if (!st || !Array.isArray(st.queue) || st.queue.length === 0) return;
+
+        let targetItems = getDragSelectedBilingualItems();
+        if (targetItems.length === 0 && window._bilingualSelectedSet.size > 0) {
+            const sorted = Array.from(window._bilingualSelectedSet).sort((a, b) => a - b);
+            targetItems = sorted.map(i => st.queue[i]).filter(q => q && q.isVerse);
+        }
+        if (targetItems.length === 0) return;
+
+        if (isBilingualWebOn() || getOverlayLangMode() === 'en') {
+            if (window._bilingualLoadPromise) {
+                try { await window._bilingualLoadPromise; } catch (e) {}
+            } else if (targetItems.some(it => it && it.isVerse && !it._webLoaded)) {
+                await ensureQueueWebVerses(st.sessionId, st.queue);
+            }
+        }
+
+        const groups = groupAndDedupBilingualItems(targetItems);
+        const shareText = formatBilingualItemsShareText(targetItems);
+        if (groups.length === 0 || !shareText) return;
+
+        const mode = getOverlayLangMode();
+        const formatEnBook = (zhName) => {
+            const bInfo = _webBookMap.get(zhName);
+            if (!bInfo) return zhName;
+            return bInfo.en === 'Psalms' ? 'Psalm' : bInfo.en;
+        };
+
+        let title = '';
+        let notePrompt = '';
+        if (mode === 'en') {
+            const refStr = groups.map(g => `${formatEnBook(g.fullBook)}${g.expr ? ' ' + g.expr : ''}`).join('、');
+            title = `Devotional：${refStr}`;
+            notePrompt = 'Devotional：';
+        } else if (mode === 'bilingual') {
+            const refStr = groups.map(g => `${g.fullBook} (${formatEnBook(g.fullBook)})${g.expr ? ' ' + g.expr : ''}`).join('、');
+            title = `讀經心得 (Devotional)：${refStr}`;
+            notePrompt = '心得 (Devotional)：';
+        } else {
+            const refStr = groups.map(g => `${g.fullBook}${g.expr}`).join('、');
+            title = `讀經心得：${refStr}`;
+            notePrompt = '心得：';
+        }
+        const details = `${shareText}\n${notePrompt}`;
+
+        const now = new Date();
+        const todayObj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const tomorrowObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const startStr = formatCompactDate(todayObj);
+        const endStr = formatCompactDate(tomorrowObj);
+
+        if (provider === 'google') {
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+                `&text=${encodeURIComponent(title)}` +
+                `&dates=${startStr}/${endStr}` +
+                `&details=${encodeURIComponent(details)}`;
+            const isStandalonePwa = window.navigator.standalone === true ||
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            if (isStandalonePwa) {
+                window.location.href = url;
+            } else {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+            return;
+        }
+
+        const escapeICS = (str) => String(str || '')
+            .replace(/\\/g, '\\\\')
+            .replace(/;/g, '\\;')
+            .replace(/,/g, '\\,')
+            .replace(/\r?\n/g, '\\n');
+
+        const dtstamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const uid = `lect-note-${startStr}-${Date.now()}@jameshhsu-source.github.io`;
+        const icsContent = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Lect_Cht_New//Bible Reading Note//ZH',
+            'CALSCALE:GREGORIAN',
+            'BEGIN:VEVENT',
+            `UID:${uid}`,
+            `DTSTAMP:${dtstamp}`,
+            `DTSTART;VALUE=DATE:${startStr}`,
+            `DTEND;VALUE=DATE:${endStr}`,
+            `SUMMARY:${escapeICS(title)}`,
+            `DESCRIPTION:${escapeICS(details)}`,
+            'END:VEVENT',
+            'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `讀經心得_${startStr}.ics`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     // 點擊主畫面「經課經文」或「全年讀經」旁的喇叭圖示時，啟動或停止該區語音朗讀

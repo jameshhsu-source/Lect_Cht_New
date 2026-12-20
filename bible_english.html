@@ -430,9 +430,10 @@
             padding-top: 6px;
             border-top: 1px dashed rgba(148, 163, 184, 0.45);
             display: none;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 5px 8px;
         }
         .reader-share-bar.open {
             display: flex;
@@ -489,6 +490,39 @@
             border-color: #94a3b8;
             color: #0f172a;
         }
+        .reader-cal-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: 0.76rem;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+        .reader-cal-pill svg {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            color: #475569;
+        }
+        .reader-cal-pill a {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .reader-cal-pill a:hover {
+            color: #1d4ed8;
+        }
+        .reader-cal-sep {
+            color: #94a3b8;
+            font-weight: 400;
+        }
         .verse-card {
             background-color: rgba(255, 255, 255, 0.82);
             border-radius: 8px;
@@ -498,8 +532,10 @@
             cursor: pointer;
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
-        .verse-card:hover:not(.speaking):not(.selected):not(.jumped) {
-            background-color: rgba(226, 232, 240, 0.48);
+        @media (hover: hover) {
+            .verse-card:hover:not(.speaking):not(.selected):not(.jumped) {
+                background-color: rgba(226, 232, 240, 0.48);
+            }
         }
         .verse-card.speaking,
         .verse-card.selected,
@@ -978,6 +1014,7 @@
                 <div class="reader-share-actions">
                     <button type="button" id="readerClearBtn" class="reader-clear-btn" onmousedown="event.preventDefault()" onclick="clearReaderSelection()">重選</button>
                     <button type="button" id="readerCopyBtn" class="reader-copy-btn" onmousedown="event.preventDefault()" onclick="copySelectedReaderVerses()">複製經文</button>
+                    <span class="reader-cal-pill" title="將所選經文與讀經心得記錄至今日日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>心得：</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedReaderNoteToCalendar('google'); return false;">Google</a><span class="reader-cal-sep">/</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedReaderNoteToCalendar('apple'); return false;">Apple</a></span>
                 </div>
             </div>
         </div>
@@ -2215,13 +2252,13 @@
         return Promise.resolve(fallback(text));
     }
 
-    // 依目前「中英／英中」模式組裝所選經文並複製到剪貼簿
-    async function copySelectedReaderVerses() {
-        if (!state.bibleReady || state.selectedVerses.size === 0) return;
-        const copyBtn = document.getElementById("readerCopyBtn");
+    // 依目前「中英／英中」模式組裝所選經文的出處與分享文字
+    function buildSelectedReaderSharePayload() {
+        if (!state.bibleReady || state.selectedVerses.size === 0) return null;
+																 
         const sorted = Array.from(state.selectedVerses).sort((a, b) => a - b);
         const bookMeta = BIBLE_BOOKS[state.bookIdx - 1];
-        if (!bookMeta) return;
+        if (!bookMeta) return null;
 
         const [zhBook, enBook] = bookMeta;
         const vExpr = formatSelectedVerseNumbersExpr(sorted);
@@ -2241,12 +2278,20 @@
             ? [zhLine, enLine].filter(Boolean)
             : [enLine, zhLine].filter(Boolean);
         const shareText = lines.join("\n");
-        if (!shareText) return;
+        if (!shareText) return null;
+        return { count: sorted.length, zhBook, enBook, vExpr, zhRef, shareText };
+    }
 
-        const ok = await copyTextToClipboard(shareText);
+    // 依目前「中英／英中」模式組裝所選經文並複製到剪貼簿
+    async function copySelectedReaderVerses() {
+        const payload = buildSelectedReaderSharePayload();
+        if (!payload) return;
+        const copyBtn = document.getElementById("readerCopyBtn");
+
+        const ok = await copyTextToClipboard(payload.shareText);
         if (copyBtn) {
             copyBtn.dataset.feedback = "1";
-            copyBtn.textContent = ok ? `已複製（${sorted.length}節）` : "複製失敗";
+            copyBtn.textContent = ok ? `已複製（${payload.count}節）` : "複製失敗";
             copyBtn.classList.toggle("copied", ok);
             setTimeout(() => {
                 if (copyBtn.isConnected) {
@@ -2256,6 +2301,82 @@
                 }
             }, 1500);
         }
+    }
+
+    // 將目前已選取的中英經文與「心得：」欄位匯出至今日（操作當下日期）的 Google 或 Apple 日曆
+    function recordSelectedReaderNoteToCalendar(provider) {
+        const payload = buildSelectedReaderSharePayload();
+        if (!payload) return;
+
+        const enBookTitle = payload.enBook === "Psalms" ? "Psalm" : payload.enBook;
+        const chapVerse = `${state.chapterStr}:${payload.vExpr}`;
+        const zhFirst = isZhFirstOrder();
+        const title = zhFirst
+            ? `讀經心得 (Devotional)：${payload.zhBook} (${enBookTitle}) ${chapVerse}`
+            : `Devotional (讀經心得)：${enBookTitle} (${payload.zhBook}) ${chapVerse}`;
+        const notePrompt = zhFirst ? "心得 (Devotional)：" : "Devotional (心得)：";
+        const details = `${payload.shareText}\n${notePrompt}`;
+
+        const formatCompact = (dt) => {
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, "0");
+            const d = String(dt.getDate()).padStart(2, "0");
+            return `${y}${m}${d}`;
+        };
+        const now = new Date();
+        const todayObj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const tomorrowObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const startStr = formatCompact(todayObj);
+        const endStr = formatCompact(tomorrowObj);
+
+        if (provider === "google") {
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+                `&text=${encodeURIComponent(title)}` +
+                `&dates=${startStr}/${endStr}` +
+                `&details=${encodeURIComponent(details)}`;
+            const isStandalonePwa = window.navigator.standalone === true ||
+                (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+            if (isStandalonePwa) {
+                window.location.href = url;
+            } else {
+                window.open(url, "_blank", "noopener,noreferrer");
+            }
+            return;
+        }
+
+        const escapeICS = (str) => String(str || "")
+            .replace(/\\/g, "\\\\")
+            .replace(/;/g, "\\;")
+            .replace(/,/g, "\\,")
+            .replace(/\r?\n/g, "\\n");
+
+        const dtstamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+        const uid = `lect-bible-note-${startStr}-${Date.now()}@jameshhsu-source.github.io`;
+        const icsContent = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Lect_Cht_New//Bible Reading Note//ZH",
+            "CALSCALE:GREGORIAN",
+            "BEGIN:VEVENT",
+            `UID:${uid}`,
+            `DTSTAMP:${dtstamp}`,
+            `DTSTART;VALUE=DATE:${startStr}`,
+            `DTEND;VALUE=DATE:${endStr}`,
+            `SUMMARY:${escapeICS(title)}`,
+            `DESCRIPTION:${escapeICS(details)}`,
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `讀經心得_${startStr}.ics`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     // 將例句中的目標單字加粗凸顯
