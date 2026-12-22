@@ -20,10 +20,11 @@
         .card { background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: background-color 0.35s ease; }
         .search-area { display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 20px; }
         .date-input-wrap { flex: 2; min-width: 0; position: relative; display: flex; align-items: center; }
-        #dateInput { width: 100%; min-width: 0; padding: 10px 34px 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
-        .date-picker-btn { position: absolute; right: 4px; width: 28px; height: 28px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; background: transparent !important; color: #475569; border: none; border-radius: 4px; cursor: pointer; }
-        .date-picker-btn:hover { background-color: rgba(15, 23, 42, 0.08) !important; color: #0f172a; }
-        #datePickerNative { position: absolute; right: 4px; width: 28px; height: 28px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+        #dateInput { width: 100%; min-width: 0; padding: 10px 38px 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        .date-picker-icon { position: absolute; right: 4px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #475569; border-radius: 4px; pointer-events: none; }
+        .date-input-wrap:hover .date-picker-icon { color: #0f172a; }
+        #datePickerNative { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; z-index: 2; -webkit-appearance: none; appearance: none; }
+        #datePickerNative::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; padding: 0; }
         #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
         .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
         .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
@@ -552,19 +553,25 @@
 
     <div class="search-area">
         <div class="date-input-wrap">
-            <input type="text" id="dateInput" inputmode="numeric" placeholder="YYYY-MM-DD"
+            <input type="text" id="dateInput" inputmode="numeric" enterkeyhint="search" placeholder="YYYY-MM-DD"
                    oninput="document.getElementById('keywordInput').value=''"
-                   onkeydown="if(event.key==='Enter'){event.preventDefault();handleSearch();}"
+                   onchange="onDateInputBlurOrCommit()"
+                   onblur="onDateInputBlurOrCommit()"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();handleSearch();}"
                    title="可直接輸入年月日（如 2026-12-16 或 2026/12/16）">
-            <input type="date" id="datePickerNative" tabindex="-1" aria-hidden="true" onchange="syncFromNativePicker(this.value)">
-            <button type="button" class="date-picker-btn" onclick="openNativeDatePicker()" title="開啟日曆選擇日期" aria-label="開啟日曆選擇日期">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+																																  
+            <span class="date-picker-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
                     <line x1="8" y1="2" x2="8" y2="6"></line>
                     <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
-            </button>
+            </span>
+            <input type="date" id="datePickerNative" title="開啟日曆選擇日期" aria-label="開啟日曆選擇日期"
+                   onfocus="prepareNativeDatePicker(this)"
+                   onclick="prepareNativeDatePicker(this, true)"
+                   onchange="syncFromNativePicker(this.value)">
         </div>
         <input type="text" id="keywordInput" placeholder="節日關鍵字"
                oninput="document.getElementById('dateInput').value=''"
@@ -2350,16 +2357,16 @@
             return;
         }
 
-																																					  
-																														
-																															
-																															
-		   
-																		 
-        if (window._bilingualSelectedSet.has(targetIdx)) {
+									   
+							  
+							   
+							   
 	 
-	
-																											 
+				   
+        if (window._bilingualSelectedSet.has(targetIdx)) {
+  
+ 
+							
             window._bilingualSelectedSet.delete(targetIdx);
         } else {
             window._bilingualSelectedSet.add(targetIdx);
@@ -3112,6 +3119,8 @@
         const todayObj = new Date();
         const initDateStr = (hashScripture && hashScripture.dateStr) ? hashScripture.dateStr : getLocalDateString(todayObj);
         document.getElementById('dateInput').value = initDateStr;
+        const initPicker = document.getElementById('datePickerNative');
+        if (initPicker) initPicker.value = initDateStr;
         document.getElementById('keywordInput').value = ''; 
 
         handleSearch();
@@ -3162,28 +3171,50 @@
         return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
 
-    // 點擊右側小日曆圖示時喚醒原生日期選擇器
-    function openNativeDatePicker() {
-        const picker = document.getElementById('datePickerNative');
-        const textEl = document.getElementById('dateInput');
+    // 點擊右側小日曆圖示時先同步文字框日期（手指直接點擊透明 date input 本體以讓 iOS 原生月曆穩定彈出）
+    function prepareNativeDatePicker(picker, tryShow = false) {
+																   
+															
         if (!picker) return;
+        const textEl = document.getElementById('dateInput');
         const parsed = parseManualDateInput(textEl ? textEl.value : '');
-        if (parsed) picker.value = parsed;
-        if (typeof picker.showPicker === 'function') {
-            try { picker.showPicker(); return; } catch (e) {}
+        if (parsed && picker.value !== parsed) {
+													  
+            picker.value = parsed;
         }
-        picker.style.pointerEvents = 'auto';
-        picker.focus();
-        picker.click();
-        setTimeout(() => { picker.style.pointerEvents = 'none'; }, 300);
+        if (tryShow && typeof picker.showPicker === 'function') {
+            try { picker.showPicker(); } catch (e) {}
+        }
+																		
     }
 
-    // 從原生小日曆選完日期後，同步回文字框並立即查詢
+    // 從原生小日曆選完日期後，同步回文字框並立即自動查詢
     function syncFromNativePicker(val) {
         if (!val) return;
+        const activeDate = getActiveRenderedDateKey();
         document.getElementById('dateInput').value = val;
         document.getElementById('keywordInput').value = '';
-        handleSearch();
+        if (val !== activeDate || !window._lastRenderedArgs) {
+            handleSearch();
+        }
+    }
+
+    // 手動輸入日期後按手機鍵盤右上角「✓」（或離開輸入框）時，若日期有變動則立即自動查詢
+    function onDateInputBlurOrCommit() {
+        const dateInputEl = document.getElementById('dateInput');
+        const rawVal = dateInputEl ? dateInputEl.value.trim() : '';
+        if (!rawVal) return;
+        const normalized = parseManualDateInput(rawVal);
+        if (!normalized) {
+            handleSearch();
+            return;
+        }
+        const activeDate = getActiveRenderedDateKey();
+        if (normalized !== activeDate || !window._lastRenderedArgs) {
+            handleSearch();
+        } else if (dateInputEl.value !== normalized) {
+            dateInputEl.value = normalized;
+        }
     }
 
     // 處理「查詢」按鈕點擊，依使用者輸入分流至日期查詢或節日關鍵字搜尋
@@ -3263,6 +3294,8 @@
         if (closestEvents && closestEvents.length > 0) {
             const dateStr = getLocalDateString(closestDate);
             document.getElementById('dateInput').value = dateStr;
+            const kwPicker = document.getElementById('datePickerNative');
+            if (kwPicker) kwPicker.value = dateStr;
             renderData(closestEvents, closestDate);
             alertBox.style.display = 'block';
             const isPastOrToday = closestDate <= today;
