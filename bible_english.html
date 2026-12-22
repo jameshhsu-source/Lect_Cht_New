@@ -1678,17 +1678,17 @@
         if (!item || item.exampleEn || item._exampleSearched) return;
         if (!state.bibleReady || !state.webData || !state.cuvIndex) return;
         item._exampleSearched = true;
-											  
 
-									  
+
+		   
         const escaped = String(item.word || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         if (!escaped) return;
         const pat = new RegExp("\\b" + escaped + "\\b", "i");
         for (let b = 1; b <= 66; b++) {
-									   
+			
             const bookChaps = state.webData[String(b)];
             if (!bookChaps) continue;
-								  
+		  
             for (const chStr of Object.keys(bookChaps)) {
                 const evList = bookChaps[chStr];
                 if (!Array.isArray(evList)) continue;
@@ -1702,14 +1702,14 @@
                         item.exampleZh = aligned ? (cuvMap.get(i + 1) || "") : "";
                         item.ref = `${BIBLE_BOOKS[b - 1][0]} ${chStr}:${i + 1}`;
                         return;
-								  
+		  
                     }
                 }
-									 
+		  
             }
-								 
+		 
         }
-		   
+	 
     }
 
     // 初始化書卷與章數下拉選單（依「舊約 → 次經 → 新約」分組），並建立全本順序索引
@@ -2592,9 +2592,16 @@
         if (!listEl) return;
 
         if (srcEl) {
-            srcEl.textContent = BibleVocabManager.getSourceType() === "sheet"
+            srcEl.textContent = state.vocabList.length > 0
                 ? "來源：Google Sheet 共用單字庫"
-                : "來源：內建四級單字庫";
+                : "無法讀取 Google Sheet 單字庫";
+        }
+
+        if (state.vocabList.length === 0) {
+            if (countEl) countEl.textContent = "共 0 字";
+            listEl.innerHTML = `<div class="empty-hint">目前無法讀取 Google Sheet 共用單字庫。</div>`;
+            if (moreBtn) moreBtn.style.display = "none";
+            return;
         }
 
         if (state.activeLevels.size === 0) {
@@ -2666,6 +2673,12 @@
     function startNewQuizQuestion() {
         const box = document.getElementById("quizContainer");
         if (!box) return;
+
+        if (state.vocabList.length === 0) {
+            state.currentQuiz = null;
+            box.innerHTML = `<div class="empty-hint">目前無法讀取 Google Sheet 共用單字庫，暫無測驗題目。</div>`;
+            return;
+        }
 
         const activePool = state.vocabList.filter(it => state.activeLevels.has(it.level));
         if (activePool.length === 0) {
@@ -3195,7 +3208,7 @@
         loadSavedReaderPos();
         renderLevelPills();
 
-        // 1. 載入單字庫（優先讀取 Google Sheet，未設定時載入內建 400 字單字庫）
+        // 1. 載入單字庫（僅讀取 Google Sheet 共用單字庫）
         state.vocabList = await BibleVocabManager.loadVocab();
         rebuildActiveVocabLookupMap();
         renderLevelPills();
@@ -3214,7 +3227,7 @@
             state.apoData = apoData;
             state.bibleReady = true;
 
-										
+		  
             initReaderSelectors();
             renderCurrentChapter();
             if (state.activeTab === "vocab") renderVocabList();

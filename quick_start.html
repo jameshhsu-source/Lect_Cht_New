@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta property="og:title" content="如何使用本系統｜中文三代經課" />
+    <meta property="og:description" content="快速認識中文三代經課：節期查詢、站內讀經與朗讀、選節複製與日曆靈修筆記、中英對照聖經與單字工具。" />
+    <meta property="og:type" content="website" />
+    <title>如何使用本系統｜中文三代經課</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        /* 頁面基礎版面與主容器（對齊 about_church_year.html 閱讀體驗與節期色票） */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        h1 {
+            color: #1e40af;
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin: 0 0 18px;
+            font-size: 1.65rem;
+            line-height: 1.35;
+        }
+        .intro-lead {
+            color: #475569;
+            font-size: 0.98rem;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #2563eb;
+            margin-top: 38px;
+            margin-bottom: 12px;
+            border-left: 5px solid #3b82f6;
+            padding-left: 11px;
+            font-size: 1.24rem;
+            line-height: 1.4;
+        }
+        p {
+            margin: 8px 0 12px;
+        }
+        ul, ol {
+            margin: 8px 0 14px;
+            padding-left: 22px;
+        }
+        li {
+            margin-bottom: 6px;
+        }
+        code {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.88em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        /* 頂部快速跳轉膠囊目錄 */
+        .toc-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: rgba(241, 245, 249, 0.85);
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 26px;
+        }
+        .toc-nav a {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #334155;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 4px 11px;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .toc-nav a:hover {
+            border-color: #2563eb;
+            color: #1d4ed8;
+            background-color: #eff6ff;
+        }
+
+        /* 編號標記圓點（對應示意卡上的 ① ② ③ ④） */
+        .num-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #1e40af;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-right: 4px;
+            vertical-align: text-bottom;
+            flex-shrink: 0;
+        }
+        .num-tag.amber {
+            background-color: #b45309;
+        }
+        .num-tag.teal {
+            background-color: #0f766e;
+        }
+
+        /* 高擬真「迷你介面示意卡（UI Mockup）」外框與內部真實元件樣式 */
+        .mockup-frame {
+            margin: 14px 0 18px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .mockup-window {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 16px 18px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+        .mockup-window.season-advent {
+            background-color: #eef4ff;
+        }
+        .mockup-window.season-ordinary {
+            background-color: #eef8f1;
+        }
+        .mockup-caption {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        /* 模擬 index.html 頁首、節期徽章、搜尋框與區塊列 */
+        .mk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .mk-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .mk-right-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 1px;
+        }
+        .mk-guide-top {
+            font-size: 0.68rem;
+            color: #64748b;
+            line-height: 1.25;
+        }
+        .mk-nav {
+            font-size: 0.8rem;
+            color: #334155;
+            line-height: 1.35;
+        }
+        .mk-season-line {
+            font-size: 0.86rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+        .mk-badge-blue {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: 1px solid #2563eb;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            margin-right: 4px;
+        }
+        .mk-search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .mk-date-box {
+            flex: 2;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 7px 9px;
+            font-size: 0.86rem;
+            color: #0f172a;
+        }
+        .mk-kw-box {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 7px 9px;
+            font-size: 0.86rem;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mk-query-btn {
+            padding: 7px 11px;
+            background-color: rgba(15, 23, 42, 0.07);
+            color: #334155;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .mk-day-heading {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 4px 0 10px;
+        }
+        .mk-sec-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #334155;
+            background: rgba(15, 23, 42, 0.05);
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-top: 12px;
+        }
+        .mk-tts-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: #475569;
+            font-size: 0.73rem;
+            font-weight: 600;
+        }
+        .mk-tts-pill svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        .mk-list {
+            padding-left: 12px;
+            margin-top: 7px;
+            font-size: 0.87rem;
+            color: #1e293b;
+        }
+        .mk-link {
+            color: #2563eb;
+            font-weight: 500;
+        }
+        .mk-cal-line {
+            margin-top: 6px;
+            font-size: 0.83rem;
+            color: #475569;
+        }
+        .mk-cal-line span {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+        .mk-dual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .mk-track-box {
+            border: 1px solid #cbd5e1;
+            background: rgba(255, 255, 255, 0.78);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.83rem;
+        }
+
+        /* 模擬全畫面經文視窗（Overlay）與選節分享／日曆心得列 */
+        .mk-ov-header {
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #cbd5e1;
+            padding: 10px 12px;
+            border-radius: 10px 10px 0 0;
+            margin: -16px -18px 12px;
+        }
+        .mk-ov-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .mk-ov-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .mk-ov-back {
+            font-weight: 700;
+            text-decoration: underline;
+            color: #000000;
+            font-size: 0.86rem;
+        }
+        .mk-ov-meta {
+            font-size: 0.78rem;
+            color: #64748b;
+            border-left: 1px solid #cbd5e1;
+            padding-left: 8px;
+        }
+        .mk-ov-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .mk-round-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 26px;
+            padding: 0 9px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .mk-round-btn.primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .mk-share-bar {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .mk-share-hint {
+            font-size: 0.78rem;
+            color: #475569;
+        }
+        .mk-share-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+        .mk-pill-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .mk-pill-action.white {
+            background-color: #ffffff;
+            font-weight: 500;
+        }
+        .mk-pill-action .bl {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        .mk-passage-title {
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: #0f172a;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #cbd5e1;
+            margin-bottom: 8px;
+        }
+        .mk-verse {
+            padding: 7px 10px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            border-left: 3px solid transparent;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: #334155;
+        }
+        .mk-verse.selected {
+            background-color: #fef3c7;
+            border-left-color: #d97706;
+            color: #0f172a;
+        }
+        .mk-vnum {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #b45309;
+            margin-right: 4px;
+        }
+        .mk-verse:not(.selected) .mk-vnum {
+            color: #64748b;
+        }
+        .mk-web-sub {
+            margin-top: 2px;
+            font-size: 0.84rem;
+            color: #475569;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* 模擬中英對照聖經頂部工具列、四級膠囊、單字查義卡與搜尋結果 */
+        .mk-tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.06);
+            padding: 3px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+        }
+        .mk-tab {
+            flex: 1;
+            text-align: center;
+            padding: 4px 6px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .mk-tab.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        .mk-lvl-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            margin-bottom: 7px;
+        }
+        .mk-lvl-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .mk-lvl {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #ffffff;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+        .mk-lvl.basic { background-color: #15803d; }
+        .mk-lvl.inter { background-color: #2563eb; }
+        .mk-lvl.adv   { background-color: #7c3aed; }
+        .mk-lvl.theo  { background-color: #b45309; }
+        .mk-reader-ctrl {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.45);
+        }
+        .mk-sel {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 0.78rem;
+            background: #ffffff;
+            color: #1e293b;
+        }
+        .mk-inspect-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #b45309;
+            border-radius: 7px;
+            padding: 5px 9px;
+            margin: 7px 0;
+            font-size: 0.82rem;
+        }
+        .mk-lvl-tag-theo {
+            background-color: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+        .mk-hit-basic { border-bottom: 2px dotted #15803d; }
+        .mk-bsearch-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.45);
+        }
+        .mk-search-hit-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #2563eb;
+            border-radius: 8px;
+            padding: 8px 11px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .mk-tier-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .mk-mark {
+            background-color: #fef08a;
+            padding: 0 2px;
+            border-radius: 2px;
+            font-weight: 600;
+        }
+
+        /* 比較表格、提示框與個人簡介區塊 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 18px;
+            font-size: 0.91rem;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 9px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .callout-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #0f766e;
+            border-radius: 8px;
+            padding: 11px 15px;
+            margin: 14px 0;
+            font-size: 0.92rem;
+        }
+        .pwa-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 14px 0;
+        }
+        .pwa-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 0.91rem;
+        }
+        .pwa-card h4 {
+            margin: 0 0 8px;
+            color: #1e40af;
+            font-size: 0.98rem;
+        }
+        .author-box {
+            background: rgba(248, 250, 252, 0.92);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-top: 12px;
+            font-size: 0.94rem;
+            color: #334155;
+        }
+        .author-box a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .author-box a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+            }
+            .container {
+                border-radius: 0;
+                padding: 22px 16px 32px;
+                box-shadow: none;
+            }
+            .mockup-frame {
+                padding: 10px;
+            }
+            .mockup-window {
+                padding: 13px 12px;
+            }
+            .mk-ov-header {
+                margin: -13px -12px 10px;
+            }
+            .mk-dual-grid,
+            .pwa-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-link">← 返回中文三代經課</a>
+
+    <h1>如何使用本系統：中文三代經課指南</h1>
+
+    <p class="intro-lead">歡迎使用「中文三代經課」！本系統整合了<strong>主日／聖日崇拜經課</strong>、<strong>教會年全年讀經計畫</strong>、<strong>傳統聖詩與現代詩歌</strong>、<strong>馬丁路德講道集金句</strong>，以及<strong>中英對照聖經與單字工具</strong>，方便您一頁完成日常靈修、主日預備與聖經英文自習。</p>
+
+    <nav class="toc-nav" aria-label="系統使用章節導覽">
+        <a href="#sec-1">一、認識主畫面</a>
+        <a href="#sec-2">二、查日期與雙軌經課</a>
+        <a href="#sec-3">三、讀經與語音朗讀</a>
+        <a href="#sec-4">四、選節複製與日曆紀錄</a>
+        <a href="#sec-5">五、中英聖經與單字工具</a>
+        <a href="#sec-6">六、加到手機主畫面</a>
+        <a href="#sec-7">七、關於作者與聯絡</a>
+    </nav>
+
+    <!-- ==================== 第一章 ==================== -->
+    <h2 id="sec-1">一、 一分鐘認識「三代經課」主畫面</h2>
+    <p>打開首頁即自動對齊<strong>今天</strong>並換上當前節期的代表底色，畫面包含以下區塊：</p>
+
+    <div class="mockup-frame">
+        <div class="mockup-window season-advent">
+            <div class="mk-header">
+                <div class="mk-title">三代經課</div>
+                <div class="mk-right-col">
+                    <div class="mk-guide-top">？ 如何使用本系統</div>
+                    <div class="mk-nav"><span class="num-tag">1</span>中英對照聖經 ｜ 關於教會年</div>
+                </div>
+            </div>
+            <div class="mk-season-line">
+                <span class="num-tag">2</span><span class="mk-badge-blue">甲年．將臨期</span> 預備慶祝基督的降生、等候基督的再臨。
+            </div>
+            <div class="mk-search-row">
+                <div class="mk-date-box"><span><span class="num-tag">3</span>2026-12-22</span><span>📅</span></div>
+                <div class="mk-kw-box">節日關鍵字</div>
+                <div class="mk-query-btn">查詢</div>
+            </div>
+            <div class="mk-day-heading">將臨期第四主日</div>
+            <div class="mk-sec-bar">
+                <span><span class="num-tag">4</span>經課經文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>中文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>英文</span>
+            </div>
+            <div class="mk-list">
+                <div><span class="mk-link">以賽亞書 7:10-16</span></div>
+                <div><span class="mk-link">詩篇 80:1-7, 17-19</span></div>
+                <div><span class="mk-link">羅馬書 1:1-7</span></div>
+                <div><span class="mk-link">馬太福音 1:18-25</span></div>
+            </div>
+            <div class="mk-sec-bar">
+                <span><span class="num-tag">5</span>全年讀經</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>中文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>英文</span>
+            </div>
+            <div class="mk-list">
+                <div><span class="mk-link">以賽亞書 65</span>、<span class="mk-link">以賽亞書 66</span></div>
+                <div><span class="mk-link">馬太福音 26</span></div>
+                <div><span class="mk-link">詩篇 34</span></div>
+                <div class="mk-cal-line">讀完記錄至 <span>Google</span> / <span>Apple</span> 日曆</div>
+            </div>
+            <div class="mk-sec-bar"><span><span class="num-tag">6</span>詩歌 ／ 馬丁路德金句</span></div>
+            <div class="mk-list">
+                <div>• <span class="mk-link">O Come, O Come, Emmanuel (以馬內利懇求降臨)</span></div>
+                <div style="margin-top:4px; color:#334155;">「這孩子不僅屬於馬利亞，更是為你我而生的救主……」<span style="color:#64748b; font-size:0.8rem;">—《教會年講道集》</span></div>
+            </div>
+        </div>
+        <div class="mockup-caption">▲ 主畫面示意卡：整合主日經課、每日讀經進度、詩歌與馬丁路德金句</div>
+    </div>
+
+    <ul>
+        <li><span class="num-tag">1</span><strong>頂部導覽</strong>：前往「中英對照聖經」閱讀全本聖經與單字，或點「關於教會年」了解各節期意義。</li>
+        <li><span class="num-tag">2</span><strong>節期色塊徽章</strong>：顯示當前的甲／乙／丙年與教會年節期代表色。</li>
+        <li><span class="num-tag">3</span><strong>日期與節日查詢</strong>：可依日期查詢，或輸入節日關鍵字尋找最近一次的節期。</li>
+        <li><span class="num-tag">4</span><strong>經課經文</strong>：當週主日或特定聖日的四段崇拜讀經。</li>
+        <li><span class="num-tag">5</span><strong>全年讀經</strong>：配合教會年節奏編排的每日讀經進度，一年讀完全本聖經 66 卷。</li>
+        <li><span class="num-tag">6</span><strong>詩歌與馬丁路德金句</strong>：推薦契合節期的傳統聖詩與現代詩歌（點擊開啟 YouTube 聆聽），並附上馬丁路德對應節期或經文的講道金句。</li>
+    </ul>
+
+    <!-- ==================== 第二章 ==================== -->
+    <h2 id="sec-2">二、 查日期、查節日與「常年期雙軌」經課</h2>
+    <ul>
+        <li><strong>查日期</strong>：可點日曆圖示挑選，或直接輸入 <code>2026-12-25</code>、<code>2026/12/25</code>、<code>20261225</code>。查詢一般平日（如週二）時，「全年讀經」會顯示該日進度，「經課經文」則自動顯示本週所屬的主日或節期聖日。</li>
+        <li><strong>查節日關鍵字</strong>：在右側輸入「<code>復活</code>」、「<code>聖灰</code>」、「<code>棕枝</code>」、「<code>將臨</code>」、「<code>改革</code>」等字詞，即可跳至距離本週最近一次的該節日。</li>
+        <li><strong>常年期雙軌經課</strong>：三一主日後的常年期主日會並列呈現兩種舊約路線：</li>
+    </ul>
+
+    <div class="mockup-frame">
+        <div class="mockup-window season-ordinary" style="padding: 12px 14px;">
+            <div class="mk-dual-grid">
+                <div class="mk-track-box">
+                    <div style="font-weight:700; margin-bottom:4px;">【半連續式】</div>
+                    <div>按書卷順序逐週連續讀完特定舊約歷史與敘事，搭配對應詩篇。</div>
+                </div>
+                <div class="mk-track-box">
+                    <div style="font-weight:700; margin-bottom:4px;">【呼應式】</div>
+                    <div>選讀在主題或預言上與當日福音書互相呼應的舊約經文與詩篇。</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-caption">▲ 朗讀雙軌經課時，系統會自動合併重複的新約經文，不會唸兩遍</div>
+    </div>
+
+    <!-- ==================== 第三章 ==================== -->
+    <h2 id="sec-3">三、 站內讀經與語音朗讀視窗</h2>
+    <p>點擊首頁任一經文（或標題旁的 <code>🔊 中文</code>／<code>🔊 英文</code>），即會在站內打開全畫面經文視窗：</p>
+
+    <div class="mockup-frame">
+        <div class="mockup-window season-advent">
+            <div class="mk-ov-header">
+                <div class="mk-ov-top">
+                    <div class="mk-ov-left">
+                        <span class="mk-ov-back">← 返回系統</span>
+                        <span class="mk-ov-meta">經課經文｜已暫停：撒下7:1</span>
+                    </div>
+                    <div class="mk-ov-right">
+                        <span class="mk-round-btn"><span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;">1</span>中英對照</span>
+                        <span class="mk-round-btn" title="朗讀語速"><span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;">2</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 12 9.8"/><line x1="12" y1="18" x2="12" y2="12"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/></svg></span>
+                        <span class="mk-round-btn primary"><span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;background:#1e3a8a;">3</span>▶ 繼續</span>
+                    </div>
+                </div>
+                <div class="mk-share-bar">
+                    <span class="mk-share-hint">已選 2 節：撒母耳記下7:1-2</span>
+                    <div class="mk-share-btns">
+                        <span class="mk-pill-action white">重選</span>
+                        <span class="mk-pill-action"><span class="num-tag amber" style="width:17px;height:17px;font-size:0.68rem;">4</span>複製經文</span>
+                        <span class="mk-pill-action"><span class="num-tag teal" style="width:17px;height:17px;font-size:0.68rem;">5</span>📅 心得：<span class="bl">Google</span> / <span class="bl">Apple</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mk-passage-title">撒母耳記下 7:1-11, 16 (2 Samuel 7:1-11, 16)</div>
+            <div class="mk-verse selected">
+                <div><span class="mk-vnum">7:1</span>王住在自己宮中，耶和華使他安靖，不被四圍的仇敵擾亂。</div>
+                <div class="mk-web-sub">When the king lived in his house, and Yahweh had given him rest from all his enemies all around,</div>
+            </div>
+            <div class="mk-verse selected">
+                <div><span class="mk-vnum">7:2</span>那時，王對先知拿單說：看哪，我住在香柏木的宮中，神的約櫃反在幔子裡。</div>
+                <div class="mk-web-sub">the king said to Nathan the prophet, “See now, I dwell in a house of cedar, but God’s ark dwells within curtains.”</div>
+            </div>
+        </div>
+        <div class="mockup-caption">▲ 站內經文視窗：支援語系與語速切換，點選經節即可複製或記心得至日曆</div>
+    </div>
+
+    <ul>
+        <li><strong>點經文閱讀 vs. 點喇叭朗讀</strong>：點經文連結會靜音開啟並定位到該段；點 <code>🔊 中文</code> 或 <code>🔊 英文</code> 則直接開始連續語音朗讀。</li>
+        <li><span class="num-tag">1</span><strong>切換語言顯示</strong>：點擊可循環切換 <code>中文</code> → <code>英文</code> → <code>中英對照</code>。</li>
+        <li><span class="num-tag">2</span><strong>調整語速</strong>：點擊儀表板圖示可循環切換朗讀速度。</li>
+        <li><span class="num-tag">3</span><strong>暫停與當日續播</strong>：隨時可暫停或繼續；同一天內若關閉視窗再重開朗讀，會自動從上次停下的那一節接續播放。</li>
+        <li><strong>點擊經節的兩種用途</strong>：<strong>朗讀中</strong>點某節會直接跳讀該節；<strong>未朗讀或暫停時</strong>點經節則會標為<strong>黃底選取</strong>（直接點選即可單選或多選）。</li>
+    </ul>
+
+    <!-- ==================== 第四章 ==================== -->
+    <h2 id="sec-4">四、 選節複製、讀經心得與完讀日曆</h2>
+    <p>點選經節出現黃底後，頂部會展開工具列；系統也提供兩種日曆紀錄功能，分工如下：</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">功能名稱</th>
+                <th style="width: 23%;">記錄日期</th>
+                <th>用途與帶入內容</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="num-tag amber">4</span><strong>複製經文</strong></td>
+                <td>複製至剪貼簿</td>
+                <td>依目前顯示語言（中／英／中英）將所選經文與書卷章節一鍵複製，方便貼到訊息或筆記。</td>
+            </tr>
+            <tr>
+                <td><span class="num-tag teal">5</span><strong>心得：Google / Apple</strong><br><span style="font-size:0.82rem;color:#64748b;">（首頁與中英聖經皆有）</span></td>
+                <td><strong>永遠記在「今天」</strong></td>
+                <td>無論正在看哪一天的經課，靈修領受都直接記在今天。日曆標題與內容會隨當下語言自動切換（<code>讀經心得</code>／<code>Devotional</code>），並帶入所選經文與 <code>心得：</code> 欄位供您接著填寫。</td>
+            </tr>
+            <tr>
+                <td><strong>讀完記錄至 Google / Apple 日曆</strong><br><span style="font-size:0.82rem;color:#64748b;">（首頁「全年讀經」下方）</span></td>
+                <td><strong>記在「所查進度當日」</strong></td>
+                <td>補讀或預讀時，會記在該進度所屬的那一天（標題為 <code>已讀完：……</code>），方便在日曆上追蹤哪天漏讀。</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="callout-box">
+        <strong>💡 下載全年讀經表：</strong>點擊首頁頁尾的「產生 <u>今年</u> / <u>明年</u> 讀經計畫」，即可下載整份教會年讀經進度表（<code>.csv</code> 檔），方便列印或用試算表打勾追蹤。
+    </div>
+
+    <!-- ==================== 第五章 ==================== -->
+    <h2 id="sec-5">五、 中英對照聖經、全本搜尋與單字工具</h2>
+    <p>點擊首頁右上角「<strong>中英對照聖經</strong>」，即可整章閱讀中英聖經、搜尋關鍵字並練習聖經英文單字：</p>
+
+    <div class="mockup-frame">
+        <div class="mockup-window">
+            <div class="mk-tabs">
+                <div class="mk-tab active"><span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;">1</span>聖經閱讀</div>
+                <div class="mk-tab">單字庫</div>
+                <div class="mk-tab">單字測驗</div>
+            </div>
+            <div class="mk-lvl-row">
+                <div class="mk-lvl-pills">
+                    <span class="num-tag" style="width:18px;height:18px;font-size:0.7rem;">2</span>
+                    <span class="mk-lvl basic">基礎</span>
+                    <span class="mk-lvl inter">中級</span>
+                    <span class="mk-lvl adv">進階</span>
+                    <span class="mk-lvl theo">神學</span>
+                </div>
+                <span style="font-size:0.74rem;color:#475569;text-decoration:underline;">全選</span>
+            </div>
+            <div class="mk-reader-ctrl">
+                <div style="display:flex;gap:4px;align-items:center;">
+                    <span class="mk-sel">1. 創世記 (Genesis) ▾</span>
+                    <span class="mk-sel">‹</span>
+                    <span class="mk-sel">第 1 章 ▾</span>
+                    <span class="mk-sel">›</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;">
+                    <span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;">3</span>
+                    <span class="mk-tts-pill">中英</span>
+                    <span class="mk-tts-pill">🔊 朗讀本章</span>
+                    <span class="mk-tts-pill" style="background:#e2e8f0;color:#0f172a;">單字標示</span>
+                    <span class="mk-tts-pill">雙欄整章</span>
+                </div>
+            </div>
+
+            <!-- 單字查義小卡 -->
+            <div class="mk-inspect-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                    <span class="num-tag amber" style="width:17px;height:17px;font-size:0.68rem;">4</span>
+                    <strong>covenant</strong>
+                    <span class="mk-tts-pill" style="padding:0 5px;">🔊</span>
+                    <span style="color:#64748b;font-style:italic;">noun</span>
+                    <span class="mk-lvl-tag-theo">神學</span>
+                    <span style="font-weight:600;">盟約；聖約</span>
+                </div>
+                <span style="color:#64748b;">✕</span>
+            </div>
+
+            <!-- 搜尋列 -->
+            <div class="mk-bsearch-bar">
+                <span class="num-tag teal" style="width:18px;height:18px;font-size:0.7rem;">5</span>
+                <span class="mk-sel">全書 ▾</span>
+                <span class="mk-sel" style="flex:1;color:#0f172a;">恩典 憐憫</span>
+                <span class="mk-sel" style="background:#f1f5f9;font-weight:600;">搜尋</span>
+            </div>
+            <div class="mk-search-hit-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                    <strong style="color:#2563eb;font-size:0.82rem;">希伯來書 4:16</strong>
+                    <span class="mk-tier-badge">完整詞 / 分散命中</span>
+                </div>
+                <div>所以，我們只管坦然無懼地來到施<span class="mk-mark">恩</span>的寶座前，為要得<span class="mk-mark">憐恤</span>，蒙<span class="mk-mark">恩惠</span>，作隨時的幫助。</div>
+            </div>
+
+            <!-- 經節彩色底線示意 -->
+            <div class="mk-verse" style="margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                <div style="font-size:0.88rem;color:#0f172a;"><strong style="color:#2563eb;margin-right:5px;">1:4</strong>神看光是好的，就把光暗分開了。</div>
+                <div style="font-size:0.86rem;color:#334155;margin-top:3px;">God saw the <span class="mk-hit-basic">light</span>, and saw that it was good. God divided the <span class="mk-hit-basic">light</span> from the <span class="mk-hit-basic">darkness</span>.</div>
+            </div>
+        </div>
+        <div class="mockup-caption">▲ 中英對照聖經示意卡：頂部常駐控制列，支援單字點選查義與全本關鍵字搜尋</div>
+    </div>
+
+    <ul>
+        <li><span class="num-tag">1</span><strong>三大分頁</strong>：<strong>聖經閱讀</strong>（含正典 66 卷與次經 7 卷，點選經節可複製或記心得至日曆）、<strong>單字庫</strong>（以 Google Sheet 共用單字庫為準，附發音與經文例句跳轉）、<strong>單字測驗</strong>（「看中文選英文」四選一練習）。</li>
+        <li><span class="num-tag">2</span><strong>四級難度篩選</strong>：點選「<strong style="color:#15803d;">基礎</strong>、<strong style="color:#2563eb;">中級</strong>、<strong style="color:#7c3aed;">進階</strong>、<strong style="color:#b45309;">神學</strong>」膠囊，可同步篩選經文單字底線、單字庫與測驗範圍。</li>
+        <li><span class="num-tag">3</span><strong>中英順序與閱讀工具</strong>：點擊 <code>中英</code> 可切換為 <code>英中</code>（朗讀語音亦會跟著切換為英文）；<code>雙欄整章</code> 則可改為左右整章並列呈現。</li>
+        <li><span class="num-tag amber">4</span><strong>經文單字即點即查</strong>：開啟「單字標示」後，點擊英文經文中帶彩色底線的單字，頂部即會顯示中文解釋與發音鈕。</li>
+        <li><span class="num-tag teal">5</span><strong>全本經文關鍵字搜尋</strong>：可選搜尋範圍（全書／舊約／新約／次經）並輸入中或英文關鍵字；結果以<strong>完整詞優先、分散命中居後</strong>分頁列出，點擊單節即可跳至該章閱讀。</li>
+    </ul>
+
+    <!-- ==================== 第六章 ==================== -->
+    <h2 id="sec-6">六、 加到手機主畫面</h2>
+    <p>本系統可加到手機主畫面，就能擁有隱藏瀏覽器網址列的閱讀空間：</p>
+
+    <div class="pwa-grid">
+        <div class="pwa-card">
+            <h4>📱 iPhone / iPad (Safari)</h4>
+            <ol style="margin:0; padding-left:18px;">
+                <li>以 <strong>Safari</strong> 開啟本系統首頁。</li>
+                <li>點擊底部「<strong>分享</strong>」圖示（方框向上箭頭）。</li>
+                <li>選取「<strong>加入主畫面</strong>」→ 點擊「新增」。</li>
+            </ol>
+        </div>
+        <div class="pwa-card">
+            <h4>🤖 Android 手機 (Chrome / Edge)</h4>
+            <ol style="margin:0; padding-left:18px;">
+                <li>以 <strong>Chrome</strong> 開啟本系統首頁。</li>
+                <li>點擊右上角「<strong>⋮</strong>」選單。</li>
+                <li>選取「<strong>加到主畫面</strong>」或「<strong>安裝應用程式</strong>」。</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- ==================== 第七章 ==================== -->
+    <h2 id="sec-7">七、 關於作者與聯絡方式</h2>
+    <div class="author-box">
+        <p style="margin-top: 0;">小弟是中華福音神學院校友，目前繼續在信義神學院聖經碩士科進修；平日仍為五斗米折腰，在職場擔任程式設計師。在信義宗教會的服事主要是配搭講道與崇拜主領，偶爾也兼任樂手與音控。</p>
+        <p>在教會服事與日常靈修的過程中，我一直期盼能有一套工具，將教會年節期靈修、聖樂選配、聖經查考，以及馬丁路德在歷代節期中的相關信息整合在一起。為此，我結合服事經驗、神學裝備、以及軟體開發的跨域專長，一步步打造出這套系統，期盼能成為自己、以及眾聖徒靈修與服事上的幫助。</p>
+        <p style="margin-bottom: 0;">若您在使用上有任何問題或建議，歡迎隨時來信與我聯絡：<a href="mailto:jameshhsu@gmail.com">jameshhsu@gmail.com</a></p>
+    </div>
+
+    <div style="text-align: left; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+        <a href="index.html" class="back-link" style="margin-bottom: 0;">← 返回中文三代經課</a>
+    </div>
+</div>
+
+</body>
+</html>

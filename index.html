@@ -28,9 +28,13 @@
         .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
         .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
         .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }        
-        .header-area { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+        .header-area { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px; gap: 10px; }
         h2 { color: #0f172a; margin: 0; }
-        .header-nav { display: flex; align-items: baseline; gap: 6px; }
+        .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+        .guide-top-link { display: inline-flex; align-items: center; gap: 3px; color: #64748b; text-decoration: none; font-size: 0.74rem; line-height: 1.25; letter-spacing: 0.02em; transition: color 0.15s ease; }
+        .guide-top-link svg { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.85; }
+        .guide-top-link:hover { color: #2563eb; text-decoration: underline; }
+        .header-nav { display: flex; align-items: baseline; gap: 6px; line-height: 1.35; }
         .header-nav-sep { color: #cbd5e1; font-size: 0.8em; user-select: none; }
         .about-link { color: #333; text-decoration: none; font-size: 0.85em; }
         .about-link:hover { text-decoration: underline; }
@@ -534,10 +538,13 @@
 <div class="card">
     <div class="header-area">
         <h2>三代經課</h2>
-        <div class="header-nav">
-            <a href="bible_english.html" class="about-link">中英對照聖經</a>
-            <span class="header-nav-sep" aria-hidden="true">｜</span>
-            <a href="about_church_year.html" class="about-link">關於教會年</a>
+        <div class="header-right">
+            <a href="quick_start.html" class="guide-top-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>如何使用本系統</span></a>
+            <div class="header-nav">
+                <a href="bible_english.html" class="about-link">中英對照聖經</a>
+                <span class="header-nav-sep" aria-hidden="true">｜</span>
+                <a href="about_church_year.html" class="about-link">關於教會年</a>
+            </div>
         </div>
     </div>
 
@@ -2331,8 +2338,8 @@
         syncBilingualShareBar();
     }
 
-    // 在未發聲／暫停狀態下點選經文節次時，切換單節選取或以 Shift+點擊選取連續區間
-    function toggleBilingualVerseSelection(targetIdx, isShift = false) {
+    // 在未發聲／暫停狀態下點選經文節次時，直接切換單選／多選狀態
+    function toggleBilingualVerseSelection(targetIdx) {
         const st = window._ttsState;
         if (!st || !st.activeKey || !Array.isArray(st.queue) || targetIdx < 0 || targetIdx >= st.queue.length) return;
         const item = st.queue[targetIdx];
@@ -2343,16 +2350,16 @@
             return;
         }
 
-        if (isShift && typeof window._bilingualLastClickedIdx === 'number' && window._bilingualLastClickedIdx >= 0) {
-            // 按住 Shift 點擊時，將上一次點擊節次與本次節次之間的所有經文一併納入選取
-            const lo = Math.min(window._bilingualLastClickedIdx, targetIdx);
-            const hi = Math.max(window._bilingualLastClickedIdx, targetIdx);
-            for (let i = lo; i <= hi; i++) {
-                if (st.queue[i] && st.queue[i].isVerse) {
-                    window._bilingualSelectedSet.add(i);
-                }
-            }
-        } else if (window._bilingualSelectedSet.has(targetIdx)) {
+																																					  
+																														
+																															
+																															
+		   
+																		 
+        if (window._bilingualSelectedSet.has(targetIdx)) {
+	 
+	
+																											 
             window._bilingualSelectedSet.delete(targetIdx);
         } else {
             window._bilingualSelectedSet.add(targetIdx);
@@ -2686,7 +2693,7 @@
             const targetIdx = Number(itemEl.getAttribute('data-tts-idx'));
             if (!Number.isNaN(targetIdx)) {
                 if (window._ttsState.isPaused) {
-                    toggleBilingualVerseSelection(targetIdx, Boolean(ev.shiftKey));
+                    toggleBilingualVerseSelection(targetIdx);
                     return;
                 }
                 jumpToTtsIndex(targetIdx);
