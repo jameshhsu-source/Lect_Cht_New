@@ -1529,6 +1529,9 @@
         window._bilingualSelectedSet.clear();
         window._bilingualLastClickedIdx = null;
         if (overlay) overlay.classList.remove('open');
+        if (window.location.hash && window.location.hash.startsWith('#open-scripture=') && window.history && window.history.replaceState) {
+            try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+        }
         if (contentEl) {
             contentEl.innerHTML = '';
             contentEl.classList.remove('tts-interactive', 'tts-en-only');
@@ -1846,8 +1849,6 @@
         if (units.length === 0) {
             if (autoPlay) {
                 setTtsBtnVisual(btn, false, isEnTts ? '無可朗讀之英文經文' : '無可朗讀之和合本經文', btnKey);
-            } else if (!isBilingualWebOn() && options.fallbackHref) {
-                window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
         }
@@ -2087,8 +2088,6 @@
             if (autoPlay) {
                 const errMsg = (err && err.message === 'WEB_LOAD_FAILED') ? '無法載入 web_bible.js' : '無法載入 bible.js';
                 setTtsBtnVisual(btn, false, errMsg, btnKey);
-            } else if (!isBilingualWebOn() && options.fallbackHref) {
-                window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
         }
@@ -2106,8 +2105,6 @@
             closeTtsOverlay();
             if (autoPlay) {
                 setTtsBtnVisual(btn, false, isEnTts ? '查無對應英文經文' : '查無對應和合本經文', btnKey);
-            } else if (!isBilingualWebOn() && options.fallbackHref) {
-                window.open(options.fallbackHref, '_blank', 'noopener,noreferrer');
             }
             return;
         }
@@ -2585,12 +2582,11 @@
         await openSectionOverlayView(btn, { autoPlay: true, hadPrevActive });
     }
 
-    // 解析使用者點擊的經文超連結所對應的書卷與章節（若為次經或非信望愛連結則回傳空陣列）
+    // 解析使用者點擊的站內經文連結所對應的書卷與章節
     function resolveClickedScriptureRefs(anchorEl) {
         if (!anchorEl || typeof LectionaryEngine === 'undefined' || !LectionaryEngine.extractScriptureRefs) return [];
-        const rawHref = (anchorEl.getAttribute('href') || '').trim();
-        const isInternalApocrypha = anchorEl.getAttribute('data-apocrypha-sigao') === '1';
-        if (!isInternalApocrypha && (!rawHref || rawHref.startsWith('#') || !/bible\.fhl\.net/i.test(rawHref) || /sigao/i.test(rawHref))) {
+        const isInternalScripture = anchorEl.getAttribute('data-internal-scripture') === '1' || anchorEl.getAttribute('data-apocrypha-sigao') === '1';
+        if (!isInternalScripture) {
             return [];
         }
 
@@ -2640,22 +2636,22 @@
         return allCanonical ? refs : [];
     }
 
-    // 攔截主畫面內正典經文連結的左鍵點擊，改以站內全畫面經文視窗開啟（次經與詩歌維持外部開啟）
+    // 點擊主畫面內的經文連結時，一律以站內全畫面經文視窗開啟並定位至該段經文
     (function bindScriptureLinkInterceptor() {
         const resEl = document.getElementById('resultContent');
         if (!resEl) return;
         resEl.addEventListener('click', (ev) => {
-            if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            if (ev.defaultPrevented) return;
             const anchorEl = ev.target.closest('a[href]');
             if (!anchorEl || !resEl.contains(anchorEl)) return;
             if (anchorEl.hasAttribute('onclick')) return;
             if (anchorEl.closest('.hymn-list') || anchorEl.closest('.cal-sync-line') || anchorEl.classList.contains('season-badge-link')) return;
 
-																	 
-
-																																 
             const refs = resolveClickedScriptureRefs(anchorEl);
             if (!refs || refs.length === 0) return;
+            if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+
+            ev.preventDefault();
 
             const dataListEl = anchorEl.closest('.data-list');
             const titleEl = dataListEl ? dataListEl.previousElementSibling : null;
@@ -2668,13 +2664,11 @@
                 : null;
             if (!sectionBtn) return;
 
-            ev.preventDefault();
             stopSectionTts();
             openSectionOverlayView(sectionBtn, {
                 autoPlay: false,
                 targetDiv: anchorEl.closest('div'),
-                targetRef: refs[0],
-                fallbackHref: anchorEl.href
+                targetRef: refs[0]
             });
         });
     })();
@@ -3025,7 +3019,8 @@
 
         window._currentDailyReading = { dateObj, daily };
 
-        const linkList = (arr) => arr.map(item => LectionaryEngine.processScriptureLinks(item)).join('、');
+        const dailyCtx = { dateStr: getLocalDateString(dateObj), secKey: 'daily' };
+        const linkList = (arr) => arr.map(item => LectionaryEngine.processScriptureLinks(item, dailyCtx)).join('、');
 
         let rows = '';
         if (daily.ot && daily.ot.length > 0) {
@@ -3051,17 +3046,71 @@
 
     window._lastRenderedArgs = null;
 
-    // 頁面初始化：預設載入今日經課，並於背景非同步載入傳統聖詩、現代詩歌與路德金句試算表
+    // 解析網址錨點 #open-scripture=YYYY-MM-DD|secKey|book|expr（支援右鍵「在新分頁開啟連結」直接打開對應經文視窗）
+    function parseOpenScriptureHash() {
+        const rawHash = String(window.location.hash || '');
+        if (!rawHash.startsWith('#open-scripture=')) return null;
+        const body = rawHash.slice('#open-scripture='.length);
+        const parts = body.split('|');
+        if (parts.length < 4) return null;
+        try {
+            const dateStr = parseManualDateInput(decodeURIComponent(parts[0]));
+            const secKey = decodeURIComponent(parts[1]).trim();
+            const book = decodeURIComponent(parts[2]).trim();
+            const expr = decodeURIComponent(parts.slice(3).join('|')).trim();
+            if (!secKey || !book || !expr) return null;
+            return { dateStr, secKey, book, expr };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // 依錨點參數自動開啟對應區塊之全畫面經文視窗並定位至目標經文
+    function tryOpenScriptureFromHash(hashPayload) {
+        if (!hashPayload) return;
+        const curMode = getOverlayLangMode();
+        const prefLang = curMode === 'en'
+            ? 'en'
+            : (curMode === 'zh' ? 'zh' : ((window._ttsState && window._ttsState.lastPreferredLang === 'en') ? 'en' : 'zh'));
+        const targetKey = prefLang === 'en' ? `${hashPayload.secKey}-en` : hashPayload.secKey;
+        const sectionBtn = document.querySelector(`.tts-btn[data-tts-key="${targetKey}"]`) ||
+            document.querySelector(`.tts-btn[data-tts-key="${hashPayload.secKey}"]`);
+        if (!sectionBtn) return;
+
+        const titleEl = sectionBtn.closest('.section-title');
+        const dataListEl = titleEl ? titleEl.nextElementSibling : null;
+        let targetDiv = null;
+        if (dataListEl) {
+            const anchors = Array.from(dataListEl.querySelectorAll('a[data-internal-scripture="1"]'));
+            const matchedAnchor = anchors.find(a => {
+                const r = resolveClickedScriptureRefs(a);
+                return r && r.some(item => item.book === hashPayload.book && item.expr === hashPayload.expr);
+            });
+            if (matchedAnchor) targetDiv = matchedAnchor.closest('div');
+        }
+
+        openSectionOverlayView(sectionBtn, {
+            autoPlay: false,
+            targetDiv: targetDiv,
+            targetRef: { book: hashPayload.book, expr: hashPayload.expr }
+        });
+    }
+
+    // 頁面初始化：預設載入今日（或新分頁經文連結指定日期）經課，並於背景非同步載入傳統聖詩、現代詩歌與路德金句試算表
     window.onload = function() {
         loadTtsSpeedPref();
         syncTtsSpeedBtn();
         syncMultiVersionBtn();
+        const hashScripture = parseOpenScriptureHash();
         const todayObj = new Date();
-        const todayStr = getLocalDateString(todayObj);
-        document.getElementById('dateInput').value = todayStr;
+        const initDateStr = (hashScripture && hashScripture.dateStr) ? hashScripture.dateStr : getLocalDateString(todayObj);
+        document.getElementById('dateInput').value = initDateStr;
         document.getElementById('keywordInput').value = ''; 
 
         handleSearch();
+        if (hashScripture) {
+            tryOpenScriptureFromHash(hashScripture);
+        }
 
         const reRenderIfReady = () => {
             if (window._lastRenderedArgs) {
@@ -3283,6 +3332,11 @@
         let html = '';
         let allMeanings = new Map();
         const dailyHTML = buildDailyReadingHTML(targetDateObj);
+        const activeDateStr = targetDateObj ? getLocalDateString(targetDateObj) : '';
+        const rewriteLectDateHash = (itemHtml, secKey) => {
+            if (!activeDateStr || !itemHtml) return itemHtml;
+            return String(itemHtml).replace(/#open-scripture=[^|"']+\|[^|"']+\|/g, `#open-scripture=${encodeURIComponent(activeDateStr)}|${encodeURIComponent(secKey)}|`);
+        };
 
         // 逐一渲染當日各個節日／主日事件區塊
         events.forEach((dataItem, index) => {
@@ -3298,8 +3352,9 @@
 
             const scripts = dataItem.scriptures;
 
+            const lectSecKey = `lect-${index}`;
             if (scripts.general && scripts.general.length > 0) {
-                scripts.general.forEach(item => html += `<div style="margin-bottom: 4px;">${item}</div>`);
+                scripts.general.forEach(item => html += `<div style="margin-bottom: 4px;">${rewriteLectDateHash(item, lectSecKey)}</div>`);
             }
 
             // 常年期雙軌舊約讀經（半連續式／呼應式）並列呈現
@@ -3311,13 +3366,13 @@
                 if (scripts.track_semi_continuous && scripts.track_semi_continuous.length > 0) {
                     html += `<div style="flex: 1; min-width: 250px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">`;
                     html += `<div style="font-weight: bold; margin-bottom: 8px;">【半連續式】</div>`;
-                    scripts.track_semi_continuous.forEach(item => html += `<div style="margin-bottom: 4px;">${item}</div>`);
+                    scripts.track_semi_continuous.forEach(item => html += `<div style="margin-bottom: 4px;">${rewriteLectDateHash(item, lectSecKey)}</div>`);
                     html += `</div>`;
                 }
                 if (scripts.track_complementary && scripts.track_complementary.length > 0) {
                     html += `<div style="flex: 1; min-width: 250px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px;">`;
                     html += `<div style="font-weight: bold; margin-bottom: 8px;">【呼應式】</div>`;
-                    scripts.track_complementary.forEach(item => html += `<div style="margin-bottom: 4px;">${item}</div>`);
+                    scripts.track_complementary.forEach(item => html += `<div style="margin-bottom: 4px;">${rewriteLectDateHash(item, lectSecKey)}</div>`);
                     html += `</div>`;
                 }
                 html += `</div>`;
