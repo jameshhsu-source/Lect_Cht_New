@@ -292,6 +292,9 @@ class DailyVerseManager {
             "";
 
         const allSeasonNames = new Set(Object.values(this.SEASON_ZH_MAP));
+        // 「聖靈降臨期」與「常年期」皆指教會年下半年同一節期，兩者完全互通
+        const canonSeason = (name) => (name === "聖靈降臨期" || name === "常年期") ? "常年期" : name;
+        const resolvedCanonSeason = canonSeason(resolvedSeasonZh);
 
         const exactDayMatches = [];
         const sundayTitleMatches = [];
@@ -316,7 +319,7 @@ class DailyVerseManager {
                     return;
                 }
                 if (allSeasonNames.has(tag)) {
-                    if (resolvedSeasonZh && tag === resolvedSeasonZh) {
+                    if (resolvedCanonSeason && canonSeason(tag) === resolvedCanonSeason) {
                         hitSeason = true;
                     }
                     continue;

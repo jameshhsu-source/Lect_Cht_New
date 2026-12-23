@@ -2935,7 +2935,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // 依教會年節期錨點判定指定日期所屬的大節期英文代碼
+    // 依教會年節期錨點判定指定日期所屬的大節期英文代碼（聖靈降臨主日當天為淡紅底，其後整個下半年皆為聖靈降臨期／常年期）
     function getLiturgicalSeasonKey(dt) {
         const cleanDt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
         const y = cleanDt.getFullYear();
@@ -2952,7 +2952,7 @@
         if (cleanDt < anchors.palm_sunday) return "Lent";
         if (cleanDt < anchors.easter) return "Holy Week";
         if (cleanDt < anchors.pentecost) return "Easter";
-        if (cleanDt < anchors.trinity) return "Pentecost";
+        if (LectionaryEngine.isSameDay(cleanDt, anchors.pentecost)) return "Pentecost";
         return "Ordinary Time";
     }
 
@@ -3315,7 +3315,9 @@
             if (eventsInfo) {
                 const hasMatch = eventsInfo.some(evt => {
                     const seasonZh = seasonZhMap[evt[0]] || evt[0];
-                    return evt[2].includes(keyword) || seasonZh.includes(keyword) || evt[1].includes(keyword);
+                    const isSecondHalf = evt[0] === "Ordinary Time" || evt[0] === "Pentecost";
+                    const aliasHit = isSecondHalf && ("聖靈降臨期".includes(keyword) || "常年期".includes(keyword));
+                    return evt[2].includes(keyword) || seasonZh.includes(keyword) || evt[1].includes(keyword) || aliasHit;
                 });
 
                 if (hasMatch) {
