@@ -81,6 +81,32 @@
             color: #1d4ed8;
         }
 
+        /* 全年讀經下方「今日經句」內嵌區塊樣式 */
+        .daily-verse-block {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.95rem;
+            color: #1e293b;
+        }
+        .daily-verse-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+							  
+						   
+						 
+		 
+        .daily-verse-body {
+            line-height: 1.7;
+            color: #334155;
+            overflow-wrap: break-word;
+        }
+
         /* 頁尾灰色連結樣式 */
         .footer-link {
             color: #94a3b8;
@@ -624,6 +650,7 @@
 <script src="classical_hymns.js"></script>
 <script src="modern_hymns.js"></script>
 <script src="luther_postil.js"></script>
+<script src="daily_verse.js"></script>
 
 <script>
     // 節期英文代碼與中文名稱對照表
@@ -1690,6 +1717,9 @@
 
     // 停止目前語音朗讀、保存進度並關閉全畫面經文視窗
     function stopSectionTts() {
+																													 
+										
+		 
         const st = window._ttsState;
         const hadActive = Boolean(st.activeKey);
         const hadSpoken = Boolean(st.hasSpoken);
@@ -1810,7 +1840,7 @@
         if (!dataListEl) return units;
 
         const leafDivs = Array.from(dataListEl.querySelectorAll('div')).filter(el => {
-            if (el.classList.contains('cal-sync-line')) return false;
+            if (el.classList.contains('cal-sync-line') || el.closest('.daily-verse-block')) return false;
             return el.querySelector('div') === null;
         });
 
@@ -3024,8 +3054,8 @@
         return `background-color: ${style.bg}; color: ${style.text}; border: 1px solid ${style.border};`;
     }
 
-    // 組裝指定日期的「全年讀經」區塊 HTML（含舊約、新約、詩篇／箴言連結與日曆完讀同步列）
-    function buildDailyReadingHTML(dateObj) {
+    // 組裝指定日期的「全年讀經」區塊 HTML（含舊約、新約、詩篇／箴言連結、日曆完讀同步列與今日經句）
+    function buildDailyReadingHTML(dateObj, events) {
         if (!dateObj || typeof DailyReadingPlan === 'undefined') return '';
 
         const daily = DailyReadingPlan.getDailyReading(dateObj);
@@ -3055,7 +3085,12 @@
             </div>
         `;
 
-        return `<div class="section-title section-title-tts"><span>全年讀經</span>${buildTtsButtonHTML('全年讀經', 'daily')}</div><div class="data-list">${rows}${calendarLine}</div>`;
+        const seasonZh = getLiturgicalSeasonZh(dateObj);
+        const dailyVerseHTML = (typeof DailyVerseManager !== 'undefined')
+            ? DailyVerseManager.renderInlineHTML(events, dateObj, seasonZh)
+            : `<div class="daily-verse-block"><div class="daily-verse-header"><span class="daily-verse-label">今日經句</span></div><div class="daily-verse-body" style="color:#94a3b8;">[陸續更新中...]</div></div>`;
+
+        return `<div class="section-title section-title-tts"><span>全年讀經</span>${buildTtsButtonHTML('全年讀經', 'daily')}</div><div class="data-list">${rows}${calendarLine}${dailyVerseHTML}</div>`;
     }
 
     window._lastRenderedArgs = null;
@@ -3144,6 +3179,10 @@
 
         if (typeof LutherPostilManager !== 'undefined') {
             LutherPostilManager.loadQuotes().then(reRenderIfReady);
+        }
+
+        if (typeof DailyVerseManager !== 'undefined') {
+            DailyVerseManager.loadVerses().then(reRenderIfReady);
         }
     }
 
@@ -3371,7 +3410,7 @@
 
         let html = '';
         let allMeanings = new Map();
-        const dailyHTML = buildDailyReadingHTML(targetDateObj);
+        const dailyHTML = buildDailyReadingHTML(targetDateObj, events);
         const activeDateStr = targetDateObj ? getLocalDateString(targetDateObj) : '';
         const rewriteLectDateHash = (itemHtml, secKey) => {
             if (!activeDateStr || !itemHtml) return itemHtml;
