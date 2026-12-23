@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta property="og:title" content="如何使用本系統｜中文三代經課" />
+    <meta property="og:title" content="功能簡介｜中文三代經課" />
     <meta property="og:description" content="快速認識中文三代經課：節期查詢、站內讀經與朗讀、選節複製與日曆靈修筆記、中英對照聖經與單字工具。" />
     <meta property="og:type" content="website" />
-    <title>如何使用本系統｜中文三代經課</title>
+    <title>功能簡介｜中文三代經課</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2563eb">
@@ -66,7 +66,12 @@
         p {
             margin: 8px 0 12px;
         }
-        ul, ol {
+        ul {
+            margin: 8px 0 14px;
+            padding-left: 0;
+            list-style: none;
+        }
+        ol {
             margin: 8px 0 14px;
             padding-left: 22px;
         }
@@ -188,9 +193,18 @@
             gap: 1px;
         }
         .mk-guide-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
             font-size: 0.68rem;
             color: #64748b;
             line-height: 1.25;
+        }
+        .mk-guide-top svg {
+            width: 11px;
+            height: 11px;
+            flex-shrink: 0;
+            opacity: 0.85;
         }
         .mk-nav {
             font-size: 0.8rem;
@@ -672,24 +686,23 @@
 <body>
 
 <div class="container">
-    <a href="index.html" class="back-link">← 返回中文三代經課</a>
+    <a href="index.html" class="back-link">← 返回三代經課</a>
 
-    <h1>如何使用本系統：中文三代經課指南</h1>
+    <h1>中文三代經課簡介</h1>
 
-    <p class="intro-lead">歡迎使用「中文三代經課」！本系統整合了<strong>主日／聖日崇拜經課</strong>、<strong>教會年全年讀經計畫</strong>、<strong>傳統聖詩與現代詩歌</strong>、<strong>馬丁路德講道集金句</strong>，以及<strong>中英對照聖經與單字工具</strong>，方便您一頁完成日常靈修、主日預備與聖經英文自習。</p>
+    <p class="intro-lead">歡迎使用「中文三代經課」！它整合了<strong>主日／節日崇拜經課</strong>、<strong>全年讀經計畫</strong>、<strong>傳統聖詩與現代詩歌</strong>、<strong>馬丁路德金句</strong>，以及<strong>中英對照聖經</strong>，方便您日常靈修、主日預備以及聖經查詢。</p>
 
     <nav class="toc-nav" aria-label="系統使用章節導覽">
         <a href="#sec-1">一、認識主畫面</a>
-        <a href="#sec-2">二、查日期與雙軌經課</a>
-        <a href="#sec-3">三、讀經與語音朗讀</a>
-        <a href="#sec-4">四、選節複製與日曆紀錄</a>
-        <a href="#sec-5">五、中英聖經與單字工具</a>
-        <a href="#sec-6">六、加到手機主畫面</a>
-        <a href="#sec-7">七、關於作者與聯絡</a>
+        <a href="#sec-2">二、讀經與語音朗讀</a>
+        <a href="#sec-3">三、選節複製與日曆紀錄</a>
+        <a href="#sec-4">四、中英對照聖經</a>
+        <a href="#sec-5">五、加到主畫面</a>
+        <a href="#sec-6">六、關於我</a>
     </nav>
 
     <!-- ==================== 第一章 ==================== -->
-    <h2 id="sec-1">一、 一分鐘認識「三代經課」主畫面</h2>
+    <h2 id="sec-1">一、 認識主畫面</h2>
     <p>打開首頁即自動對齊<strong>今天</strong>並換上當前節期的代表底色，畫面包含以下區塊：</p>
 
     <div class="mockup-frame">
@@ -697,7 +710,7 @@
             <div class="mk-header">
                 <div class="mk-title">三代經課</div>
                 <div class="mk-right-col">
-                    <div class="mk-guide-top">？ 如何使用本系統</div>
+                    <div class="mk-guide-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>功能簡介</div>
                     <div class="mk-nav"><span class="num-tag">1</span>中英對照聖經 ｜ 關於教會年</div>
                 </div>
             </div>
@@ -712,29 +725,29 @@
             <div class="mk-day-heading">將臨期第四主日</div>
             <div class="mk-sec-bar">
                 <span><span class="num-tag">4</span>經課經文</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>中文</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>英文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>
             </div>
             <div class="mk-list">
-                <div><span class="mk-link">以賽亞書 7:10-16</span></div>
-                <div><span class="mk-link">詩篇 80:1-7, 17-19</span></div>
-                <div><span class="mk-link">羅馬書 1:1-7</span></div>
-                <div><span class="mk-link">馬太福音 1:18-25</span></div>
+                <div><span>以賽亞書 7:10-16</span></div>
+                <div><span>詩篇 80:1-7, 17-19</span></div>
+                <div><span>羅馬書 1:1-7</span></div>
+                <div><span>馬太福音 1:18-25</span></div>
             </div>
             <div class="mk-sec-bar">
                 <span><span class="num-tag">5</span>全年讀經</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>中文</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>英文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>
             </div>
             <div class="mk-list">
-                <div><span class="mk-link">以賽亞書 65</span>、<span class="mk-link">以賽亞書 66</span></div>
-                <div><span class="mk-link">馬太福音 26</span></div>
-                <div><span class="mk-link">詩篇 34</span></div>
+                <div><span>以賽亞書 65</span>、<span>以賽亞書 66</span></div>
+                <div><span>馬太福音 26</span></div>
+                <div><span>詩篇 34</span></div>
                 <div class="mk-cal-line">讀完記錄至 <span>Google</span> / <span>Apple</span> 日曆</div>
             </div>
             <div class="mk-sec-bar"><span><span class="num-tag">6</span>詩歌 ／ 馬丁路德金句</span></div>
             <div class="mk-list">
-                <div>• <span class="mk-link">O Come, O Come, Emmanuel (以馬內利懇求降臨)</span></div>
+                <div>• <span>O Come, O Come, Emmanuel (以馬內利懇求降臨)</span></div>
                 <div style="margin-top:4px; color:#334155;">「這孩子不僅屬於馬利亞，更是為你我而生的救主……」<span style="color:#64748b; font-size:0.8rem;">—《教會年講道集》</span></div>
             </div>
         </div>
@@ -742,41 +755,17 @@
     </div>
 
     <ul>
-        <li><span class="num-tag">1</span><strong>頂部導覽</strong>：前往「中英對照聖經」閱讀全本聖經與單字，或點「關於教會年」了解各節期意義。</li>
-        <li><span class="num-tag">2</span><strong>節期色塊徽章</strong>：顯示當前的甲／乙／丙年與教會年節期代表色。</li>
+        <li><span class="num-tag">1</span><strong>頂部導覽</strong>：點「中英對照聖經」可以看到和合本還有英文WEB版本聖經(也可以查次經)，或點「關於教會年」了解各節期與三代經課的意義。</li>
+        <li><span class="num-tag">2</span><strong>節期色塊</strong>：顯示當前的甲／乙／丙年與教會年節期代表色。</li>
         <li><span class="num-tag">3</span><strong>日期與節日查詢</strong>：可依日期查詢，或輸入節日關鍵字尋找最近一次的節期。</li>
-        <li><span class="num-tag">4</span><strong>經課經文</strong>：當週主日或特定聖日的四段崇拜讀經。</li>
-        <li><span class="num-tag">5</span><strong>全年讀經</strong>：配合教會年節奏編排的每日讀經進度，一年讀完全本聖經 66 卷。</li>
-        <li><span class="num-tag">6</span><strong>詩歌與馬丁路德金句</strong>：推薦契合節期的傳統聖詩與現代詩歌（點擊開啟 YouTube 聆聽），並附上馬丁路德對應節期或經文的講道金句。</li>
+        <li><span class="num-tag">4</span><strong>經課經文</strong>：配合當週主日或特定節日的經文章節。</li>
+        <li><span class="num-tag">5</span><strong>全年讀經</strong>：配合教會年編排的每日讀經進度，一個教會年(從將臨期開始)讀完新舊約全本聖經。</li>
+        <li><span class="num-tag">6</span><strong>詩歌與馬丁路德金句</strong>：推薦配合節期的傳統聖詩與現代詩歌（點擊可連到 YouTube），並附上配合當週節期或經文的馬丁路德金句。</li>
     </ul>
 
     <!-- ==================== 第二章 ==================== -->
-    <h2 id="sec-2">二、 查日期、查節日與「常年期雙軌」經課</h2>
-    <ul>
-        <li><strong>查日期</strong>：可點日曆圖示挑選，或直接輸入 <code>2026-12-25</code>、<code>2026/12/25</code>、<code>20261225</code>。查詢一般平日（如週二）時，「全年讀經」會顯示該日進度，「經課經文」則自動顯示本週所屬的主日或節期聖日。</li>
-        <li><strong>查節日關鍵字</strong>：在右側輸入「<code>復活</code>」、「<code>聖灰</code>」、「<code>棕枝</code>」、「<code>將臨</code>」、「<code>改革</code>」等字詞，即可跳至距離本週最近一次的該節日。</li>
-        <li><strong>常年期雙軌經課</strong>：三一主日後的常年期主日會並列呈現兩種舊約路線：</li>
-    </ul>
-
-    <div class="mockup-frame">
-        <div class="mockup-window season-ordinary" style="padding: 12px 14px;">
-            <div class="mk-dual-grid">
-                <div class="mk-track-box">
-                    <div style="font-weight:700; margin-bottom:4px;">【半連續式】</div>
-                    <div>按書卷順序逐週連續讀完特定舊約歷史與敘事，搭配對應詩篇。</div>
-                </div>
-                <div class="mk-track-box">
-                    <div style="font-weight:700; margin-bottom:4px;">【呼應式】</div>
-                    <div>選讀在主題或預言上與當日福音書互相呼應的舊約經文與詩篇。</div>
-                </div>
-            </div>
-        </div>
-        <div class="mockup-caption">▲ 朗讀雙軌經課時，系統會自動合併重複的新約經文，不會唸兩遍</div>
-    </div>
-
-    <!-- ==================== 第三章 ==================== -->
-    <h2 id="sec-3">三、 站內讀經與語音朗讀視窗</h2>
-    <p>點擊首頁任一經文（或標題旁的 <code>🔊 中文</code>／<code>🔊 英文</code>），即會在站內打開全畫面經文視窗：</p>
+    <h2 id="sec-2">二、 讀經與語音朗讀</h2>
+    <p>點擊首頁任一經文（或標題旁的 <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>／<span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>），即會在站內打開全畫面經文視窗：</p>
 
     <div class="mockup-frame">
         <div class="mockup-window season-advent">
@@ -816,22 +805,22 @@
     </div>
 
     <ul>
-        <li><strong>點經文閱讀 vs. 點喇叭朗讀</strong>：點經文連結會靜音開啟並定位到該段；點 <code>🔊 中文</code> 或 <code>🔊 英文</code> 則直接開始連續語音朗讀。</li>
+        <li><strong>點經文連結或是點喇叭圖示朗讀</strong>：點經文連結會靜音開啟並定位到該段；點 <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span> 或 <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span> 則可開始語音朗讀(您的設備需要有語音功能)。</li>
         <li><span class="num-tag">1</span><strong>切換語言顯示</strong>：點擊可循環切換 <code>中文</code> → <code>英文</code> → <code>中英對照</code>。</li>
         <li><span class="num-tag">2</span><strong>調整語速</strong>：點擊儀表板圖示可循環切換朗讀速度。</li>
-        <li><span class="num-tag">3</span><strong>暫停與當日續播</strong>：隨時可暫停或繼續；同一天內若關閉視窗再重開朗讀，會自動從上次停下的那一節接續播放。</li>
-        <li><strong>點擊經節的兩種用途</strong>：<strong>朗讀中</strong>點某節會直接跳讀該節；<strong>未朗讀或暫停時</strong>點經節則會標為<strong>黃底選取</strong>（直接點選即可單選或多選）。</li>
+        <li><span class="num-tag">3</span><strong>暫停與續播</strong>：隨時可暫停或繼續；若關閉視窗再重開朗讀，會自動從上次停下的那一節接續播放。</li>
+        <li><strong>點擊經節的兩種用途</strong>：<strong>朗讀中</strong>點某節會直接跳讀該節；<strong>未朗讀或暫停時</strong>點經節則會<strong>選取</strong>（可單選或多選）。</li>
     </ul>
 
-    <!-- ==================== 第四章 ==================== -->
-    <h2 id="sec-4">四、 選節複製、讀經心得與完讀日曆</h2>
-    <p>點選經節出現黃底後，頂部會展開工具列；系統也提供兩種日曆紀錄功能，分工如下：</p>
+    <!-- ==================== 第三章 ==================== -->
+    <h2 id="sec-3">三、 選節複製與日曆紀錄</h2>
+    <p>點選經節後，頂部工具列提供兩種日曆紀錄功能：</p>
 
     <table>
         <thead>
             <tr>
                 <th style="width: 25%;">功能名稱</th>
-                <th style="width: 23%;">記錄日期</th>
+                <th style="width: 23%;">記錄方式</th>
                 <th>用途與帶入內容</th>
             </tr>
         </thead>
@@ -843,8 +832,8 @@
             </tr>
             <tr>
                 <td><span class="num-tag teal">5</span><strong>心得：Google / Apple</strong><br><span style="font-size:0.82rem;color:#64748b;">（首頁與中英聖經皆有）</span></td>
-                <td><strong>永遠記在「今天」</strong></td>
-                <td>無論正在看哪一天的經課，靈修領受都直接記在今天。日曆標題與內容會隨當下語言自動切換（<code>讀經心得</code>／<code>Devotional</code>），並帶入所選經文與 <code>心得：</code> 欄位供您接著填寫。</td>
+                <td><strong>記在 Google / Apple 日曆的今天</strong></td>
+                <td>無論正在看哪一天的經課，靈修領受都直接記在今天。日曆標題與內容會隨當下語言切換（<code>讀經心得</code>／<code>Devotional</code>），並帶入所選經文與 <code>心得：</code> 標示，供您接著填寫靈修心得。</td>
             </tr>
             <tr>
                 <td><strong>讀完記錄至 Google / Apple 日曆</strong><br><span style="font-size:0.82rem;color:#64748b;">（首頁「全年讀經」下方）</span></td>
@@ -855,12 +844,12 @@
     </table>
 
     <div class="callout-box">
-        <strong>💡 下載全年讀經表：</strong>點擊首頁頁尾的「產生 <u>今年</u> / <u>明年</u> 讀經計畫」，即可下載整份教會年讀經進度表（<code>.csv</code> 檔），方便列印或用試算表打勾追蹤。
+        <strong>💡 下載全年讀經表：</strong>點擊頁尾的「產生 <u>今年</u> / <u>明年</u> 讀經計畫」，即可下載一整個教會年的讀經進度表（<code>.csv</code> 檔）。
     </div>
 
-    <!-- ==================== 第五章 ==================== -->
-    <h2 id="sec-5">五、 中英對照聖經、全本搜尋與單字工具</h2>
-    <p>點擊首頁右上角「<strong>中英對照聖經</strong>」，即可整章閱讀中英聖經、搜尋關鍵字並練習聖經英文單字：</p>
+    <!-- ==================== 第四章 ==================== -->
+    <h2 id="sec-4">四、 中英對照聖經</h2>
+    <p>點擊首頁右上角「<strong>中英對照聖經</strong>」，即可整章閱讀中英聖經，包含關鍵字搜尋以及聖經英文單字學習功能：</p>
 
     <div class="mockup-frame">
         <div class="mockup-window">
@@ -889,7 +878,7 @@
                 <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;">
                     <span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;">3</span>
                     <span class="mk-tts-pill">中英</span>
-                    <span class="mk-tts-pill">🔊 朗讀本章</span>
+                    <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>朗讀本章</span>
                     <span class="mk-tts-pill" style="background:#e2e8f0;color:#0f172a;">單字標示</span>
                     <span class="mk-tts-pill">雙欄整章</span>
                 </div>
@@ -900,7 +889,7 @@
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
                     <span class="num-tag amber" style="width:17px;height:17px;font-size:0.68rem;">4</span>
                     <strong>covenant</strong>
-                    <span class="mk-tts-pill" style="padding:0 5px;">🔊</span>
+                    <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
                     <span style="color:#64748b;font-style:italic;">noun</span>
                     <span class="mk-lvl-tag-theo">神學</span>
                     <span style="font-weight:600;">盟約；聖約</span>
@@ -929,32 +918,32 @@
                 <div style="font-size:0.86rem;color:#334155;margin-top:3px;">God saw the <span class="mk-hit-basic">light</span>, and saw that it was good. God divided the <span class="mk-hit-basic">light</span> from the <span class="mk-hit-basic">darkness</span>.</div>
             </div>
         </div>
-        <div class="mockup-caption">▲ 中英對照聖經示意卡：頂部常駐控制列，支援單字點選查義與全本關鍵字搜尋</div>
+        <div class="mockup-caption">▲ 以上是中英對照聖經示意：頂部常駐列支援單字點選顯示字義以及全本聖經關鍵字搜尋</div>
     </div>
 
     <ul>
-        <li><span class="num-tag">1</span><strong>三大分頁</strong>：<strong>聖經閱讀</strong>（含正典 66 卷與次經 7 卷，點選經節可複製或記心得至日曆）、<strong>單字庫</strong>（以 Google Sheet 共用單字庫為準，附發音與經文例句跳轉）、<strong>單字測驗</strong>（「看中文選英文」四選一練習）。</li>
-        <li><span class="num-tag">2</span><strong>四級難度篩選</strong>：點選「<strong style="color:#15803d;">基礎</strong>、<strong style="color:#2563eb;">中級</strong>、<strong style="color:#7c3aed;">進階</strong>、<strong style="color:#b45309;">神學</strong>」膠囊，可同步篩選經文單字底線、單字庫與測驗範圍。</li>
+        <li><span class="num-tag">1</span><strong>分頁</strong>：<strong>聖經閱讀</strong>（也包含次經）、<strong>單字庫</strong>、<strong>單字測驗</strong>。</li>
+        <li><span class="num-tag">2</span><strong>四級難度篩選</strong>：點選「<strong style="color:#15803d;">基礎</strong>、<strong style="color:#2563eb;">中級</strong>、<strong style="color:#7c3aed;">進階</strong>、<strong style="color:#b45309;">神學</strong>」，可依單字類別篩選單字庫與測驗範圍。</li>
         <li><span class="num-tag">3</span><strong>中英順序與閱讀工具</strong>：點擊 <code>中英</code> 可切換為 <code>英中</code>（朗讀語音亦會跟著切換為英文）；<code>雙欄整章</code> 則可改為左右整章並列呈現。</li>
-        <li><span class="num-tag amber">4</span><strong>經文單字即點即查</strong>：開啟「單字標示」後，點擊英文經文中帶彩色底線的單字，頂部即會顯示中文解釋與發音鈕。</li>
-        <li><span class="num-tag teal">5</span><strong>全本經文關鍵字搜尋</strong>：可選搜尋範圍（全書／舊約／新約／次經）並輸入中或英文關鍵字；結果以<strong>完整詞優先、分散命中居後</strong>分頁列出，點擊單節即可跳至該章閱讀。</li>
+        <li><span class="num-tag amber">4</span><strong>經文單字即點即查</strong>：開啟「單字標示」後，點擊英文經文中帶彩色底線的單字，頂部立即顯示中文解釋。</li>
+        <li><span class="num-tag teal">5</span><strong>全本經文關鍵字搜尋</strong>：可選搜尋範圍（全書／舊約／新約／次經）並輸入中文或英文關鍵字；結果以<strong>完整詞優先、分散命中居後</strong>，點擊單節即可跳至該章閱讀。</li>
     </ul>
 
-    <!-- ==================== 第六章 ==================== -->
-    <h2 id="sec-6">六、 加到手機主畫面</h2>
-    <p>本系統可加到手機主畫面，就能擁有隱藏瀏覽器網址列的閱讀空間：</p>
+    <!-- ==================== 第五章 ==================== -->
+    <h2 id="sec-5">五、 加到主畫面</h2>
+    <p>可以加到手機或電腦主畫面，就能擁有隱藏瀏覽器網址列的閱讀空間：</p>
 
     <div class="pwa-grid">
         <div class="pwa-card">
-            <h4>📱 iPhone / iPad (Safari)</h4>
+            <h4>iPhone / iPad (Safari)</h4>
             <ol style="margin:0; padding-left:18px;">
                 <li>以 <strong>Safari</strong> 開啟本系統首頁。</li>
-                <li>點擊底部「<strong>分享</strong>」圖示（方框向上箭頭）。</li>
-                <li>選取「<strong>加入主畫面</strong>」→ 點擊「新增」。</li>
+                <li>點擊底部「<strong>三條線</strong>」然後點「分享」。</li>
+                <li>選取「<strong>加入主畫面</strong>」→ 點擊「加入」。</li>
             </ol>
         </div>
         <div class="pwa-card">
-            <h4>🤖 Android 手機 (Chrome / Edge)</h4>
+            <h4>Android 手機(Chrome)</h4>
             <ol style="margin:0; padding-left:18px;">
                 <li>以 <strong>Chrome</strong> 開啟本系統首頁。</li>
                 <li>點擊右上角「<strong>⋮</strong>」選單。</li>
@@ -963,16 +952,16 @@
         </div>
     </div>
 
-    <!-- ==================== 第七章 ==================== -->
-    <h2 id="sec-7">七、 關於作者與聯絡方式</h2>
+    <!-- ==================== 第六章 ==================== -->
+    <h2 id="sec-6">六、 關於我</h2>
     <div class="author-box">
-        <p style="margin-top: 0;">小弟是中華福音神學院校友，目前繼續在信義神學院聖經碩士科進修；平日仍為五斗米折腰，在職場擔任程式設計師。在信義宗教會的服事主要是配搭講道與崇拜主領，偶爾也兼任樂手與音控。</p>
-        <p>在教會服事與日常靈修的過程中，我一直期盼能有一套工具，將教會年節期靈修、聖樂選配、聖經查考，以及馬丁路德在歷代節期中的相關信息整合在一起。為此，我結合服事經驗、神學裝備、以及軟體開發的跨域專長，一步步打造出這套系統，期盼能成為自己、以及眾聖徒靈修與服事上的幫助。</p>
+        <p style="margin-top: 0;">小弟畢業於中華福音神學院，現在是中華信義神學院聖經碩士科學生。個性古怪沒耐心，外加說話難聽又傷人，因此無法當傳道人，只好繼續為五斗米折腰，擔任小小(老老)程式設計師。在教會的服事主要是配搭講道與崇拜主領，偶爾也擔任樂手與音控。</p>
+        <p>在教會服事與日常靈修的過程中，我一直期盼能有一套工具，將教會年節期靈修、聖樂選配、聖經查考，以及馬丁路德在歷代節期中的相關信息整合在一起。為此，我結合過往服事、神學裝備、以及程式開發的雜耍且樣樣不精通的技能，架構出這個小功能，期盼能成為自己、以及眾聖徒靈修與服事上的幫助。</p>
         <p style="margin-bottom: 0;">若您在使用上有任何問題或建議，歡迎隨時來信與我聯絡：<a href="mailto:jameshhsu@gmail.com">jameshhsu@gmail.com</a></p>
     </div>
 
     <div style="text-align: left; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-        <a href="index.html" class="back-link" style="margin-bottom: 0;">← 返回中文三代經課</a>
+        <a href="index.html" class="back-link" style="margin-bottom: 0;">← 返回三代經課</a>
     </div>
 </div>
 
