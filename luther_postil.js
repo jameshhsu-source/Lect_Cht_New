@@ -15,6 +15,31 @@ class LutherPostilManager {
     static _quotes = null;
     static _fetchPromise = null;
 
+    // 大節期英文代碼與中文名稱對照（支援以大節期名稱配對，且「聖靈降臨期」與「常年期」互通）
+    static SEASON_ZH_MAP = {
+        "Advent": "將臨期",
+        "Christmas": "聖誕期",
+        "Epiphany": "顯現期",
+        "Lent": "預苦期",
+        "Holy Week": "聖週",
+        "Easter": "復活期",
+        "Pentecost": "聖靈降臨期",
+        "Ordinary Time": "常年期"
+    };
+
+    static SEASON_EN_MAP = {
+        "advent": "將臨期",
+        "christmas": "聖誕期",
+        "epiphany": "顯現期",
+        "lent": "預苦期",
+        "holy week": "聖週",
+        "holyweek": "聖週",
+        "easter": "復活期",
+        "pentecost": "聖靈降臨期",
+        "ordinary time": "常年期",
+        "ordinary": "常年期"
+    };
+
     // 聖經書卷簡稱對照表（支援全名與常見和合本簡稱）
     static BOOK_ALIASES = {
         "創": "創世記", "出": "出埃及記", "利": "利未記", "民": "民數記", "申": "申命記",
@@ -307,13 +332,22 @@ class LutherPostilManager {
             else if (dayVal.includes("丙年")) cycleFilter = "C";
 
             const cleanDayLabel = dayVal
-                .replace(/[（(]?\s*[甲乙丙]年\s*[）)]?/g, "")
+                .replace(/[（(]?\s*[甲乙丙]年\s*[）)]?[．.・]?/g, "")
                 .trim();
+            const exactDate = this.normalizeDateStr(cleanDayLabel);
+            const dayTags = (!exactDate && cleanDayLabel)
+                ? cleanDayLabel
+                    .split(/[、,，/／;|｜]+/)
+                    .map(s => s.trim())
+                    .filter(Boolean)
+                    .map(t => this.SEASON_EN_MAP[t.toLowerCase()] || t)
+                : [];
 
             items.push({
                 rawDay: dayVal,
                 cleanDay: cleanDayLabel,
-                exactDate: this.normalizeDateStr(cleanDayLabel),
+                dayTags,
+                exactDate,
                 cycleFilter,
                 scripture: scriptureVal,
                 parsedRefs: this.parseScriptureRefs(scriptureVal),
@@ -332,7 +366,7 @@ class LutherPostilManager {
             return this._quotes;
         }
 
-        const cacheKey = `luther_postil_cache_${this.SHEET_URL}`;
+        const cacheKey = `luther_postil_cache_v2_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);
@@ -393,17 +427,38 @@ class LutherPostilManager {
             return false;
         }
 
-        // 2. 比對「節期節日」名稱
+        // 2. 比對「節期節日」名稱（支援特定主日／節日名稱與八大節期名稱，「聖靈降臨期」與「常年期」互通）
         if (item.cleanDay) {
             const title = (dataItem.title || "").trim();
             const baseTitle = title.split(" (")[0].trim();
-            if (
-                title === item.cleanDay ||
-                baseTitle === item.cleanDay ||
-                title.includes(item.cleanDay) ||
-                item.cleanDay.includes(baseTitle)
-            ) {
-                return true;
+            const allSeasonNames = new Set(Object.values(this.SEASON_ZH_MAP));
+            const canonSeason = (name) => (name === "聖靈降臨期" || name === "常年期") ? "常年期" : name;
+            const eventSeasonZh = this.SEASON_ZH_MAP[dataItem.season] || "";
+            const eventCanonSeason = canonSeason(eventSeasonZh);
+
+            const tags = (Array.isArray(item.dayTags) && item.dayTags.length > 0)
+                ? item.dayTags
+                : item.cleanDay
+                    .split(/[、,，/／;|｜]+/)
+                    .map(s => s.trim())
+                    .filter(Boolean)
+                    .map(t => this.SEASON_EN_MAP[t.toLowerCase()] || t);
+
+            for (const tag of tags) {
+                if (allSeasonNames.has(tag)) {
+                    if (eventCanonSeason && canonSeason(tag) === eventCanonSeason) {
+                        return true;
+                    }
+                    continue;
+                }
+                if (
+                    title === tag ||
+                    baseTitle === tag ||
+                    title.includes(tag) ||
+                    (baseTitle && tag.includes(baseTitle))
+                ) {
+                    return true;
+                }
             }
         }
 
