@@ -202,7 +202,7 @@ class DailyVerseManager {
             return this._verses;
         }
 
-        const cacheKey = `daily_verse_cache_${this.SHEET_URL}`;
+        const cacheKey = `daily_verse_cache_v2_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);
@@ -305,7 +305,14 @@ class DailyVerseManager {
             if (item.cycleFilter && currentCycle && item.cycleFilter !== currentCycle) {
                 return;
             }
-            if (!item.tags || item.tags.length === 0 || item.tags.some(t => t === "通用" || t === "全部" || t === "*")) {
+            // 若「節期或節日」欄位留白，自動視為「常年期（聖靈降臨期）」
+            if (!item.tags || item.tags.length === 0) {
+                if (resolvedCanonSeason === "常年期") {
+                    seasonMatches.push(item);
+                }
+                return;
+            }
+            if (item.tags.some(t => t === "通用" || t === "全部" || t === "*")) {
                 wildcardMatches.push(item);
                 return;
             }

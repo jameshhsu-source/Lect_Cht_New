@@ -401,11 +401,12 @@ class ModernHymnsManager {
 
         // 組裝去重後的詩歌物件、常年期分配標記與備援 YouTube 搜尋關鍵字
         for (const entry of dedupMap.values()) {
-            const nonOrdinarySeasons = Array.from(entry.seasons).filter(s => s !== "Ordinary Time");
+            const nonOrdinarySeasons = Array.from(entry.seasons).filter(s => s !== "Ordinary Time" && s !== "Pentecost");
             const holyDaysArr = Array.from(entry.holyDays);
-            // 留白未填節期（或僅標註常年期）的詩歌，自動納入常年期分配池
+            // 留白未填節期（或標註常年期／聖靈降臨期）的詩歌，自動納入常年期（聖靈降臨期）輪流分配池
             const isOrdinaryPool = (nonOrdinarySeasons.length === 0 && holyDaysArr.length === 0) ||
-                                   entry.seasons.has("Ordinary Time");
+                                   entry.seasons.has("Ordinary Time") ||
+                                   entry.seasons.has("Pentecost");
 
             const firstBand = entry.band ? entry.band.split("/")[0].trim() : "";
             const ytQuery = firstBand ? `${firstBand} ${entry.title}` : `${entry.title} 詩歌`;
@@ -433,7 +434,7 @@ class ModernHymnsManager {
             return this._hymns;
         }
 
-        const cacheKey = `modern_hymns_cache_v2_${this.SHEET_URL}`;
+        const cacheKey = `modern_hymns_cache_v3_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);

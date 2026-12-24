@@ -418,17 +418,21 @@ class ClassicalHymnsManager {
         for (const entry of dedupMap.values()) {
             const zhCombined = entry.zhList.join(" / ");
             const display = (entry.en && zhCombined) ? `${entry.en} (${zhCombined})` : (entry.en || zhCombined);
-            const isUnmapped = entry.seasons.size === 0 && entry.holyDays.size === 0;
-																								
+            const nonOrdinarySeasons = Array.from(entry.seasons).filter(s => s !== "Ordinary Time" && s !== "Pentecost");
+            const holyDaysArr = Array.from(entry.holyDays);
+            // 留白未填節期（或標註常年期／聖靈降臨期）的詩歌，統一納入常年期（聖靈降臨期）輪流分配池
+            const isOrdinaryPool = (nonOrdinarySeasons.length === 0 && holyDaysArr.length === 0) ||
+                                   entry.seasons.has("Ordinary Time") ||
+                                   entry.seasons.has("Pentecost");
 
             items.push({
                 en: entry.en,
                 zh: zhCombined,
                 display,
                 customLink: entry.customLink || null,
-                seasons: Array.from(entry.seasons),
-                holyDays: Array.from(entry.holyDays),
-                isUnmapped
+                seasons: nonOrdinarySeasons,
+                holyDays: holyDaysArr,
+                isOrdinaryPool
 
             });
         }
@@ -444,7 +448,7 @@ class ClassicalHymnsManager {
             return this._hymns;
         }
 
-        const cacheKey = `classical_hymns_cache_v2_${this.SHEET_URL}`;
+        const cacheKey = `classical_hymns_cache_v3_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);
@@ -599,7 +603,7 @@ class ClassicalHymnsManager {
 
         const ordinaryPickedSet = (season === "Ordinary Time" && ordinaryBucket >= 0)
             ? new Set(this.pickRoundRobin(
-                this._hymns.filter(item => item.isUnmapped),
+                this._hymns.filter(item => item.isOrdinaryPool || item.isUnmapped),
                 ordinaryBucket,
                 this.ORDINARY_PROPER_LABELS.length
             ))
@@ -614,8 +618,8 @@ class ClassicalHymnsManager {
             if (season && item.seasons.includes(season)) {
                 return true;
             }
-            // 2. 未對應到節期或節日的詩歌，平均分配到常年期各主日（常年期第 1～30 組經課）
-            if (item.isUnmapped && ordinaryPickedSet) {
+            // 2. 留白或標註常年期（聖靈降臨期）的詩歌，平均分配到常年期各主日（常年期第 1～30 組經課）
+            if ((item.isOrdinaryPool || item.isUnmapped) && ordinaryPickedSet) {
                 return ordinaryPickedSet.has(item);
             }
             return false;

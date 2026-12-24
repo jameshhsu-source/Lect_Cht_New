@@ -366,7 +366,7 @@ class LutherPostilManager {
             return this._quotes;
         }
 
-        const cacheKey = `luther_postil_cache_v2_${this.SHEET_URL}`;
+        const cacheKey = `luther_postil_cache_v3_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);
@@ -494,13 +494,57 @@ class LutherPostilManager {
             }
         }
 
+        // 4. 若「節期節日」與「相關經文範圍」皆留白，自動對應至常年期（聖靈降臨期）
+        if (!item.cleanDay && item.parsedRefs.length === 0) {
+            if (dataItem.season === "Ordinary Time" || dataItem.season === "Pentecost") {
+                return true;
+            }
+        }
+
         return false;
     }
 
-    // 篩選出符合指定主日／節日與日期的所有路德金句
+    // 依日期字串 (YYYY-MM-DD) 計算穩定雜湊值，供大量常年期／未指定節期金句每日固定抽一筆輪播
+    static pickDeterministicForDate(candidates, dateStr) {
+        if (!candidates || candidates.length === 0) return null;
+        if (candidates.length === 1) return candidates[0];
+        const key = String(dateStr || "");
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+            hash ^= key.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        const idx = (hash >>> 0) % candidates.length;
+        return candidates[idx];
+    }
+
+    // 判斷某筆金句是否屬於「常年期（聖靈降臨期）或留白」的大節期通用池
+    static isOrdinaryOrBlankPoolItem(item) {
+        if (!item.cleanDay && item.parsedRefs.length === 0) return true;
+        if (Array.isArray(item.dayTags) && item.dayTags.length > 0) {
+            return item.dayTags.every(t => t === "常年期" || t === "聖靈降臨期");
+        }
+        return item.cleanDay === "常年期" || item.cleanDay === "聖靈降臨期";
+    }
+
+    // 篩選出符合指定主日／節日與日期的路德金句（特定節日／經文優先；常年期與留白池每日固定抽一筆避免洗版）
     static getQuotesForEvent(dataItem, targetDateObj) {
         if (!this._quotes || this._quotes.length === 0) return [];
-        return this._quotes.filter(item => this.matchesEvent(item, dataItem, targetDateObj));
+        const matched = this._quotes.filter(item => this.matchesEvent(item, dataItem, targetDateObj));
+        if (matched.length <= 1) return matched;
+
+        const specificMatches = matched.filter(item => !this.isOrdinaryOrBlankPoolItem(item));
+        const poolMatches = matched.filter(item => this.isOrdinaryOrBlankPoolItem(item));
+
+        if (specificMatches.length > 0) {
+            return specificMatches;
+        }
+
+        const dateStr = targetDateObj
+            ? `${targetDateObj.getFullYear()}-${String(targetDateObj.getMonth() + 1).padStart(2, '0')}-${String(targetDateObj.getDate()).padStart(2, '0')}`
+            : (dataItem.date || "");
+        const picked = this.pickDeterministicForDate(poolMatches, dateStr);
+        return picked ? [picked] : [];
     }
 
     // 轉義 HTML 特殊字元以防止標籤注入
