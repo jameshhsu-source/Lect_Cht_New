@@ -2422,9 +2422,9 @@
 
         const [zhBook, enBook] = bookMeta;
         const vExpr = formatSelectedVerseNumbersExpr(sorted);
-        const zhRef = `${zhBook}${state.chapterStr}:${vExpr}`;
+        const zhRef = `${zhBook} ${state.chapterStr}:${vExpr}`;
         const enBookCompact = enBook === "Psalms" ? "Psalm" : enBook.replace(/\s+/g, "");
-        const enRef = `${enBookCompact}${state.chapterStr}:${vExpr}`;
+        const enRef = `${enBookCompact} ${state.chapterStr}:${vExpr}`;
         const zhVerName = isApocryphaBookIdx(state.bookIdx) ? "思高本" : "和合本";
 
         const cuvMap = getCuvChapterMap(state.bookIdx, state.chapterStr);

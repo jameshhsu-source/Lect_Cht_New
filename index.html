@@ -1217,12 +1217,13 @@
         const isEnOnly = getOverlayLangMode() === 'en';
 
         const blocks = groups.map(g => {
-            const zhRef = `${g.fullBook}${g.expr}`;
+            const exprSep = g.expr ? ` ${g.expr}` : '';
+            const zhRef = `${g.fullBook}${exprSep}`;
             const bInfo = _webBookMap.get(g.fullBook);
             const enBookCompact = bInfo
                 ? (bInfo.en === 'Psalms' ? 'Psalm' : bInfo.en.replace(/\s+/g, ''))
                 : g.fullBook;
-            const enRef = `${enBookCompact}${g.expr}`;
+            const enRef = `${enBookCompact}${exprSep}`;
 
             const zhText = g.items.map(it => String(it.text || '').trim()).filter(Boolean).join('');
             const enTexts = (isBilingualWebOn() || isEnOnly)
