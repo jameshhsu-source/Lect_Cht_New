@@ -660,16 +660,36 @@
         "Pentecost": "聖靈降臨期", "Ordinary Time": "常年期"
     };
 
-    // 依大節期設定系統主卡片 (.card) 淡色背景
+    // 依大節期或特定節日禮儀代表色設定系統主卡片 (.card) 背景
     const seasonBgMap = {
         "Advent": "#eef4ff",        // 將臨期：淡藍色
-        "Christmas": "#fdfaf0",     // 聖誕期：淡暖白色
+        "Christmas": "#ffffff",     // 聖誕期：純白色
         "Epiphany": "#eef8f1",      // 顯現期：淡綠色
         "Lent": "#f4effc",          // 預苦期：淡紫色
         "Holy Week": "#fdf0f0",     // 聖週：淡紅色
-        "Easter": "#fdfaf0",        // 復活期：淡暖白色
+        "Easter": "#ffffff",        // 復活期：純白色
         "Pentecost": "#fdf0f0",     // 聖靈降臨期：淡紅色
         "Ordinary Time": "#eef8f1"  // 常年期：淡綠色
+    };
+
+    const liturgicalColorBgMap = {
+        "藍色": "#eef4ff",
+        "白色": "#ffffff",
+        "綠色": "#eef8f1",
+        "紅色": "#fdf0f0",
+        "紫色": "#f4effc",
+        "黑色": "#e2e8f0"
+    };
+
+    const seasonDefaultColorMap = {
+        "Advent": "藍色",
+        "Christmas": "白色",
+        "Epiphany": "綠色",
+        "Lent": "紫色",
+        "Holy Week": "紅色",
+        "Easter": "白色",
+        "Pentecost": "紅色",
+        "Ordinary Time": "綠色"
     };
 
     window._currentDailyReading = null;
@@ -2963,13 +2983,23 @@
         return seasonZhMap[key] || seasonZhMap["Ordinary Time"];
     }
 
-    // 依查詢日期所屬的大節期更新主卡片 (.card) 的淡色背景
-    function applySeasonBackground(dt) {
+    // 依查詢日期更新主卡片 (.card) 背景：若該日本身為特定主日／節日且有禮儀代表色，優先依該日代表色；平日則依所屬大節期代表色
+    function applySeasonBackground(dt, events) {
         const cardEl = document.querySelector('.card');
         if (!cardEl) return;
         if (!dt) {
             cardEl.style.backgroundColor = "#ffffff";
             return;
+        }
+        const exactEvents = (typeof LectionaryEngine !== 'undefined' && LectionaryEngine.getLectionary)
+            ? LectionaryEngine.getLectionary(dt)
+            : events;
+        if (exactEvents && exactEvents.length > 0) {
+            const primaryEvt = exactEvents.find(e => !e.is_evening && e.color) || exactEvents.find(e => e.color);
+            if (primaryEvt && liturgicalColorBgMap[primaryEvt.color]) {
+                cardEl.style.backgroundColor = liturgicalColorBgMap[primaryEvt.color];
+                return;
+            }
         }
         const key = getLiturgicalSeasonKey(dt);
         cardEl.style.backgroundColor = seasonBgMap[key] || "#ffffff";
@@ -3409,7 +3439,7 @@
         const alertBox = document.getElementById('alertBox');
         if (alertBox) alertBox.style.display = 'none';
 
-        applySeasonBackground(targetDateObj);
+        applySeasonBackground(targetDateObj, events);
 
         let html = '';
         let allMeanings = new Map();
@@ -3518,8 +3548,41 @@
             }
         });
 
-        // 組裝頂部節期色塊標籤與節期屬靈意義說明
-        if (allMeanings.size > 0) {
+        // 組裝頂部節期色塊標籤與節期屬靈意義說明（文字與說明一律依查詢當日實際所屬大節期；色塊於特定節日／主日當日顯示該日代表色，一般平日變回該節期代表色）
+        if (targetDateObj) {
+            const actualSeasonKey = getLiturgicalSeasonKey(targetDateObj);
+            const actualMeaning = (typeof LectionaryData !== 'undefined' && LectionaryData.season_meaning_map && LectionaryData.season_meaning_map[actualSeasonKey])
+                ? LectionaryData.season_meaning_map[actualSeasonKey]
+                : (allMeanings.keys().next().value || "");
+            const exactEvents = (typeof LectionaryEngine !== 'undefined' && LectionaryEngine.getLectionary)
+                ? LectionaryEngine.getLectionary(targetDateObj)
+                : null;
+            const primaryExactEvt = (exactEvents && exactEvents.length > 0)
+                ? (exactEvents.find(e => !e.is_evening && e.color) || exactEvents.find(e => e.color))
+                : null;
+            const resolvedBadgeColor = (primaryExactEvt && primaryExactEvt.color)
+                ? primaryExactEvt.color
+                : (seasonDefaultColorMap[actualSeasonKey] || "白色");
+            const cycleZhMap = { "A": "甲年", "B": "乙年", "C": "丙年" };
+            const resolvedCycleName = (events && events[0] && events[0].cycleName)
+                ? events[0].cycleName
+                : ((typeof LectionaryEngine !== 'undefined' && LectionaryEngine.getCycle) ? (cycleZhMap[LectionaryEngine.getCycle(targetDateObj)] || "") : "");
+
+            if (actualMeaning) {
+                const parts = actualMeaning.split('-');
+                if (parts.length >= 2) {
+                    const seasonName = parts[0];
+                    const desc = parts.slice(1).join('-');
+                    const badgeStyle = getTitleStyle(resolvedBadgeColor);
+                    const fullBadgeText = resolvedCycleName ? `${resolvedCycleName}．${seasonName}` : seasonName;
+                    document.getElementById('seasonMeaningHeader').innerHTML = `<a href="about_church_year.html" class="season-badge-link"><span style="${badgeStyle} padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.9em; margin-right: 4px;">${fullBadgeText}</span></a> ${desc}`;
+                } else {
+                    document.getElementById('seasonMeaningHeader').innerHTML = actualMeaning;
+                }
+            } else {
+                document.getElementById('seasonMeaningHeader').innerHTML = "";
+            }
+        } else if (allMeanings.size > 0) {
             let meaningHTMLs = [];
             for (let [meaning, dataObj] of allMeanings.entries()) {
                 const parts = meaning.split('-');
