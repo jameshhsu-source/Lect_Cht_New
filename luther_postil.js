@@ -1,7 +1,11 @@
 /**
  * 馬丁路德講道集金句引擎 (Martin Luther's Church Postil Quote Loader)
  * 支援直接讀取 Google Sheet（一般分享連結或發佈為 CSV 連結皆可），
- * 自動依「節期節日 / 日期」或「相關經文範圍」配對至對應的主日與節日。
+ * 完全依「節期或節日」標籤分配（放棄經文章節配對），一天只顯示一句並平均分配：
+ * 規則：
+ * 1. 特定節日當天優先顯示該節日專屬金句（一天一句，跨年不重複輪替），避開常年期／留白補充池。
+ * 2. 非「常年期」之各大節期（將臨期、聖誕期、顯現期、預苦期、聖週、復活期）凡遇主日，優先分配該節期自有金句。
+ * 3. 若該節期自有金句足夠分配該節期所有非節日天數，僅輪播自有金句；若不足，主日優先配置自有金句後，剩餘自有金句均勻穿插於平日，不足的平日天數由「常年期／留白」金句池以洗牌不放回方式平均補足。
  */
 class LutherPostilManager {
     // =========================================================================
@@ -14,8 +18,11 @@ class LutherPostilManager {
     static CACHE_TTL_MS = 5 * 60 * 1000;
     static _quotes = null;
     static _fetchPromise = null;
+    static _cachedQuotesRef = null;
+    static _yearAnalysisCache = new Map();
+    static _yearScheduleCache = new Map();
 
-    // 大節期英文代碼與中文名稱對照（支援以大節期名稱配對，且「聖靈降臨期」與「常年期」互通）
+    // 大節期英文代碼與中文名稱對照
     static SEASON_ZH_MAP = {
         "Advent": "將臨期",
         "Christmas": "聖誕期",
@@ -40,127 +47,17 @@ class LutherPostilManager {
         "ordinary": "常年期"
     };
 
-    // 聖經書卷簡稱對照表（支援全名與常見和合本簡稱）
-    static BOOK_ALIASES = {
-        "創": "創世記", "出": "出埃及記", "利": "利未記", "民": "民數記", "申": "申命記",
-        "書": "約書亞記", "士": "士師記", "得": "路得記", "撒上": "撒母耳記上", "撒下": "撒母耳記下",
-        "王上": "列王紀上", "王下": "列王紀下", "代上": "歷代志上", "代下": "歷代志下",
-        "拉": "以斯拉記", "尼": "尼希米記", "斯": "以斯帖記", "伯": "約伯記",
-        "詩": "詩篇", "箴": "箴言", "傳": "傳道書", "歌": "雅歌",
-        "賽": "以賽亞書", "耶": "耶利米書", "哀": "耶利米哀歌", "結": "以西結書", "但": "但以理書",
-        "何": "何西阿書", "珥": "約珥書", "摩": "阿摩司書", "俄": "俄巴底亞書", "拿": "約拿書",
-        "彌": "彌迦書", "鴻": "那鴻書", "哈": "哈巴谷書", "番": "西番雅書", "該": "哈該書",
-        "亞": "撒迦利亞書", "瑪": "瑪拉基書",
-        "太": "馬太福音", "可": "馬可福音", "路": "路加福音", "約": "約翰福音", "徒": "使徒行傳",
-        "羅": "羅馬書", "林前": "哥林多前書", "林後": "哥林多後書", "加": "加拉太書",
-        "弗": "以弗所書", "腓": "腓立比書", "西": "歌羅西書",
-        "帖前": "帖撒羅尼迦前書", "帖後": "帖撒羅尼迦後書",
-        "提前": "提摩太前書", "提後": "提摩太後書", "多": "提多書", "門": "腓利門書",
-        "來": "希伯來書", "雅": "雅各書", "彼前": "彼得前書", "彼後": "彼得後書",
-        "約一": "約翰一書", "約二": "約翰二書", "約三": "約翰三書", "猶": "猶大書", "啟": "啟示錄"
+    static SEASON_STEM_MAP = {
+        "將臨": "將臨期",
+        "聖誕": "聖誕期",
+        "顯現": "顯現期",
+        "預苦": "預苦期",
+        "復活": "復活期",
+        "聖靈降臨": "常年期",
+        "常年": "常年期"
     };
 
-    // 路德《教會年講道集》(Church Postil) 傳統一年經課對照表（當使用者只貼經文、未填節日名稱時自動反查）
-    static POSTIL_PERICOPE_MAP = [
-        { ref: "馬太福音 21:1-9", targets: ["將臨期第一主日", "棕枝主日"] },
-        { ref: "羅馬書 13:11-14", targets: ["將臨期第一主日"] },
-        { ref: "路加福音 21:25-36", targets: ["將臨期第二主日"] },
-        { ref: "羅馬書 15:4-13", targets: ["將臨期第二主日"] },
-        { ref: "馬太福音 11:2-10", targets: ["將臨期第三主日"] },
-        { ref: "哥林多前書 4:1-5", targets: ["將臨期第三主日"] },
-        { ref: "約翰福音 1:19-28", targets: ["將臨期第四主日"] },
-        { ref: "腓立比書 4:4-7", targets: ["將臨期第四主日"] },
-        { ref: "路加福音 2:1-14", targets: ["聖誕節", "平安夜"] },
-        { ref: "提多書 2:11-14", targets: ["聖誕節", "平安夜"] },
-        { ref: "路加福音 2:15-20", targets: ["聖誕節"] },
-        { ref: "提多書 3:4-7", targets: ["聖誕節"] },
-        { ref: "約翰福音 1:1-14", targets: ["聖誕節"] },
-        { ref: "希伯來書 1:1-12", targets: ["聖誕節"] },
-        { ref: "路加福音 2:33-40", targets: ["聖誕期第一主日"] },
-        { ref: "加拉太書 4:1-7", targets: ["聖誕期第一主日"] },
-        { ref: "路加福音 2:21", targets: ["新年"] },
-        { ref: "加拉太書 3:23-29", targets: ["新年"] },
-        { ref: "馬太福音 2:1-12", targets: ["主顯日"] },
-        { ref: "以賽亞書 60:1-6", targets: ["主顯日"] },
-        { ref: "路加福音 2:41-52", targets: ["顯現後第一主日", "耶穌受洗主日"] },
-        { ref: "羅馬書 12:1-6", targets: ["顯現後第一主日", "耶穌受洗主日"] },
-        { ref: "約翰福音 2:1-11", targets: ["顯現後第二主日"] },
-        { ref: "羅馬書 12:6-16", targets: ["顯現後第二主日"] },
-        { ref: "馬太福音 8:1-13", targets: ["顯現後第三主日"] },
-        { ref: "羅馬書 12:16-21", targets: ["顯現後第三主日"] },
-        { ref: "馬太福音 8:23-27", targets: ["顯現後第四主日"] },
-        { ref: "羅馬書 13:8-10", targets: ["顯現後第四主日"] },
-        { ref: "馬太福音 13:24-30", targets: ["顯現後第五主日"] },
-        { ref: "歌羅西書 3:12-17", targets: ["顯現後第五主日"] },
-        { ref: "馬太福音 17:1-9", targets: ["登山變像主日"] },
-        { ref: "彼得後書 1:16-21", targets: ["登山變像主日"] },
-        { ref: "路加福音 2:22-32", targets: ["主奉獻日"] },
-        { ref: "路加福音 1:26-38", targets: ["天使報喜日"] },
-        { ref: "馬太福音 4:1-11", targets: ["預苦期第一主日"] },
-        { ref: "哥林多後書 6:1-10", targets: ["預苦期第一主日"] },
-        { ref: "馬太福音 15:21-28", targets: ["預苦期第二主日"] },
-        { ref: "帖撒羅尼迦前書 4:1-7", targets: ["預苦期第二主日"] },
-        { ref: "路加福音 11:14-28", targets: ["預苦期第三主日"] },
-        { ref: "以弗所書 5:1-9", targets: ["預苦期第三主日"] },
-        { ref: "約翰福音 6:1-15", targets: ["預苦期第四主日"] },
-        { ref: "加拉太書 4:21-31", targets: ["預苦期第四主日"] },
-        { ref: "約翰福音 8:46-59", targets: ["預苦期第五主日"] },
-        { ref: "希伯來書 9:11-15", targets: ["預苦期第五主日"] },
-        { ref: "腓立比書 2:5-11", targets: ["棕枝主日"] },
-        { ref: "哥林多前書 11:23-32", targets: ["主立聖餐日"] },
-        { ref: "約翰福音 13:1-15", targets: ["主立聖餐日"] },
-        { ref: "馬可福音 16:1-8", targets: ["復活節"] },
-        { ref: "哥林多前書 5:6-8", targets: ["復活節"] },
-        { ref: "路加福音 24:13-35", targets: ["復活節黃昏"] },
-        { ref: "約翰福音 20:19-31", targets: ["復活期第二主日"] },
-        { ref: "約翰一書 5:4-12", targets: ["復活期第二主日"] },
-        { ref: "約翰福音 10:11-16", targets: ["復活期第三主日"] },
-        { ref: "彼得前書 2:21-25", targets: ["復活期第三主日"] },
-        { ref: "約翰福音 16:16-23", targets: ["復活期第四主日"] },
-        { ref: "彼得前書 2:11-20", targets: ["復活期第四主日"] },
-        { ref: "約翰福音 16:5-15", targets: ["復活期第五主日"] },
-        { ref: "雅各書 1:17-21", targets: ["復活期第五主日"] },
-        { ref: "約翰福音 16:23-30", targets: ["復活期第六主日"] },
-        { ref: "雅各書 1:22-27", targets: ["復活期第六主日"] },
-        { ref: "馬可福音 16:14-20", targets: ["基督升天日"] },
-        { ref: "使徒行傳 1:1-11", targets: ["基督升天日"] },
-        { ref: "約翰福音 15:26-16:4", targets: ["復活期第七主日"] },
-        { ref: "彼得前書 4:7-11", targets: ["復活期第七主日"] },
-        { ref: "約翰福音 14:23-31", targets: ["聖靈降臨主日"] },
-        { ref: "使徒行傳 2:1-13", targets: ["聖靈降臨主日"] },
-        { ref: "約翰福音 3:1-15", targets: ["三一主日"] },
-        { ref: "羅馬書 11:33-36", targets: ["三一主日"] }
-    ];
-
-    // 將書卷簡稱轉換為標準和合本全名
-    static normalizeBook(rawBook) {
-        const clean = (rawBook || "").trim();
-        return this.BOOK_ALIASES[clean] || clean;
-    }
-
-    // 解析經文範圍字串，例如 "馬太福音 21:1-9" 或 "太21:1-9" -> { book: "馬太福音", chapter: 21, vStart: 1, vEnd: 9 }
-    static parseScriptureRefs(text) {
-        if (!text) return [];
-        const cleanText = String(text).replace(/<[^>]+>/g, " ");
-        const results = [];
-        const regex = /([一-龥]+)\s*(\d+)(?::(\d+)(?:\s*[-–—~]\s*(\d+))?)?/g;
-        let m;
-        // 逐一擷取字串中出現的所有書卷與章節區間
-        while ((m = regex.exec(cleanText)) !== null) {
-            const book = this.normalizeBook(m[1]);
-            const chapter = parseInt(m[2], 10);
-            const vStart = m[3] ? parseInt(m[3], 10) : 1;
-            const vEnd = m[4] ? parseInt(m[4], 10) : (m[3] ? vStart : 999);
-            results.push({ book, chapter, vStart, vEnd });
-        }
-        return results;
-    }
-
-    // 判斷兩段經文是否屬於同一書卷、同一章且節次範圍有交集
-    static refsOverlap(refA, refB) {
-        if (refA.book !== refB.book || refA.chapter !== refB.chapter) return false;
-        return Math.max(refA.vStart, refB.vStart) <= Math.min(refA.vEnd, refB.vEnd);
-    }
+    static NON_ORDINARY_SEASONS = ["將臨期", "聖誕期", "顯現期", "預苦期", "聖週", "復活期"];
 
     // 將 YYYY/M/D 或 YYYY-M-D 日期字串正規化為 YYYY-MM-DD 格式
     static normalizeDateStr(raw) {
@@ -174,12 +71,10 @@ class LutherPostilManager {
         const url = (rawUrl || "").trim();
         if (!url) return null;
 
-        // 1. 已發佈的 CSV 連結 (e.g. .../pub?output=csv 或 .../export?format=csv)
         if (/output=csv|format=csv/i.test(url)) {
             return { type: "csv", url };
         }
 
-        // 2. 一般 Google Sheet 網址 (e.g. https://docs.google.com/spreadsheets/d/SHEET_ID/edit#gid=0)
         const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
         if (idMatch) {
             const sheetId = idMatch[1];
@@ -191,7 +86,6 @@ class LutherPostilManager {
             };
         }
 
-        // 3. 其他自訂 CSV / JSON 網址
         return { type: "csv", url };
     }
 
@@ -201,9 +95,8 @@ class LutherPostilManager {
         let row = [];
         let field = "";
         let inQuotes = false;
-        const text = csvText.replace(/^\uFEFF/, "");
+        const text = String(csvText || "").replace(/^\uFEFF/, "");
 
-        // 逐字掃描 CSV 內容，處理引號內逗號、雙引號跳脫與跨行欄位
         for (let i = 0; i < text.length; i++) {
             const ch = text[i];
             const next = text[i + 1];
@@ -258,7 +151,6 @@ class LutherPostilManager {
         if (cols.some(Boolean)) {
             rows.push(cols);
         }
-        // 逐列提取儲存格顯示值（優先採用格式化字串 f，次選原始值 v）
         (table.rows || []).forEach(r => {
             const cells = (r.c || []).map(cell => {
                 if (!cell) return "";
@@ -271,102 +163,127 @@ class LutherPostilManager {
         return rows;
     }
 
-    // 將二維表格正規化為金句物件陣列（自動辨識標題列與欄位順序）
+    // 將二維表格正規化為金句陣列（相容既有 3~4 欄與精簡 2~3 欄格式，完全忽略舊版「相關經文範圍」欄）
     static normalizeRows(rows) {
         if (!rows || rows.length === 0) return [];
 
         let headerIdx = -1;
-        let colMap = { day: 0, scripture: 1, quote: 2, source: 3 };
+        let colMap = { tag: -1, legacyScripture: -1, quote: -1, source: -1 };
 
-        // 偵測第一列是否為標題列
-        const firstRow = rows[0].map(c => c.replace(/\s+/g, ""));
+        const firstRow = rows[0].map(c => String(c || "").replace(/\s+/g, ""));
         const looksLikeHeader = firstRow.some(c =>
-            /節期|節日|主日|日期|經文|金句|內容|語錄|出處|備註/.test(c)
+            /節期|節日|主日|日期|經文|範圍|金句|經句|內容|語錄|路德|講道|出處|備註|來源/.test(c)
         );
 
         if (looksLikeHeader) {
             headerIdx = 0;
-            colMap = { day: -1, scripture: -1, quote: -1, source: -1 };
             firstRow.forEach((h, idx) => {
-                if (/節期|節日|主日|日期/.test(h) && colMap.day === -1) colMap.day = idx;
-                else if (/經文|範圍/.test(h) && colMap.scripture === -1) colMap.scripture = idx;
-                else if (/金句|內容|語錄|路德|講道/.test(h) && colMap.quote === -1) colMap.quote = idx;
+                if (/節期|節日|主日|日期/.test(h) && colMap.tag === -1) colMap.tag = idx;
+                else if (/金句|經句|內容|語錄|路德|講道/.test(h) && colMap.quote === -1) colMap.quote = idx;
                 else if (/出處|備註|來源/.test(h) && colMap.source === -1) colMap.source = idx;
+                else if (/經文|範圍/.test(h) && colMap.legacyScripture === -1) colMap.legacyScripture = idx;
             });
+
+            if (colMap.quote === -1) {
+                for (let idx = 0; idx < firstRow.length; idx++) {
+                    if (idx !== colMap.tag && idx !== colMap.source && idx !== colMap.legacyScripture) {
+                        colMap.quote = idx;
+                        break;
+                    }
+                }
+            }
         }
 
         const items = [];
-        // 逐列解析試算表資料並建立標準化金句物件
         for (let i = headerIdx + 1; i < rows.length; i++) {
             const r = rows[i];
             if (!r || r.every(c => !c)) continue;
 
-            // 支援只填 2 欄（[經文範圍, 金句內容]）或 3~4 欄（[節期節日, 經文範圍, 金句內容, 出處]）
-            let dayVal = "", scriptureVal = "", quoteVal = "", sourceVal = "";
-            if (headerIdx === -1 && r.length === 2) {
-                scriptureVal = r[0] || "";
-                quoteVal = r[1] || "";
-            } else {
-                dayVal = colMap.day >= 0 ? (r[colMap.day] || "") : "";
-                scriptureVal = colMap.scripture >= 0 ? (r[colMap.scripture] || "") : "";
-                quoteVal = colMap.quote >= 0 ? (r[colMap.quote] || "") : "";
-                sourceVal = colMap.source >= 0 ? (r[colMap.source] || "") : "";
-            }
+            let tagVal = "";
+            let quoteVal = "";
+            let sourceVal = "";
 
-            // 防呆：若使用者把經文貼在第一欄、第二欄直接貼金句（無標題列且第三欄為空）
-            if (headerIdx === -1 && !quoteVal && dayVal && scriptureVal) {
-                const looksLikeScripture = /^([一-龥]+)\s*\d+/.test(dayVal);
-                if (looksLikeScripture) {
-                    quoteVal = scriptureVal;
-                    scriptureVal = dayVal;
-                    dayVal = "";
+            if (headerIdx !== -1) {
+                tagVal = colMap.tag >= 0 ? (r[colMap.tag] || "").trim() : "";
+                quoteVal = colMap.quote >= 0 ? (r[colMap.quote] || "").trim() : "";
+                sourceVal = colMap.source >= 0 ? (r[colMap.source] || "").trim() : "";
+            } else if (r.length >= 3 && (r[2] || "").trim()) {
+                const c0 = (r[0] || "").trim();
+                const c1 = (r[1] || "").trim();
+                const c2 = (r[2] || "").trim();
+                // 相容無標題列之 [金句, 節期或節日, 出處] 與舊版 [節期節日, 經文範圍, 金句, 出處]
+                if (c0.length > 25 && c1.length <= 20) {
+                    quoteVal = c0;
+                    tagVal = c1;
+                    sourceVal = c2;
+                } else {
+                    tagVal = c0;
+                    quoteVal = c2;
+                    sourceVal = (r[3] || "").trim();
+                }
+            } else {
+                quoteVal = (r[0] || "").trim();
+                tagVal = (r[1] || "").trim();
+                if (quoteVal && tagVal && (this.normalizeDateStr(quoteVal) || (quoteVal.length <= 14 && tagVal.length > 18 && /期$|節$|主日$|日$|夜$/.test(quoteVal)))) {
+                    const tmp = quoteVal;
+                    quoteVal = tagVal;
+                    tagVal = tmp;
                 }
             }
 
             if (!quoteVal) continue;
 
-            // 擷取節期欄位中可能標註的甲/乙/丙年
             let cycleFilter = "";
-            if (dayVal.includes("甲年")) cycleFilter = "A";
-            else if (dayVal.includes("乙年")) cycleFilter = "B";
-            else if (dayVal.includes("丙年")) cycleFilter = "C";
+            if (tagVal.includes("甲年")) cycleFilter = "A";
+            else if (tagVal.includes("乙年")) cycleFilter = "B";
+            else if (tagVal.includes("丙年")) cycleFilter = "C";
 
-            const cleanDayLabel = dayVal
+            const cleanTag = tagVal
                 .replace(/[（(]?\s*[甲乙丙]年\s*[）)]?[．.・]?/g, "")
                 .trim();
-            const exactDate = this.normalizeDateStr(cleanDayLabel);
-            const dayTags = (!exactDate && cleanDayLabel)
-                ? cleanDayLabel
-                    .split(/[、,，/／;|｜]+/)
-                    .map(s => s.trim())
-                    .filter(Boolean)
-                    .map(t => this.SEASON_EN_MAP[t.toLowerCase()] || t)
+
+            const rawTags = cleanTag
+                ? cleanTag.split(/[、,，/／;|｜]+/).map(s => s.trim()).filter(Boolean)
                 : [];
 
+            const normalizedTags = rawTags.map(t => {
+                const normDate = this.normalizeDateStr(t);
+                if (normDate) return normDate;
+                const lower = t.toLowerCase();
+                return this.SEASON_EN_MAP[lower] || t;
+            });
+
             items.push({
-                rawDay: dayVal,
-                cleanDay: cleanDayLabel,
-                dayTags,
-                exactDate,
-                cycleFilter,
-                scripture: scriptureVal,
-                parsedRefs: this.parseScriptureRefs(scriptureVal),
                 quote: quoteVal,
-                source: sourceVal
+                source: sourceVal,
+                rawTag: tagVal,
+                tags: normalizedTags,
+                cycleFilter
             });
         }
         return items;
     }
 
-    // 讀取並快取 Google Sheet 金句資料（優先使用記憶體與 sessionStorage 快取）
+    // 清空年度排程快取（於載入或更新金句陣列時自動觸發）
+    static clearScheduleCache() {
+        this._yearAnalysisCache.clear();
+        this._yearScheduleCache.clear();
+        this._cachedQuotesRef = this._quotes;
+    }
+
+    // 讀取並快取 Google Sheet 金句資料
     static async loadQuotes(forceRefresh = false) {
-        if (!this.SHEET_URL) return [];
+        if (!this.SHEET_URL || !this.SHEET_URL.trim()) {
+            this._quotes = [];
+            this.clearScheduleCache();
+            return [];
+        }
 
         if (!forceRefresh && this._quotes) {
             return this._quotes;
         }
 
-        const cacheKey = `luther_postil_cache_v3_${this.SHEET_URL}`;
+        const cacheKey = `luther_postil_cache_v4_${this.SHEET_URL}`;
         if (!forceRefresh) {
             try {
                 const cachedRaw = sessionStorage.getItem(cacheKey);
@@ -374,6 +291,7 @@ class LutherPostilManager {
                     const parsedCache = JSON.parse(cachedRaw);
                     if (Date.now() - parsedCache.ts < this.CACHE_TTL_MS) {
                         this._quotes = parsedCache.items;
+                        this.clearScheduleCache();
                         return this._quotes;
                     }
                 }
@@ -393,6 +311,7 @@ class LutherPostilManager {
                 const rows = cfg.type === "gviz" ? this.parseGvizJSON(text) : this.parseCSV(text);
                 const items = this.normalizeRows(rows);
                 this._quotes = items;
+                this.clearScheduleCache();
                 try {
                     sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items }));
                 } catch (_) {}
@@ -408,142 +327,518 @@ class LutherPostilManager {
         return this._fetchPromise;
     }
 
-    // 判斷某筆金句是否屬於當前渲染的這一天／主日／節日
-    static matchesEvent(item, dataItem, targetDateObj) {
-        const targetDateStr = targetDateObj
-            ? `${targetDateObj.getFullYear()}-${String(targetDateObj.getMonth() + 1).padStart(2, '0')}-${String(targetDateObj.getDate()).padStart(2, '0')}`
-            : dataItem.date;
-
-        const cycleMap = { "甲年": "A", "乙年": "B", "丙年": "C" };
-        const currentCycle = cycleMap[dataItem.cycleName] || "";
-
-        // 1. 若金句有指定特定日期 (YYYY/MM/DD)
-        if (item.exactDate) {
-            return item.exactDate === targetDateStr;
-        }
-
-        // 若有指定甲/乙/丙年，先檢查年度循環是否相符
-        if (item.cycleFilter && currentCycle && item.cycleFilter !== currentCycle) {
-            return false;
-        }
-
-        // 2. 比對「節期節日」名稱（支援特定主日／節日名稱與八大節期名稱，「聖靈降臨期」與「常年期」互通）
-        if (item.cleanDay) {
-            const title = (dataItem.title || "").trim();
-            const baseTitle = title.split(" (")[0].trim();
-            const allSeasonNames = new Set(Object.values(this.SEASON_ZH_MAP));
-            const canonSeason = (name) => (name === "聖靈降臨期" || name === "常年期") ? "常年期" : name;
-            const eventSeasonZh = this.SEASON_ZH_MAP[dataItem.season] || "";
-            const eventCanonSeason = canonSeason(eventSeasonZh);
-
-            const tags = (Array.isArray(item.dayTags) && item.dayTags.length > 0)
-                ? item.dayTags
-                : item.cleanDay
-                    .split(/[、,，/／;|｜]+/)
-                    .map(s => s.trim())
-                    .filter(Boolean)
-                    .map(t => this.SEASON_EN_MAP[t.toLowerCase()] || t);
-
-            for (const tag of tags) {
-                if (allSeasonNames.has(tag)) {
-                    if (eventCanonSeason && canonSeason(tag) === eventCanonSeason) {
-                        return true;
-                    }
-                    continue;
-                }
-                if (
-                    title === tag ||
-                    baseTitle === tag ||
-                    title.includes(tag) ||
-                    (baseTitle && tag.includes(baseTitle))
-                ) {
-                    return true;
-                }
-            }
-        }
-
-        // 3. 若未填節期節日（或以經文自動對照），比對「相關經文範圍」
-        if (!item.cleanDay && item.parsedRefs.length > 0) {
-            // 3a. 先比對當日三代經課經文（一般、半連續式、呼應式）
-            const scripts = dataItem.scriptures || {};
-            const allDayLines = [
-                ...(scripts.general || []),
-                ...(scripts.track_semi_continuous || []),
-                ...(scripts.track_complementary || [])
-            ];
-            const dayRefs = [];
-            allDayLines.forEach(line => {
-                dayRefs.push(...this.parseScriptureRefs(line));
-            });
-
-            const directScriptureMatch = item.parsedRefs.some(qRef =>
-                dayRefs.some(dRef => this.refsOverlap(qRef, dRef))
-            );
-            if (directScriptureMatch) return true;
-
-            // 3b. 再比對路德《教會年講道集》(Church Postil) 傳統經課對照表
-            const title = (dataItem.title || "").trim();
-            for (const entry of this.POSTIL_PERICOPE_MAP) {
-                const entryRefs = this.parseScriptureRefs(entry.ref);
-                const hitRef = item.parsedRefs.some(qRef =>
-                    entryRefs.some(eRef => this.refsOverlap(qRef, eRef))
-                );
-                if (hitRef && entry.targets.some(t => title.includes(t))) {
-                    return true;
-                }
-            }
-        }
-
-        // 4. 若「節期節日」與「相關經文範圍」皆留白，自動對應至常年期（聖靈降臨期）
-        if (!item.cleanDay && item.parsedRefs.length === 0) {
-            if (dataItem.season === "Ordinary Time" || dataItem.season === "Pentecost") {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // 依日期字串 (YYYY-MM-DD) 計算穩定雜湊值，供大量常年期／未指定節期金句每日固定抽一筆輪播
-    static pickDeterministicForDate(candidates, dateStr) {
-        if (!candidates || candidates.length === 0) return null;
-        if (candidates.length === 1) return candidates[0];
-        const key = String(dateStr || "");
+    // 字串 32-bit FNV-1a 雜湊（供決定性洗牌種子使用）
+    static hashString32(str) {
+        const key = String(str || "");
         let hash = 2166136261;
         for (let i = 0; i < key.length; i++) {
             hash ^= key.charCodeAt(i);
             hash = Math.imul(hash, 16777619);
         }
-        const idx = (hash >>> 0) % candidates.length;
-        return candidates[idx];
+        return hash >>> 0;
     }
 
-    // 判斷某筆金句是否屬於「常年期（聖靈降臨期）或留白」的大節期通用池
-    static isOrdinaryOrBlankPoolItem(item) {
-        if (!item.cleanDay && item.parsedRefs.length === 0) return true;
-        if (Array.isArray(item.dayTags) && item.dayTags.length > 0) {
-            return item.dayTags.every(t => t === "常年期" || t === "聖靈降臨期");
+    // 建立可重現的決定性亂數產生器 (Mulberry32)
+    static createSeededRng(seed) {
+        let state = seed >>> 0;
+        return () => {
+            state = (state + 0x6D2B79F5) >>> 0;
+            let t = Math.imul(state ^ (state >>> 15), state | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // 產生指定輪次的決定性洗牌索引陣列 (Fisher-Yates Shuffle)
+    static buildShuffledDeck(length, poolKey, roundIdx) {
+        const deck = Array.from({ length }, (_, idx) => idx);
+        const rng = this.createSeededRng(this.hashString32(`${poolKey}#r${roundIdx}`));
+        for (let i = length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = deck[i];
+            deck[i] = deck[j];
+            deck[j] = tmp;
         }
-        return item.cleanDay === "常年期" || item.cleanDay === "聖靈降臨期";
+        return deck;
     }
 
-    // 篩選出符合指定主日／節日與日期的路德金句（特定節日／經文優先；常年期與留白池每日固定抽一筆避免洗版）
+    // 洗牌不放回抽籤：確保候選池內每一則金句都完整輪過一輪後才重新洗牌，且跨輪交界不連莊
+    static pickShuffledWithoutReplacement(candidates, poolKey, slotIndex) {
+        if (!candidates || candidates.length === 0) return null;
+        const n = candidates.length;
+        if (n === 1) return candidates[0];
+
+        const safeSlot = Math.floor(Number(slotIndex) || 0);
+        const roundIdx = Math.floor(safeSlot / n);
+        const posInRound = ((safeSlot % n) + n) % n;
+        const deck = this.buildShuffledDeck(n, poolKey, roundIdx);
+
+        if (posInRound === 0 && n > 1) {
+            const prevDeck = this.buildShuffledDeck(n, poolKey, roundIdx - 1);
+            if (deck[0] === prevDeck[n - 1]) {
+                const tmp = deck[0];
+                deck[0] = deck[1];
+                deck[1] = tmp;
+            }
+        }
+        return candidates[deck[posInRound]];
+    }
+
+    // 相容備援：按曆日洗牌不放回輪替
+    static pickDeterministicForDate(candidates, dateStr) {
+        const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) {
+            const utcDay = Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+            return this.pickShuffledWithoutReplacement(candidates, "luther-date-pool", utcDay);
+        }
+        return this.pickShuffledWithoutReplacement(candidates, "luther-date-pool", this.hashString32(dateStr));
+    }
+
+    // 將 Date 格式化為 YYYY-MM-DD
+    static formatDateKey(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    // 正規化大節期名稱（「聖靈降臨期」與「常年期」統一為「常年期」）
+    static normalizeCanonSeasonName(name) {
+        const s = String(name || "").trim();
+        if (!s) return "";
+        if (s === "聖靈降臨期" || s === "常年期") return "常年期";
+        if (this.SEASON_STEM_MAP[s]) return this.SEASON_STEM_MAP[s];
+        const allSeasons = new Set(Object.values(this.SEASON_ZH_MAP));
+        if (allSeasons.has(s)) return s;
+        return "";
+    }
+
+    // 依日期判定所屬標準大節期名稱（將臨期／聖誕期／顯現期／預苦期／聖週／復活期／常年期）
+    static getCanonSeasonByDate(dt) {
+        const cleanDt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const y = cleanDt.getFullYear();
+        const m = cleanDt.getMonth() + 1;
+        const d = cleanDt.getDate();
+        const anchors = LectionaryEngine.getAnchors(y);
+
+        if (cleanDt >= anchors.advent1) {
+            return (m === 12 && d >= 24) ? "聖誕期" : "將臨期";
+        }
+        if (m === 1 && d < 6) return "聖誕期";
+        if (cleanDt < anchors.ash_wednesday) return "顯現期";
+        if (cleanDt < anchors.palm_sunday) return "預苦期";
+        if (cleanDt < anchors.easter) return "聖週";
+        if (cleanDt < anchors.pentecost) return "復活期";
+        return "常年期";
+    }
+
+    // 判斷 LectionaryEngine.identifyDay 回傳的事件是否為「一般節期編號主日」（非特定節日）
+    static isRegularSeasonSundayEvent(evt) {
+        if (!evt) return false;
+        const season = evt[0] || "";
+        const enKey = evt[1] || "";
+        if (season === "Ordinary Time" && /^Proper \d+$/.test(enKey)) {
+            return true;
+        }
+        if (/^(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth) Sunday$/.test(enKey)) {
+            // 顯現後第一主日為「耶穌受洗主日」，屬特定節日
+            if (season === "Epiphany" && enKey === "First Sunday") return false;
+            return true;
+        }
+        return false;
+    }
+
+    // 依三年循環 (A/B/C) 將金句分類為：常年期／留白共用池、各節期自有池、特定節日／日期池與萬用池
+    static classifyQuotesForCycle(currentCycle) {
+        const ordinaryPool = [];
+        const wildcardPool = [];
+        const dayTaggedItems = [];
+        const dedicatedBySeason = {};
+        this.NON_ORDINARY_SEASONS.forEach(s => { dedicatedBySeason[s] = []; });
+
+        (this._quotes || []).forEach(item => {
+            if (item.cycleFilter && currentCycle && item.cycleFilter !== currentCycle) {
+                return;
+            }
+            if (!item.tags || item.tags.length === 0) {
+                ordinaryPool.push(item);
+                return;
+            }
+            if (item.tags.some(t => t === "通用" || t === "全部" || t === "*")) {
+                wildcardPool.push(item);
+                return;
+            }
+
+            const matchedSeasons = new Set();
+            const nonSeasonTags = [];
+
+            item.tags.forEach(tag => {
+                const canon = this.normalizeCanonSeasonName(tag);
+                if (canon) {
+                    matchedSeasons.add(canon);
+                } else {
+                    nonSeasonTags.push(tag);
+                }
+            });
+
+            if (matchedSeasons.has("常年期")) {
+                ordinaryPool.push(item);
+            }
+            this.NON_ORDINARY_SEASONS.forEach(s => {
+                if (matchedSeasons.has(s)) {
+                    dedicatedBySeason[s].push(item);
+                }
+            });
+            if (nonSeasonTags.length > 0) {
+                dayTaggedItems.push({ item, nonSeasonTags });
+            }
+        });
+
+        return { ordinaryPool, wildcardPool, dedicatedBySeason, dayTaggedItems };
+    }
+
+    // 比對指定日期當天是否具備專屬的「特定節日／主日／YYYY-MM-DD」金句
+    static findExactDayMatches(dateStr, rawEvents, dayTaggedItems) {
+        const directDateMatches = [];
+        const titleMatches = [];
+
+        const exactTitles = [];
+        if (rawEvents && rawEvents.length > 0) {
+            rawEvents.forEach(ev => {
+                const full = String(ev[2] || "").trim();
+                const base = full.split(" (")[0].trim();
+                if (full) exactTitles.push(full);
+                if (base && base !== full) exactTitles.push(base);
+            });
+        }
+
+        dayTaggedItems.forEach(({ item, nonSeasonTags }) => {
+            if (nonSeasonTags.includes(dateStr)) {
+                directDateMatches.push(item);
+                return;
+            }
+            if (exactTitles.length > 0 && nonSeasonTags.some(tag =>
+                exactTitles.some(t => t === tag || t.includes(tag) || tag.includes(t))
+            )) {
+                titleMatches.push(item);
+            }
+        });
+
+        if (directDateMatches.length > 0) {
+            return { matches: directDateMatches, isDirectDate: true };
+        }
+        return { matches: titleMatches, isDirectDate: false };
+    }
+
+    // 分析單一教會年（自將臨期第一主日起至隔年將臨期前一日止）各節期的非節日天數與補充缺口數
+    static analyzeLiturgicalYear(litYear) {
+        if (this._cachedQuotesRef !== this._quotes) {
+            this.clearScheduleCache();
+        }
+        if (this._yearAnalysisCache.has(litYear)) {
+            return this._yearAnalysisCache.get(litYear);
+        }
+
+        const startDt = LectionaryEngine.calculateAdvent1(litYear);
+        const endDt = LectionaryEngine.calculateAdvent1(litYear + 1);
+        const cycle = ["A", "B", "C"][(litYear - 2025 + 300) % 3];
+        const pools = this.classifyQuotesForCycle(cycle);
+
+        const seasonDays = { "常年期": [] };
+        const seasonSundays = {};
+        const seasonWeekdays = {};
+        this.NON_ORDINARY_SEASONS.forEach(s => {
+            seasonDays[s] = [];
+            seasonSundays[s] = [];
+            seasonWeekdays[s] = [];
+        });
+
+        const exactDayMap = new Map();
+        const unpopulatedHolyDays = new Map();
+
+        for (let d = new Date(startDt); d < endDt; d = LectionaryEngine.addDays(d, 1)) {
+            const dateStr = this.formatDateKey(d);
+            const canonSeason = this.getCanonSeasonByDate(d);
+            const rawEvents = LectionaryEngine.identifyDay(d) || [];
+            // 若同日有多個事件（如復活節與復活節黃昏），主排程以首個主要事件比對專屬標籤
+            const primaryEvents = rawEvents.length > 0 ? [rawEvents[0]] : [];
+            const exactInfo = this.findExactDayMatches(dateStr, primaryEvents, pools.dayTaggedItems);
+
+            if (exactInfo.matches.length > 0) {
+                const primaryTitle = primaryEvents.length > 0
+                    ? String(primaryEvents[0][2] || "").split(" (")[0].trim()
+                    : dateStr;
+                exactDayMap.set(dateStr, {
+                    matches: exactInfo.matches,
+                    isDirectDate: exactInfo.isDirectDate,
+                    primaryTitle
+                });
+                continue;
+            }
+
+            const isHolyDay = rawEvents.some(ev => !this.isRegularSeasonSundayEvent(ev));
+            // 特定節日避開常年期／留白補充池（若為其他節期內尚未填專屬金句的節日，僅退回該節期自有金句）
+            if (isHolyDay && canonSeason !== "常年期") {
+                unpopulatedHolyDays.set(dateStr, canonSeason);
+                continue;
+            }
+
+            seasonDays[canonSeason].push(dateStr);
+            if (canonSeason !== "常年期") {
+                if (d.getDay() === 0) {
+                    seasonSundays[canonSeason].push(dateStr);
+                } else {
+                    seasonWeekdays[canonSeason].push(dateStr);
+                }
+            }
+        }
+
+        const dedicatedSlotsUsed = {};
+        let ordinarySlotsUsed = 0;
+
+        this.NON_ORDINARY_SEASONS.forEach(s => {
+            const sunCount = seasonSundays[s].length;
+            const wkCount = seasonWeekdays[s].length;
+            const dayCount = sunCount + wkCount;
+            const ownCount = pools.dedicatedBySeason[s].length;
+
+            if (dayCount === 0) {
+                dedicatedSlotsUsed[s] = 0;
+            } else if (ownCount === 0) {
+                dedicatedSlotsUsed[s] = 0;
+                if (pools.ordinaryPool.length > 0) {
+                    ordinarySlotsUsed += dayCount;
+                }
+            } else if (ownCount >= dayCount) {
+                // 該節期自有金句足夠涵蓋所有主日與平日：全數使用自有金句
+                dedicatedSlotsUsed[s] = dayCount;
+            } else {
+                // 非「常年期」主日一律優先使用該節期自有金句；若自有金句超過主日數，餘額均勻穿插於平日，不足的平日由常年期／留白池補足
+                const weekdayOwnCount = Math.max(0, ownCount - sunCount);
+                dedicatedSlotsUsed[s] = sunCount + weekdayOwnCount;
+                if (pools.ordinaryPool.length > 0) {
+                    ordinarySlotsUsed += (wkCount - weekdayOwnCount);
+                } else {
+                    dedicatedSlotsUsed[s] = dayCount;
+                }
+            }
+        });
+
+        if (pools.ordinaryPool.length > 0) {
+            ordinarySlotsUsed += seasonDays["常年期"].length;
+        }
+
+        const analysis = {
+            litYear,
+            cycle,
+            pools,
+            seasonDays,
+            seasonSundays,
+            seasonWeekdays,
+            exactDayMap,
+            unpopulatedHolyDays,
+            dedicatedSlotsUsed,
+            ordinarySlotsUsed
+        };
+        this._yearAnalysisCache.set(litYear, analysis);
+        return analysis;
+    }
+
+    // 建立並快取指定教會年每一天的金句排程表（跨年累計槽位，確保所有金句一天一句、不重複輪播）
+    static getLiturgicalYearSchedule(litYear) {
+        if (this._cachedQuotesRef !== this._quotes) {
+            this.clearScheduleCache();
+        }
+        if (this._yearScheduleCache.has(litYear)) {
+            return this._yearScheduleCache.get(litYear);
+        }
+
+        const baseLitYear = 2020;
+        let ordCursor = 0;
+        const dedCursors = {};
+        this.NON_ORDINARY_SEASONS.forEach(s => { dedCursors[s] = 0; });
+
+        if (litYear >= baseLitYear) {
+            for (let yr = baseLitYear; yr < litYear; yr++) {
+                const prev = this.analyzeLiturgicalYear(yr);
+                ordCursor += prev.ordinarySlotsUsed;
+                this.NON_ORDINARY_SEASONS.forEach(s => {
+                    dedCursors[s] += prev.dedicatedSlotsUsed[s];
+                });
+            }
+        } else {
+            for (let yr = litYear; yr < baseLitYear; yr++) {
+                const prev = this.analyzeLiturgicalYear(yr);
+                ordCursor -= prev.ordinarySlotsUsed;
+                this.NON_ORDINARY_SEASONS.forEach(s => {
+                    dedCursors[s] -= prev.dedicatedSlotsUsed[s];
+                });
+            }
+        }
+
+        const cur = this.analyzeLiturgicalYear(litYear);
+        const { pools, seasonDays, seasonSundays, seasonWeekdays, exactDayMap, unpopulatedHolyDays } = cur;
+        const schedule = new Map();
+
+        // 1. 排定特定節日／指定日期的專屬金句（依教會年洗牌不放回輪替，一天只取一句）
+        exactDayMap.forEach((info, dateStr) => {
+            const poolKey = info.isDirectDate ? `luther-exact:${dateStr}` : `luther-exact:${info.primaryTitle}`;
+            const slot = info.isDirectDate ? 0 : (litYear - baseLitYear);
+            schedule.set(dateStr, this.pickShuffledWithoutReplacement(info.matches, poolKey, slot));
+        });
+
+        // 2. 排定尚未填專屬金句的特定節日（避開常年期／留白補充池，僅退回所屬節期自有金句）
+        unpopulatedHolyDays.forEach((canonSeason, dateStr) => {
+            const ownPool = pools.dedicatedBySeason[canonSeason] || [];
+            if (ownPool.length > 0) {
+                schedule.set(
+                    dateStr,
+                    this.pickShuffledWithoutReplacement(ownPool, `luther-holy-own:${canonSeason}:${dateStr.slice(5)}`, litYear - baseLitYear)
+                );
+            } else if (pools.wildcardPool.length > 0) {
+                schedule.set(
+                    dateStr,
+                    this.pickShuffledWithoutReplacement(pools.wildcardPool, "luther-wildcard:*", this.hashString32(dateStr))
+                );
+            } else {
+                schedule.set(dateStr, null);
+            }
+        });
+
+        // 3. 排定六個非「常年期」節期的主日與平日（主日優先配置該節期自有金句；平日於自有金句不足時與常年期／留白池均勻穿插補足）
+        this.NON_ORDINARY_SEASONS.forEach(s => {
+            const sundays = seasonSundays[s];
+            const weekdays = seasonWeekdays[s];
+            const S = sundays.length;
+            const W = weekdays.length;
+            const D = S + W;
+            if (D === 0) return;
+
+            const ownPool = pools.dedicatedBySeason[s];
+            const M = ownPool.length;
+            let sDedCursor = dedCursors[s];
+
+            if (M === 0) {
+                const allDays = seasonDays[s];
+                if (pools.ordinaryPool.length > 0) {
+                    for (let k = 0; k < allDays.length; k++) {
+                        schedule.set(allDays[k], this.pickShuffledWithoutReplacement(pools.ordinaryPool, "luther-season:常年期", ordCursor++));
+                    }
+                } else if (pools.wildcardPool.length > 0) {
+                    for (let k = 0; k < allDays.length; k++) {
+                        schedule.set(allDays[k], this.pickShuffledWithoutReplacement(pools.wildcardPool, "luther-wildcard:*", this.hashString32(allDays[k])));
+                    }
+                }
+                return;
+            }
+
+            // 3a. 該節期所有主日一律優先使用該節期自有金句
+            for (let k = 0; k < S; k++) {
+                schedule.set(sundays[k], this.pickShuffledWithoutReplacement(ownPool, `luther-season:${s}`, sDedCursor++));
+            }
+
+            if (W === 0) return;
+
+            // 3b. 該節期平日：計算扣除主日後剩餘可分配的自有金句數
+            const remOwn = Math.max(0, M - S);
+            if (remOwn >= W || pools.ordinaryPool.length === 0) {
+                for (let k = 0; k < W; k++) {
+                    schedule.set(weekdays[k], this.pickShuffledWithoutReplacement(ownPool, `luther-season:${s}`, sDedCursor++));
+                }
+            } else if (remOwn === 0) {
+                for (let k = 0; k < W; k++) {
+                    schedule.set(weekdays[k], this.pickShuffledWithoutReplacement(pools.ordinaryPool, "luther-season:常年期", ordCursor++));
+                }
+            } else {
+                // Bresenham 均勻間隔配置：在 W 個平日中挑出均勻分佈的 remOwn 天放剩餘自有金句，其餘平日由常年期／留白池補足
+                const phase = this.hashString32(`luther#${s}#wkphase#${litYear}`) % W;
+                for (let k = 0; k < W; k++) {
+                    const isOwnSlot = Math.floor(((k + 1) * remOwn + phase) / W) > Math.floor((k * remOwn + phase) / W);
+                    if (isOwnSlot) {
+                        schedule.set(weekdays[k], this.pickShuffledWithoutReplacement(ownPool, `luther-season:${s}`, sDedCursor++));
+                    } else {
+                        schedule.set(weekdays[k], this.pickShuffledWithoutReplacement(pools.ordinaryPool, "luther-season:常年期", ordCursor++));
+                    }
+                }
+            }
+        });
+
+        // 4. 排定常年期（聖靈降臨期）所有非節日天數，接續同一組常年期／留白游標發牌
+        const ordDays = seasonDays["常年期"];
+        if (pools.ordinaryPool.length > 0) {
+            for (let k = 0; k < ordDays.length; k++) {
+                schedule.set(ordDays[k], this.pickShuffledWithoutReplacement(pools.ordinaryPool, "luther-season:常年期", ordCursor++));
+            }
+        } else if (pools.wildcardPool.length > 0) {
+            for (let k = 0; k < ordDays.length; k++) {
+                schedule.set(ordDays[k], this.pickShuffledWithoutReplacement(pools.wildcardPool, "luther-wildcard:*", this.hashString32(ordDays[k])));
+            }
+        }
+
+        this._yearScheduleCache.set(litYear, schedule);
+        return schedule;
+    }
+
+    // 為指定日期挑選單一馬丁路德金句（一天只回傳一句）
+    static pickQuoteForDate(dataItem, targetDateObj) {
+        if (!this._quotes || this._quotes.length === 0) return null;
+
+        let resolvedDt = targetDateObj;
+        if (!resolvedDt && dataItem && dataItem.date) {
+            const norm = this.normalizeDateStr(dataItem.date);
+            if (norm) {
+                const parts = norm.split("-").map(Number);
+                resolvedDt = new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+        }
+        if (!resolvedDt) return null;
+
+        const cleanDt = new Date(resolvedDt.getFullYear(), resolvedDt.getMonth(), resolvedDt.getDate());
+        const dateStr = this.formatDateKey(cleanDt);
+
+        if (typeof LectionaryEngine !== "undefined" && LectionaryEngine.calculateAdvent1 && LectionaryEngine.getAnchors) {
+            const advent1 = LectionaryEngine.calculateAdvent1(cleanDt.getFullYear());
+            const litYear = cleanDt < advent1 ? cleanDt.getFullYear() - 1 : cleanDt.getFullYear();
+            const schedule = this.getLiturgicalYearSchedule(litYear);
+            const primaryPicked = schedule.has(dateStr) ? (schedule.get(dateStr) || null) : null;
+
+            // 若同日有第二個事件區塊（例如復活節黃昏），優先找該次要事件專屬標籤金句，否則錯開抽取一筆避免同頁重複
+            const rawEvents = LectionaryEngine.identifyDay(cleanDt) || [];
+            if (rawEvents.length > 1 && dataItem && dataItem.title && String(rawEvents[0][2] || "").trim() !== String(dataItem.title).trim()) {
+                const cur = this.analyzeLiturgicalYear(litYear);
+                const secTitle = String(dataItem.title).split(" (")[0].trim();
+                const secExact = this.findExactDayMatches(dateStr, [[dataItem.season || "", "", dataItem.title]], cur.pools.dayTaggedItems);
+                if (secExact.matches.length > 0 && !secExact.isDirectDate) {
+                    const cand = this.pickShuffledWithoutReplacement(secExact.matches, `luther-exact:${secTitle}`, litYear - 2020);
+                    if (cand !== primaryPicked || secExact.matches.length === 1) return cand;
+                    return this.pickShuffledWithoutReplacement(secExact.matches, `luther-exact:${secTitle}`, litYear - 2020 + 1);
+                }
+                const canonSeason = this.getCanonSeasonByDate(cleanDt);
+                const fallbackPool = (canonSeason !== "常年期" && cur.pools.dedicatedBySeason[canonSeason] && cur.pools.dedicatedBySeason[canonSeason].length > 0)
+                    ? cur.pools.dedicatedBySeason[canonSeason]
+                    : cur.pools.ordinaryPool;
+                if (fallbackPool && fallbackPool.length > 0) {
+                    const cand = this.pickShuffledWithoutReplacement(fallbackPool, `luther-sec:${secTitle}`, litYear - 2020);
+                    if (cand !== primaryPicked || fallbackPool.length === 1) return cand;
+                    return this.pickShuffledWithoutReplacement(fallbackPool, `luther-sec:${secTitle}`, litYear - 2020 + 1);
+                }
+            }
+
+            return primaryPicked;
+        }
+
+        // 備援路徑（當 LectionaryEngine 未載入時）
+        const resolvedSeasonZh = (dataItem && this.SEASON_ZH_MAP[dataItem.season]) || "常年期";
+        const canonSeason = this.normalizeCanonSeasonName(resolvedSeasonZh) || "常年期";
+        const pools = this.classifyQuotesForCycle("");
+        const pool = canonSeason === "常年期"
+            ? pools.ordinaryPool
+            : ((pools.dedicatedBySeason[canonSeason] && pools.dedicatedBySeason[canonSeason].length > 0)
+                ? pools.dedicatedBySeason[canonSeason]
+                : pools.ordinaryPool);
+        return this.pickDeterministicForDate(pool, dateStr);
+    }
+
+    // 相容舊介面：回傳單筆或空陣列（確保任何外部呼叫皆最多一筆）
     static getQuotesForEvent(dataItem, targetDateObj) {
-        if (!this._quotes || this._quotes.length === 0) return [];
-        const matched = this._quotes.filter(item => this.matchesEvent(item, dataItem, targetDateObj));
-        if (matched.length <= 1) return matched;
-
-        const specificMatches = matched.filter(item => !this.isOrdinaryOrBlankPoolItem(item));
-        const poolMatches = matched.filter(item => this.isOrdinaryOrBlankPoolItem(item));
-
-        if (specificMatches.length > 0) {
-            return specificMatches;
-        }
-
-        const dateStr = targetDateObj
-            ? `${targetDateObj.getFullYear()}-${String(targetDateObj.getMonth() + 1).padStart(2, '0')}-${String(targetDateObj.getDate()).padStart(2, '0')}`
-            : (dataItem.date || "");
-        const picked = this.pickDeterministicForDate(poolMatches, dateStr);
+        const picked = this.pickQuoteForDate(dataItem, targetDateObj);
         return picked ? [picked] : [];
     }
 
