@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="全年讀經說明｜三代經課" />
+    <meta property="og:description" content="以教會年曆為骨幹、三軌平行推進的新舊約 66 卷全年讀經書卷安排意義說明。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jameshhsu-source.github.io/Lect_Cht_New/about_daily_plan.html" />
+    <meta property="og:image" content="https://jameshhsu-source.github.io/Lect_Cht_New/og-image.png" />
+    <meta property="og:site_name" content="三代經課" />
+    <title>全年讀經說明｜三代經課</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0 15px;
+            line-height: 1.68;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .card {
+            background-color: #ffffff;
+            padding: 22px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.35s ease;
+        }
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        h2 {
+            color: #0f172a;
+            margin: 0;
+            font-size: 1.32rem;
+            line-height: 1.35;
+        }
+        .back-link {
+            color: #334155;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .back-link:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        .intro-box {
+            background-color: rgba(255, 255, 255, 0.82);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 13px 15px;
+            margin-bottom: 20px;
+            font-size: 0.94rem;
+            color: #334155;
+        }
+        .intro-box strong {
+            color: #0f172a;
+        }
+        .core-quote {
+            margin-top: 8px;
+            padding: 8px 11px;
+            background-color: rgba(37, 99, 235, 0.06);
+            border-left: 3px solid #2563eb;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #1e3a8a;
+            font-size: 0.92rem;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 11px;
+        }
+        .stat-pill {
+            background-color: rgba(248, 250, 252, 0.9);
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 7px 8px;
+            text-align: center;
+        }
+        .stat-num {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+        .stat-lbl {
+            display: block;
+            font-size: 0.76rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .part-heading {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 24px 0 12px;
+            padding: 5px 10px;
+            background: rgba(15, 23, 42, 0.05);
+            border-radius: 5px;
+        }
+        .season-card {
+            background-color: rgba(255, 255, 255, 0.88);
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #64748b;
+            border-radius: 8px;
+            padding: 13px 14px;
+            margin-bottom: 14px;
+        }
+        .season-card.advent { border-left-color: #3b82f6; }
+        .season-card.christmas { border-left-color: #94a3b8; }
+        .season-card.epiphany { border-left-color: #22c55e; }
+        .season-card.lent { border-left-color: #a855f7; }
+        .season-card.easter { border-left-color: #f59e0b; }
+        .season-card.ordinary { border-left-color: #16a34a; }
+        .season-card.endtime { border-left-color: #0f172a; }
+        .season-card.psalms { border-left-color: #2563eb; }
+
+        .season-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 8px;
+            margin-bottom: 6px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .badge-blue { background-color: #3b82f6; color: #ffffff; border: 1px solid #2563eb; }
+        .badge-white { background-color: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+        .badge-green { background-color: #22c55e; color: #ffffff; border: 1px solid #16a34a; }
+        .badge-purple { background-color: #a855f7; color: #ffffff; border: 1px solid #9333ea; }
+        .badge-red { background-color: #ef4444; color: #ffffff; border: 1px solid #dc2626; }
+        .badge-dark { background-color: #1e293b; color: #ffffff; border: 1px solid #0f172a; }
+
+        .season-theme {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #0f172a;
+        }
+        .season-span {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+        .track-label {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 1px 7px;
+            margin: 8px 0 5px;
+        }
+        .book-list {
+            margin: 4px 0 6px;
+            padding-left: 18px;
+            font-size: 0.92rem;
+            color: #334155;
+        }
+        .book-list li {
+            margin-bottom: 6px;
+        }
+        .book-list li:last-child {
+            margin-bottom: 0;
+        }
+        .book-name {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .pin-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 5px;
+            margin: 8px 0;
+            font-size: 0.89rem;
+        }
+        .pin-item {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: #334155;
+        }
+        .pin-item strong {
+            color: #0f172a;
+        }
+        .footer-nav {
+            margin-top: 24px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .footer-btn {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .footer-btn:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        @media (max-width: 460px) {
+            .card { padding: 18px 15px; }
+            .stats-row { grid-template-columns: 1fr; }
+            .stat-pill { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; }
+            .stat-lbl { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header-area">
+        <h2>全年讀經說明</h2>
+        <a href="index.html" class="back-link" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
+    </div>
+
+    <div class="intro-box">
+        這裡的全年讀經並非從年初由創世記順排到啟示錄，而是<strong>以教會年為骨幹</strong>的讀經計畫：自每年<strong>將臨期第一主日</strong>開始，至隔年<strong>基督君王主日後週六</strong>（下一個教會年前一日）結束，一年完整讀完整本聖經。
+        <!-- <div class="core-quote">
+            設計核心：把「四福音書」分散在四大救恩節期領航，再用「舊約」與「新約書信」去呼應當季的救恩主題。
+        </div>
+        <div class="stats-row">
+            <div class="stat-pill">
+                <span class="stat-num">舊約 37 卷（748 章）</span>
+                <span class="stat-lbl">每日 1～3 章・歷史與先知</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-num">新約 27 卷（260 章）</span>
+                <span class="stat-lbl">每日 0～2 章・福音與書信</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-num">詩篇 150 ＋ 箴言 31</span>
+                <span class="stat-lbl">約隔日 1 段・禱告與智慧</span>
+            </div>
+        </div> -->
+    </div>
+
+    <div class="part-heading">書卷安排邏輯</div>
+
+    <!-- 1. 將臨期 -->
+    <div class="season-card advent">
+        <div class="season-top">
+            <span class="badge badge-blue">將臨期</span>
+            <span class="season-theme">預備慶祝基督的降生、等候基督的再臨</span>
+        </div>
+        <div class="season-span">時間：將臨期第一主日 ～ 12/24 平安夜</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">以賽亞書</span>：記載童女懷孕生子「以馬內利」（賽 7:14）、「有一嬰孩為我們而生」（賽 9:6）、「耶西的本必發一條」（賽 11:1）及「在曠野預備耶和華的路」（賽 40:3），是將臨期主要的舊約經卷。</li>
+            <li><span class="book-name">彌迦書</span>：安排在以賽亞書後、於<strong>平安夜（12/24）前讀完</strong>。 彌迦書 5:2 直接預表彌賽亞降生於<strong>伯利恆</strong>。</li>
+        </ul>
+        <span class="track-label">新約</span>
+        <ul class="book-list">
+            <li><span class="book-name">馬太福音</span>：開篇即為亞伯拉罕、大衛直到基督的家譜，全書反覆強調「要應驗主藉先知所說的話」；末段（24–25 章）則教導警醒預備迎接主再來。</li>
+        </ul>
+    </div>
+
+    <!-- 2. 聖誕期 -->
+    <div class="season-card christmas">
+        <div class="season-top">
+            <span class="badge badge-white">聖誕期</span>
+            <span class="season-theme">我們慶賀基督降生！</span>
+        </div>
+        <div class="season-span">時間：12/25 聖誕節 ～ 1/5 主顯日前夕</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">路得記</span>：故事開始於<strong>伯利恆</strong>，結尾帶出大衛王的家譜。</li>
+            <li><span class="book-name">雅歌</span>：象徵<strong>神（新郎）與子民（新婦）</strong>之間親密的愛。</li>
+            <li><span class="book-name">傳道書</span>：於歲末與新年期間讀傳道書，引導信徒在跨年之際思想日光之下的虛空，將生命定睛於永恆。</li>
+        </ul>
+        <span class="track-label">新約</span>
+        <ul class="book-list">
+            <li><span class="book-name">加拉太書</span>：及至時候滿足，神就差遣他的兒子，為女子所生，且生在律法以下，要把律法以下的人贖出來，叫我們得著兒子的名分。（加 4:4–5）。</li>
+            <li><span class="book-name">腓立比書</span>：他本有神的形像，不以自己與神同等為強奪的；反倒虛己，取了奴僕的形像，成為人的樣式；既有人的樣子，就自己卑微，存心順服，以至於死，且死在十字架上。（腓 2:6–8）</li>
+            <li><span class="book-name">提多書</span>：因為神救眾人的恩典已經顯明出來... 但到了神─我們救主的恩慈和他向人所施的慈愛顯明的時候，他便救了我們；並不是因我們自己所行的義，乃是照他的憐憫，藉著重生的洗和聖靈的更新。 （多 2:11、3:4-5）</li>
+        </ul>
+    </div>
+
+    <!-- 3. 顯現期 -->
+    <div class="season-card epiphany">
+        <div class="season-top">
+            <span class="badge badge-green">顯現期</span>
+            <span class="season-theme">慶賀基督顯明身份、開展其在世的工作</span>
+        </div>
+        <div class="season-span">時間：1/6 主顯日 ～ 聖灰日前一日</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">創世記</span>：神說「要有光，就有了光」（創 1:3）；亞伯拉罕之約「地上的萬族都要因你得福」（創 12:3）。</li>
+            <li><span class="book-name">約拿書</span>：向外邦（尼尼微城）宣教與神憐憫萬民的故事，呼應顯現期福音臨到萬邦的重要意義。</li>
+            <li><span class="book-name">阿摩司書 ＆ 何西阿書</span>：宣告神對列國與選民的公義審判，以及神對背道子民不離不棄的立約慈愛。</li>
+        </ul>
+        <span class="track-label">新約</span>
+        <ul class="book-list">
+            <li><span class="book-name">約翰福音</span>：「真光」、「生命」與基督神性的「顯明」。</li>
+            <li><span class="book-name">羅馬書</span>：我不以福音為恥；這福音本是神的大能，要救一切相信的，先是猶太人，後是希利尼人（羅 1:16），顯明普世救恩。</li>
+        </ul>
+    </div>
+
+    <!-- 4. 預苦期＋聖週 -->
+    <div class="season-card lent">
+        <div class="season-top">
+            <span class="badge badge-purple">預苦期</span>
+            <span class="season-theme">帶著悔罪的心，與基督同走十架苦路</span>
+        </div>
+        <div class="season-span">時間：聖灰日 ～ 聖週六（預苦期40天＋6 個主日）</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">出埃及記</span>：從逾越節的背景歷史以及曠野試煉，思想基督受難與救贖。</li>
+            <li><span class="book-name">約伯記</span>：透過約伯的苦難，思想耶穌基督雖無罪卻為世人受苦。</li>
+            <li><span class="book-name">耶利米哀歌</span>：透過描述聖城傾覆的五首哀歌，思想耶穌漸漸走向十架的歷程。</li>
+            <li><span class="book-name">約珥書</span>： 你們要撕裂心腸，不撕裂衣服。歸向耶和華─你們的神；因為他有恩典，有憐憫，不輕易發怒，有豐盛的慈愛，並且後悔不降所說的災。（珥 2:13）</li>
+        </ul>
+        <span class="track-label">新約（共 34 章）</span>
+        <ul class="book-list">
+            <li><span class="book-name">馬可福音</span>：逾三分之一篇幅聚焦於十架受難之路，被學界稱為「帶著長篇序言的受難記」，最貼合預苦期。</li>
+            <li><span class="book-name">希伯來書</span>：闡明基督如何作慈悲忠信的大祭司，用自己的血只一次進入至聖所，成就永遠的贖罪。</li>
+            <li><span class="book-name">雅各書</span>：「禱告、禁食、賙濟」是預苦期傳統操練三大支柱，勉勵信徒將悔改化為真實的行動。</li>
+        </ul>
+    </div>
+
+    <!-- 5. 復活期 -->
+    <div class="season-card easter">
+        <div class="season-top">
+            <span class="badge badge-white">復活期</span>
+            <span class="season-theme">歡慶復活的基督已為我們徹底戰勝了罪惡與死亡的權勢</span>
+        </div>
+        <div class="season-span">時間：復活節主日 ～ 聖靈降臨主日</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">利未記 ＋ 民數記 ＋ 申命記</span>：接續預苦期的《出埃及記》，在復活期 50 天把<strong>摩西五經（妥拉）最後三卷</strong>讀完。舊約五旬節原是紀念出埃及第 50 天領受律法、成為「祭司的國度、聖潔的國民」；信徒在新生後的 50 天讀完五經，見證律法在基督裡得著成全。</li>
+        </ul>
+        <span class="track-label">新約</span>
+        <ul class="book-list">
+            <li><span class="book-name">路加福音 ＋ 使徒行傳</span>：連讀路加著作的「上下集」。先從耶穌生平讀到路加福音以馬忤斯復活顯現與升天，隨即接軌使徒行傳，見證復活主升天、差遣聖靈建立教會。</li>
+        </ul>
+    </div>
+
+    <!-- 6. 常年期（主段） -->
+    <div class="season-card ordinary">
+        <div class="season-top">
+            <span class="badge badge-green">常年期</span>
+            <span class="season-theme">慶賀聖靈的同在，並在聖靈的帶領下，持續在聖道與聖禮中靈命成長</span>
+        </div>
+        <div class="season-span">時間：聖靈降臨主日隔日到下一個教會年將臨期以前</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">歷史書</span>：<strong>約書亞記➔ 士師記➔ 撒母耳記上下➔ 列王紀上下➔ 歷代志上下➔ 以斯拉記➔ 尼希米記➔ 以斯帖記</strong>。按歷史時序完整走過立國、王國興衰、被擄與歸回重建。</li>
+            <li><span class="book-name">大先知書</span>：<strong>耶利米書➔</strong>。有了前面的王國與被擄歷史基礎後，接著讀亡國前夕應許「另立新約」的耶利米書，以及在被擄之地看見枯骨復生與新聖殿異象的以西結書。</li>
+            <li><span class="book-name">小先知書</span>：<strong>俄巴底亞書➔ 那鴻書➔ 哈巴谷書➔ 西番雅書➔ 哈該書</strong>。</li>
+        </ul>
+        <span class="track-label">新約</span>
+        <ul class="book-list">
+            <li><span class="book-name">保羅書信</span>：<strong>哥林多前書➔ 哥林多後書➔ 以弗所書➔ 歌羅西書➔ 提摩太前後書➔ 腓利門書</strong>。</li>
+            <li><span class="book-name">一般書信</span>：<strong>彼得前後書➔ 約翰一二三書➔ 猶大書</strong>。</li>
+        </ul>
+    </div>
+
+    <!-- 7. 常年期（末世終末段） -->
+    <div class="season-card endtime">
+        <div class="season-top">
+            <span class="badge badge-green">常年期終末</span>
+            <span class="season-theme">基督作王、終末警醒與新天新地</span>
+        </div>
+        <div class="season-span">時間：教會年最後 3 週，含基督君王主日</div>
+        <span class="track-label">舊約</span>
+        <ul class="book-list">
+            <li><span class="book-name">但以理書</span>：舊約最核心的啟示文學，「人子駕著天雲而來，得權柄、榮耀、國度」（但 7:13–14）正是基督君王主日的經典經課。</li>
+            <li><span class="book-name">撒迦利亞書</span>：充滿彌賽亞君王降臨、耶和華作全地之王（亞 9:9、14:9）的終末盼望。</li>
+            <li><span class="book-name">瑪拉基書</span>：舊約正典最後一卷，預言「公義的日頭必向你們敬畏我名的人升起」（瑪 4:2），於教會年最後一天讀畢，隔天直接跨入新教會年的將臨期第一主日。</li>
+        </ul>
+        <span class="track-label">新約</span>
+        <ul class="book-list">
+            <li><span class="book-name">帖撒羅尼迦前書＆ 後書</span>：保羅專門論述「主再來、復活盼望與末日警醒」的兩卷末世書信，作為進入啟示錄的導讀。</li>
+            <li><span class="book-name">啟示錄</span>：全本聖經的終極高潮——羔羊坐寶座、萬王之王萬主之主（呼應基督君王主日）、新天新地降臨。教會年最後一天讀完《啟示錄 21–22 章》「主耶穌啊，我願你來！」，隔天無縫迎接新一年「將臨期」（等候主來）。</li>
+        </ul>
+    </div>
+
+ <!--    <div class="part-heading">二、詩篇 ＋ 箴言章</div>
+
+    <div class="season-card psalms">
+        <div class="season-top">
+            <span class="badge badge-dark">詩篇  ＋ 箴言</span>
+            <span class="season-theme">全年的禱告呼吸與日常敬虔智慧</span>
+        </div>
+        <ul class="book-list">
+            <li><span class="book-name">7 大核心聖日「釘選」專屬禮儀詩篇</span>：平日由《詩篇 1》依序讀至《詩篇 150》，但遇到 7 個重要禮儀聖日時，會自動抽調最契合當日崇拜主題的詩篇（日常順序輪到時則自動跳過不重讀）：
+                <div class="pin-grid">
+                    <div class="pin-item"><strong>平安夜（12/24）</strong>：詩篇 96（向耶和華唱新歌、普世歡騰迎主）</div>
+                    <div class="pin-item"><strong>聖誕節（12/25）</strong>：詩篇 98（救恩向萬邦顯明、全地歡呼）</div>
+                    <div class="pin-item"><strong>聖灰日</strong>：詩篇 51（大衛悔罪詩，預苦期悔改起點）</div>
+                    <div class="pin-item"><strong>受難日</strong>：詩篇 22（十架受苦彌賽亞詩）</div>
+                    <div class="pin-item"><strong>復活節</strong>：詩篇 118（匠人所棄的石頭成了房角的頭塊石頭）</div>
+                    <div class="pin-item"><strong>聖靈降臨主日</strong>：詩篇 104（發出聖靈使萬物受造、地面更新）</div>
+                    <div class="pin-item"><strong>基督君王主日</strong>：詩篇 93（耶和華作王，以威嚴能力為衣）</div>
+                </div>
+            </li>
+            <li><span class="book-name">超長詩篇自動拆段減負</span>：6 首超過 40 節的長詩（詩篇 18、78、89、105、106、107）各拆為上下 2 段；全本最長的《詩篇 119》（176 節）以每 16 節為單位拆為 11 段，避免單日份量暴增。</li>
+            <li><span class="book-name">箴言 31 章全年等距穿插</span>：不把 31 章格言擠在同一個月消化，而是每隔約 11～14 天（每讀約 5 段詩篇）穿插 1 章《箴言》，讓處世與敬畏神的智慧均勻滋養整年。</li>
+            <li><span class="book-name">每日約 10～15 分鐘的均衡步調</span>：各節期皆以等距演算法自動因應每年復活節早晚伸縮配速，全年平均每天約 3.3 段（約 2,800 字），讓個人靈修與教會共讀都能輕鬆持之以恆。</li>
+        </ul>
+    </div> -->
+
+    <div class="footer-nav">
+        <a href="index.html" class="footer-btn" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
+    </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+    // 自動與首頁同步當日教會年節期／節日卡片背景色
+    (function applyTodayBackground() {
+        if (typeof LectionaryEngine === "undefined" || !LectionaryEngine.getAnchors) return;
+        const seasonBgMap = {
+            "Advent": "#eef4ff",
+            "Christmas": "#ffffff",
+            "Epiphany": "#eef8f1",
+            "Lent": "#f4effc",
+            "Holy Week": "#fdf0f0",
+            "Easter": "#ffffff",
+            "Pentecost": "#fdf0f0",
+            "Ordinary Time": "#eef8f1"
+        };
+        const liturgicalColorBgMap = {
+            "藍色": "#eef4ff",
+            "白色": "#ffffff",
+            "綠色": "#eef8f1",
+            "紅色": "#fdf0f0",
+            "紫色": "#f4effc",
+            "黑色": "#e2e8f0"
+        };
+        const now = new Date();
+        const cleanDt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const cardEl = document.querySelector(".card");
+        if (!cardEl) return;
+
+        if (LectionaryEngine.getLectionary) {
+            const exactEvents = LectionaryEngine.getLectionary(cleanDt);
+            if (exactEvents && exactEvents.length > 0) {
+                const primaryEvt = exactEvents.find(e => !e.is_evening && e.color) || exactEvents.find(e => e.color);
+                if (primaryEvt && liturgicalColorBgMap[primaryEvt.color]) {
+                    cardEl.style.backgroundColor = liturgicalColorBgMap[primaryEvt.color];
+                    return;
+                }
+            }
+        }
+
+        const m = cleanDt.getMonth() + 1;
+        const d = cleanDt.getDate();
+        const anchors = LectionaryEngine.getAnchors(cleanDt.getFullYear());
+        let key = "Ordinary Time";
+        if (cleanDt >= anchors.advent1) {
+            key = (m === 12 && d >= 24) ? "Christmas" : "Advent";
+        } else if (m === 1 && d < 6) {
+            key = "Christmas";
+        } else if (cleanDt < anchors.ash_wednesday) {
+            key = "Epiphany";
+        } else if (cleanDt < anchors.palm_sunday) {
+            key = "Lent";
+        } else if (cleanDt < anchors.easter) {
+            key = "Holy Week";
+        } else if (cleanDt < anchors.pentecost) {
+            key = "Easter";
+        } else if (LectionaryEngine.isSameDay && LectionaryEngine.isSameDay(cleanDt, anchors.pentecost)) {
+            key = "Pentecost";
+        }
+        cardEl.style.backgroundColor = seasonBgMap[key] || "#ffffff";
+    })();
+</script>
+
+</body>
+</html>

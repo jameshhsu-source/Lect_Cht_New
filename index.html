@@ -205,6 +205,20 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .daily-plan-guide-link {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.15s ease;
+        }
+        .daily-plan-guide-link:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
         /* 全畫面經文閱讀與朗讀視窗（Overlay）與頂部常駐工具列樣式 */
         .tts-overlay {
             position: fixed;
@@ -3121,7 +3135,7 @@
             ? DailyVerseManager.renderInlineHTML(events, dateObj, seasonZh)
             : `<div class="daily-verse-block"><div class="daily-verse-header"><span class="daily-verse-label">今日經句</span></div><div class="daily-verse-body" style="color:#94a3b8;">[陸續更新中...]</div></div>`;
 
-        return `<div class="section-title section-title-tts"><span>全年讀經</span>${buildTtsButtonHTML('全年讀經', 'daily')}</div><div class="data-list">${rows}${calendarLine}${dailyVerseHTML}</div>`;
+        return `<div class="section-title section-title-tts"><span>全年讀經</span>${buildTtsButtonHTML('全年讀經', 'daily')}<a href="about_daily_plan.html" class="daily-plan-guide-link" title="查看全年讀經書卷安排意義說明">關於全年讀經</a></div><div class="data-list">${rows}${calendarLine}${dailyVerseHTML}</div>`;
     }
 
     window._lastRenderedArgs = null;
