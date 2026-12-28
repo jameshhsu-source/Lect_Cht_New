@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta property="og:title" content="全年讀經說明｜三代經課" />
     <meta property="og:description" content="以教會年曆為骨幹、三軌平行推進的新舊約 66 卷全年讀經書卷安排意義說明。" />
     <meta property="og:type" content="website" />
@@ -15,131 +15,152 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="icon-192.png">
     <style>
+        /* 頁面基礎版面與主容器（對齊 quick_start.html 與 about_church_year.html） */
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            max-width: 600px;
-            margin: 20px auto;
-            padding: 0 15px;
-            line-height: 1.68;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+							 
+							  
+							
+            line-height: 1.8;
+            color: #333;
             background-color: #f8fafc;
-            color: #1e293b;
-        }
-        .card {
-            background-color: #ffffff;
-            padding: 22px 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            transition: background-color 0.35s ease;
-        }
-        .header-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 10px;
-            margin-bottom: 14px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        h2 {
-            color: #0f172a;
             margin: 0;
-            font-size: 1.32rem;
-            line-height: 1.35;
+            padding: 20px;
         }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+													
+        }
+					  
+						  
+										   
+								  
+					  
+								
+								 
+											 
+		 
+			
+						   
+					  
+							   
+							  
+		 
         .back-link {
-            color: #334155;
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #2563eb;
             text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 500;
-            white-space: nowrap;
-            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 0.95rem;
+								
+						   
         }
         .back-link:hover {
-            color: #2563eb;
+						   
             text-decoration: underline;
         }
+        h1 {
+            color: #1e40af;
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin: 0 0 20px;
+            font-size: 1.65rem;
+            line-height: 1.35;
+        }
         .intro-box {
-            background-color: rgba(255, 255, 255, 0.82);
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 13px 15px;
-            margin-bottom: 20px;
-            font-size: 0.94rem;
-            color: #334155;
+            color: #475569;
+            font-size: 0.98rem;
+            margin-bottom: 26px;
+							   
+								
+							   
+						   
         }
         .intro-box strong {
             color: #0f172a;
         }
-        .core-quote {
-            margin-top: 8px;
-            padding: 8px 11px;
-            background-color: rgba(37, 99, 235, 0.06);
-            border-left: 3px solid #2563eb;
-            border-radius: 4px;
-            font-weight: 600;
-            color: #1e3a8a;
-            font-size: 0.92rem;
-        }
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 11px;
-        }
-        .stat-pill {
-            background-color: rgba(248, 250, 252, 0.9);
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 7px 8px;
-            text-align: center;
-        }
-        .stat-num {
-            display: block;
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #0f172a;
-            line-height: 1.3;
-        }
-        .stat-lbl {
-            display: block;
-            font-size: 0.76rem;
-            color: #64748b;
-            margin-top: 2px;
-        }
+					 
+							
+							  
+													  
+										   
+							   
+							 
+						   
+							   
+		 
+					
+						  
+												  
+					 
+							 
+		 
+					
+													   
+									  
+							   
+							 
+							   
+		 
+				   
+						   
+							   
+							 
+						   
+							 
+		 
+				   
+						   
+							   
+						   
+							
+		 
         .part-heading {
-            font-size: 1.05rem;
+            color: #2563eb;
+            margin-top: 36px;
+            margin-bottom: 14px;
+            border-left: 5px solid #3b82f6;
+            padding-left: 11px;
+            font-size: 1.24rem;
             font-weight: 700;
-            color: #0f172a;
-            margin: 24px 0 12px;
-            padding: 5px 10px;
-            background: rgba(15, 23, 42, 0.05);
-            border-radius: 5px;
+            line-height: 1.4;
+								
+							  
+											   
+							   
         }
         .season-card {
-            background-color: rgba(255, 255, 255, 0.88);
+            background-color: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 13px 14px;
-            margin-bottom: 14px;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
         }
 
         .season-top {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 6px 8px;
+            gap: 6px 10px;
             margin-bottom: 6px;
         }
         .badge {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px 9px;
             border-radius: 4px;
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             font-weight: 700;
-            line-height: 1.4;
+            line-height: 1.45;
         }
         .badge-blue { background-color: #3b82f6; color: #ffffff; border: 1px solid #2563eb; }
-        .badge-white { background-color: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+        .badge-white { background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
         .badge-green { background-color: #22c55e; color: #ffffff; border: 1px solid #16a34a; }
         .badge-purple { background-color: #a855f7; color: #ffffff; border: 1px solid #9333ea; }
         .badge-red { background-color: #ef4444; color: #ffffff; border: 1px solid #dc2626; }
@@ -147,33 +168,34 @@
 
         .season-theme {
             font-weight: 700;
-            font-size: 0.98rem;
+            font-size: 1.02rem;
             color: #0f172a;
         }
         .season-span {
-            font-size: 0.82rem;
+            font-size: 0.85rem;
             color: #64748b;
             margin-bottom: 8px;
         }
         .track-label {
             display: inline-block;
-            font-size: 0.82rem;
+            font-size: 0.83rem;
             font-weight: 700;
             color: #334155;
             background-color: #f1f5f9;
             border: 1px solid #cbd5e1;
             border-radius: 4px;
-            padding: 1px 7px;
-            margin: 8px 0 5px;
+            padding: 1px 8px;
+            margin: 8px 0 6px;
         }
         .book-list {
             margin: 4px 0 6px;
-            padding-left: 18px;
-            font-size: 0.92rem;
+            padding-left: 20px;
+            font-size: 0.95rem;
+            line-height: 1.75;
             color: #334155;
         }
         .book-list li {
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
         .book-list li:last-child {
             margin-bottom: 0;
@@ -187,7 +209,7 @@
             grid-template-columns: 1fr;
             gap: 5px;
             margin: 8px 0;
-            font-size: 0.89rem;
+            font-size: 0.9rem;
         }
         .pin-item {
             background-color: #f8fafc;
@@ -200,43 +222,48 @@
             color: #0f172a;
         }
         .footer-nav {
-            margin-top: 24px;
-            padding-top: 14px;
+            text-align: left;
+            margin-top: 40px;
+            padding-top: 20px;
             border-top: 1px solid #e2e8f0;
-            text-align: right;
         }
-        .footer-btn {
-            display: inline-block;
-            padding: 8px 18px;
-            border-radius: 999px;
-            border: 1px solid #cbd5e1;
-            background-color: #ffffff;
-            color: #334155;
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.15s ease;
-        }
-        .footer-btn:hover {
-            background-color: #f1f5f9;
-            border-color: #94a3b8;
-            color: #0f172a;
-        }
-        @media (max-width: 460px) {
-            .card { padding: 18px 15px; }
-            .stats-row { grid-template-columns: 1fr; }
-            .stat-pill { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; }
-            .stat-lbl { margin-top: 0; }
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+            }
+            .container {
+								  
+							  
+                border-radius: 0;
+                padding: 22px 16px 32px;
+									  
+						   
+							  
+							 
+                box-shadow: none;
+									   
+            }
+            .season-card {
+                padding: 14px 14px;
+								  
+						   
+            }
+								   
+										 
+													  
+																																												
+										
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <div class="header-area">
-        <h2>全年讀經說明</h2>
-        <a href="index.html" class="back-link" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
-    </div>
+<div class="container">
+							 
+								   
+    <a href="index.html" class="back-link" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
+
+    <h1>全年讀經說明</h1>
 
     <div class="intro-box">
         這是<strong>以教會年為骨幹</strong>的全年讀經計畫：自<strong>將臨期第一主日</strong>開始，至隔年<strong>基督君王主日後週六</strong>結束，一年內讀完整本聖經。以下是書卷安排的邏輯說明。
@@ -405,72 +432,72 @@
     </div> -->
 
     <div class="footer-nav">
-        <a href="index.html" class="back-link" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
+        <a href="index.html" class="back-link" style="margin-bottom: 0;" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
     </div>
 </div>
 
-<script src="data.js"></script>
-<script src="engine.js"></script>
-<script>
-    // 自動與首頁同步當日教會年節期／節日卡片背景色
-    (function applyTodayBackground() {
-        if (typeof LectionaryEngine === "undefined" || !LectionaryEngine.getAnchors) return;
-        const seasonBgMap = {
-            "Advent": "#eef4ff",
-            "Christmas": "#ffffff",
-            "Epiphany": "#eef8f1",
-            "Lent": "#f4effc",
-            "Holy Week": "#fdf0f0",
-            "Easter": "#ffffff",
-            "Pentecost": "#fdf0f0",
-            "Ordinary Time": "#eef8f1"
-        };
-        const liturgicalColorBgMap = {
-            "藍色": "#eef4ff",
-            "白色": "#ffffff",
-            "綠色": "#eef8f1",
-            "紅色": "#fdf0f0",
-            "紫色": "#f4effc",
-            "黑色": "#e2e8f0"
-        };
-        const now = new Date();
-        const cleanDt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const cardEl = document.querySelector(".card");
-        if (!cardEl) return;
+							   
+								 
+		
+									 
+									  
+																														  
+							 
+								
+								   
+								  
+							  
+								   
+								
+								   
+									  
+		  
+									  
+								
+								
+								
+								
+								
+							   
+		  
+							   
+																				   
+													   
+							
 
-        if (LectionaryEngine.getLectionary) {
-            const exactEvents = LectionaryEngine.getLectionary(cleanDt);
-            if (exactEvents && exactEvents.length > 0) {
-                const primaryEvt = exactEvents.find(e => !e.is_evening && e.color) || exactEvents.find(e => e.color);
-                if (primaryEvt && liturgicalColorBgMap[primaryEvt.color]) {
-                    cardEl.style.backgroundColor = liturgicalColorBgMap[primaryEvt.color];
-                    return;
-                }
-            }
-        }
+											 
+																																
+														
+																																													  
+																									
+																														
+						   
+				 
+			 
+		 
 
-        const m = cleanDt.getMonth() + 1;
-        const d = cleanDt.getDate();
-        const anchors = LectionaryEngine.getAnchors(cleanDt.getFullYear());
-        let key = "Ordinary Time";
-        if (cleanDt >= anchors.advent1) {
-            key = (m === 12 && d >= 24) ? "Christmas" : "Advent";
-        } else if (m === 1 && d < 6) {
-            key = "Christmas";
-        } else if (cleanDt < anchors.ash_wednesday) {
-            key = "Epiphany";
-        } else if (cleanDt < anchors.palm_sunday) {
-            key = "Lent";
-        } else if (cleanDt < anchors.easter) {
-            key = "Holy Week";
-        } else if (cleanDt < anchors.pentecost) {
-            key = "Easter";
-        } else if (LectionaryEngine.isSameDay && LectionaryEngine.isSameDay(cleanDt, anchors.pentecost)) {
-            key = "Pentecost";
-        }
-        cardEl.style.backgroundColor = seasonBgMap[key] || "#ffffff";
-    })();
-</script>
+										 
+									
+																									
+								  
+										 
+																 
+									  
+							  
+													 
+							 
+												   
+						 
+											  
+							  
+												 
+						   
+																										  
+							  
+		 
+																	 
+		 
+		 
 
 </body>
 </html>
