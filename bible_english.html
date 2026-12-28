@@ -1123,9 +1123,9 @@
         <div id="pinnedReadControls" class="pinned-sub-controls active">
             <div class="reader-bar">
                 <div class="reader-selects">
-                    <select id="bookSelect" title="選擇聖經書卷" onchange="onBookChange()"></select>
+                    <select id="bookSelect" title="選擇聖經書卷" onchange="onBookChange()"><option value="1">1. 創世記 (Genesis)</option></select>
                     <button type="button" id="topPrevChapBtn" class="top-chap-arrow" title="上一章" aria-label="上一章" onclick="stepChapter(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
-                    <select id="chapterSelect" title="選擇章數" onchange="onChapterChange()"></select>
+                    <select id="chapterSelect" title="選擇章數" onchange="onChapterChange()"><option value="1">第 1 章</option></select>
                     <button type="button" id="topNextChapBtn" class="top-chap-arrow" title="下一章" aria-label="下一章" onclick="stepChapter(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
                 </div>
                 <div class="reader-tool-btns">
@@ -1265,6 +1265,7 @@
 
     const STORAGE_KEY_LEVELS = "lect_bible_en_levels_v1";
     const STORAGE_KEY_READER_POS = "lect_bible_en_pos_v1";
+    const STORAGE_KEY_LAST_CHAPTER_CACHE = "lect_bible_en_last_chap_cache_v1";
     const STORAGE_KEY_LANG_ORDER = "lect_bible_en_lang_order_v1";
     const STORAGE_KEY_TTS_SPEED = "lect_tts_speed_idx_v1";
     const TTS_SPEED_STEPS = [
@@ -1909,6 +1910,7 @@
         const zhVerName = isApocryphaBookIdx(state.bookIdx) ? "思高本" : "和合本";
         const zhFirst = isZhFirstOrder();
         const isAligned = enKeys.length > 0 && cuvKeys.length === enKeys.length && cuvKeys.every((k, i) => k === enKeys[i]);
+        saveLastChapterCache(state.bookIdx, state.chapterStr, enMap, cuvMap);
 
         const bannerEl = document.getElementById("mismatchBanner");
         if (bannerEl) {
@@ -3198,7 +3200,150 @@
         renderCurrentChapter(Number(verseNum) || null, false);
     }
 
-    window.onload = async function() {
+    // 內建預設首屏章節（創世記第 1 章，直接擷取自站內 web_bible.js 與 bible.js 原文）
+    const PRESET_GENESIS_1_EN = [
+        "In the beginning, God created the heavens and the earth.",
+        "The earth was formless and empty. Darkness was on the surface of the deep and God’s Spirit was hovering over the surface of the waters.",
+        "God said, “Let there be light,” and there was light.",
+        "God saw the light, and saw that it was good. God divided the light from the darkness.",
+        "God called the light “day”, and the darkness he called “night”. There was evening and there was morning, the first day.",
+        "God said, “Let there be an expanse in the middle of the waters, and let it divide the waters from the waters.”",
+        "God made the expanse, and divided the waters which were under the expanse from the waters which were above the expanse; and it was so.",
+        "God called the expanse “sky”. There was evening and there was morning, a second day.",
+        "God said, “Let the waters under the sky be gathered together to one place, and let the dry land appear;” and it was so.",
+        "God called the dry land “earth”, and the gathering together of the waters he called “seas”. God saw that it was good.",
+        "God said, “Let the earth yield grass, herbs yielding seeds, and fruit trees bearing fruit after their kind, with their seeds in it, on the earth;” and it was so.",
+        "The earth yielded grass, herbs yielding seed after their kind, and trees bearing fruit, with their seeds in it, after their kind; and God saw that it was good.",
+        "There was evening and there was morning, a third day.",
+        "God said, “Let there be lights in the expanse of the sky to divide the day from the night; and let them be for signs to mark seasons, days, and years;",
+        "and let them be for lights in the expanse of the sky to give light on the earth;” and it was so.",
+        "God made the two great lights: the greater light to rule the day, and the lesser light to rule the night. He also made the stars.",
+        "God set them in the expanse of the sky to give light to the earth,",
+        "and to rule over the day and over the night, and to divide the light from the darkness. God saw that it was good.",
+        "There was evening and there was morning, a fourth day.",
+        "God said, “Let the waters abound with living creatures, and let birds fly above the earth in the open expanse of the sky.”",
+        "God created the large sea creatures and every living creature that moves, with which the waters swarmed, after their kind, and every winged bird after its kind. God saw that it was good.",
+        "God blessed them, saying, “Be fruitful, and multiply, and fill the waters in the seas, and let birds multiply on the earth.”",
+        "There was evening and there was morning, a fifth day.",
+        "God said, “Let the earth produce living creatures after their kind, livestock, creeping things, and animals of the earth after their kind;” and it was so.",
+        "God made the animals of the earth after their kind, and the livestock after their kind, and everything that creeps on the ground after its kind. God saw that it was good.",
+        "God said, “Let’s make man in our image, after our likeness. Let them have dominion over the fish of the sea, and over the birds of the sky, and over the livestock, and over all the earth, and over every creeping thing that creeps on the earth.”",
+        "God created man in his own image. In God’s image he created him; male and female he created them.",
+        "God blessed them. God said to them, “Be fruitful, multiply, fill the earth, and subdue it. Have dominion over the fish of the sea, over the birds of the sky, and over every living thing that moves on the earth.”",
+        "God said, “Behold, I have given you every herb yielding seed, which is on the surface of all the earth, and every tree, which bears fruit yielding seed. It will be your food.",
+        "To every animal of the earth, and to every bird of the sky, and to everything that creeps on the earth, in which there is life, I have given every green herb for food;” and it was so.",
+        "God saw everything that he had made, and, behold, it was very good. There was evening and there was morning, a sixth day."
+];
+    const PRESET_GENESIS_1_ZH = [
+        "起初，神創造天地。",
+        "地是空虛混沌，淵面黑暗；神的靈運行在水面上。",
+        "神說：要有光，就有了光。",
+        "神看光是好的，就把光暗分開了。",
+        "神稱光為晝，稱暗為夜。有晚上，有早晨，這是頭一日。",
+        "神說：諸水之間要有空氣，將水分為上下。",
+        "神就造出空氣，將空氣以下的水、空氣以上的水分開了。事就這樣成了。",
+        "神稱空氣為天。有晚上，有早晨，是第二日。",
+        "神說：天下的水要聚在一處，使旱地露出來。事就這樣成了。",
+        "神稱旱地為地，稱水的聚處為海。神看著是好的。",
+        "神說：地要發生青草和結種子的菜蔬，並結果子的樹木，各從其類，果子都包著核。事就這樣成了。",
+        "於是地發生了青草和結種子的菜蔬，各從其類；並結果子的樹木，各從其類；果子都包著核。神看著是好的。",
+        "有晚上，有早晨，是第三日。",
+        "神說：天上要有光體，可以分晝夜，作記號，定節令、日子、年歲，",
+        "並要發光在天空，普照在地上。事就這樣成了。",
+        "於是神造了兩個大光，大的管晝，小的管夜，又造眾星，",
+        "就把這些光擺列在天空，普照在地上，",
+        "管理晝夜，分別明暗。神看著是好的。",
+        "有晚上，有早晨，是第四日。",
+        "神說：水要多多滋生有生命的物；要有雀鳥飛在地面以上，天空之中。",
+        "神就造出大魚和水中所滋生各樣有生命的動物，各從其類；又造出各樣飛鳥，各從其類。神看著是好的。",
+        "神就賜福給這一切，說：滋生繁多，充滿海中的水；雀鳥也要多生在地上。",
+        "有晚上，有早晨，是第五日。",
+        "神說：地要生出活物來，各從其類；牲畜、昆蟲、野獸，各從其類。事就這樣成了。",
+        "於是神造出野獸，各從其類；牲畜，各從其類；地上一切昆蟲，各從其類。神看著是好的。",
+        "神說：我們要照著我們的形像、按著我們的樣式造人，使他們管理海裡的魚、空中的鳥、地上的牲畜，和全地，並地上所爬的一切昆蟲。",
+        "神就照著自己的形像造人，乃是照著他的形像造男造女。",
+        "神就賜福給他們，又對他們說：要生養眾多，遍滿地面，治理這地，也要管理海裡的魚、空中的鳥，和地上各樣行動的活物。",
+        "神說：看哪，我將遍地上一切結種子的菜蔬和一切樹上所結有核的果子全賜給你們作食物。",
+        "至於地上的走獸和空中的飛鳥，並各樣爬在地上有生命的物，我將青草賜給他們作食物。事就這樣成了。",
+        "神看著一切所造的都甚好。有晚上，有早晨，是第六日。"
+];
+
+    // 將當前閱讀章節的中英文經文存入 localStorage，供下次開啟頁面時 0 秒直出
+    function saveLastChapterCache(bookIdx, chapStr, enMap, cuvMap) {
+        try {
+            if (!enMap || enMap.size === 0) return;
+            const payload = {
+                b: Number(bookIdx),
+                ch: String(chapStr),
+                en: Array.from(enMap.entries()),
+                zh: Array.from(cuvMap.entries())
+            };
+            localStorage.setItem(STORAGE_KEY_LAST_CHAPTER_CACHE, JSON.stringify(payload));
+        } catch (_) {}
+    }
+
+    function loadLastChapterCache() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_LAST_CHAPTER_CACHE);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.en) || parsed.en.length === 0) return null;
+            return parsed;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    // 第 0 秒首屏渲染：優先秒開上次讀的那一章（localStorage 快取），無快取時秒開內建創世記第 1 章
+    function renderInstantFirstPaint() {
+        const bodyEl = document.getElementById("readerBody");
+        if (!bodyEl || state.bibleReady) return;
+
+        const cached = loadLastChapterCache();
+        const useCache = Boolean(cached && cached.b === state.bookIdx && String(cached.ch) === String(state.chapterStr));
+        const displayBookIdx = useCache ? cached.b : 1;
+        const displayChapStr = useCache ? String(cached.ch) : "1";
+
+        // 預填書卷與章數下拉選單，避免載入期間選單空白
+        const bookSel = document.getElementById("bookSelect");
+        const chapSel = document.getElementById("chapterSelect");
+        const bookMeta = BIBLE_BOOKS[displayBookIdx - 1] || BIBLE_BOOKS[0];
+        if (bookSel && bookMeta) {
+            const prefix = displayBookIdx <= 66 ? `${displayBookIdx}. ` : "";
+            bookSel.innerHTML = `<option value="${displayBookIdx}">${prefix}${escapeHtml(bookMeta[0])} (${escapeHtml(bookMeta[1])})</option>`;
+            bookSel.value = String(displayBookIdx);
+        }
+        if (chapSel) {
+            chapSel.innerHTML = `<option value="${escapeHtml(displayChapStr)}">第 ${escapeHtml(displayChapStr)} 章</option>`;
+            chapSel.value = displayChapStr;
+        }
+
+        const enEntries = useCache ? cached.en : PRESET_GENESIS_1_EN.map((t, i) => [i + 1, t]);
+        const zhMap = new Map(useCache ? (cached.zh || []) : PRESET_GENESIS_1_ZH.map((t, i) => [i + 1, t]));
+        const zhFirst = isZhFirstOrder();
+
+        const hintText = useCache
+            ? `已先顯示上次閱讀之 ${bookMeta[0]} 第 ${displayChapStr} 章，背景同步載入全本聖經中…`
+            : "已先顯示創世記第 1 章，背景同步載入全本聖經中…";
+
+        bodyEl.innerHTML = enEntries.map(([vNum, enTxt]) => {
+            const zhTxt = zhMap.get(vNum) || "";
+            const primaryHtml = zhFirst ? escapeHtml(zhTxt) : escapeHtml(enTxt);
+            const secondaryHtml = zhFirst ? escapeHtml(enTxt) : escapeHtml(zhTxt);
+            return `
+                <div class="verse-card" data-verse-num="${vNum}">
+                    <div class="verse-en-row">
+                        <span class="verse-num">${vNum}</span>
+                        <div class="verse-en-text">${primaryHtml}</div>
+                    </div>
+                    <div class="verse-zh-text">${secondaryHtml}</div>
+                </div>
+            `;
+        }).join("") + `<div style="text-align:center;font-size:0.78rem;color:#64748b;margin-top:8px;">${escapeHtml(hintText)}</div>`;
+        state._instantShownPos = `${displayBookIdx}:${displayChapStr}`;
+    }
+
+    window.onload = function() {
         applyTodaySeasonBackground();
         loadSavedLangOrder();
         syncLangOrderBtn();
@@ -3208,35 +3353,81 @@
         loadSavedReaderPos();
         renderLevelPills();
 
-        // 1. 載入單字庫（僅讀取 Google Sheet 共用單字庫）
-        state.vocabList = await BibleVocabManager.loadVocab();
-        rebuildActiveVocabLookupMap();
-        renderLevelPills();
-        renderVocabList();
-        startNewQuizQuestion();
+        const savedTargetPos = { b: state.bookIdx, ch: state.chapterStr };
+        let userChangedChapter = false;
+        const origOnBookChange = window.onBookChange;
+        const origOnChapterChange = window.onChapterChange;
+        const origStepChapter = window.stepChapter;
+        window.onBookChange = function() { userChangedChapter = true; return origOnBookChange.apply(this, arguments); };
+        window.onChapterChange = function() { userChangedChapter = true; return origOnChapterChange.apply(this, arguments); };
+        window.stepChapter = function() { userChangedChapter = true; return origStepChapter.apply(this, arguments); };
 
-        // 2. 並行載入站內既有的 web_bible.js 與 bible.js，免上傳即可線上整章閱讀
-        try {
-            const [webData, cuvIndex, apoData] = await Promise.all([
-                loadSiteWebBible(),
-                LectionaryEngine.ensureBibleLoaded(),
-                loadSiteApocryphaBible()
-            ]);
+        // 第 0 秒：立刻渲染快取章節（或預設創世記第 1 章）
+        renderInstantFirstPaint();
+
+        // 背景線 C（獨立）：載入 Google Sheet 單字庫，不卡聖經閱讀
+        const vocabPromise = (typeof BibleVocabManager !== "undefined" && typeof BibleVocabManager.loadVocab === "function")
+            ? BibleVocabManager.loadVocab().catch(() => [])
+            : Promise.resolve([]);
+
+        vocabPromise.then((vocabItems) => {
+            state.vocabList = Array.isArray(vocabItems) ? vocabItems : [];
+            rebuildActiveVocabLookupMap();
+            renderLevelPills();
+            renderVocabList();
+            if (!state.currentQuiz) startNewQuizQuestion();
+            if (state.bibleReady && state.activeTab === "read") {
+                const sc = document.getElementById("scrollContent");
+                const prevScroll = sc ? sc.scrollTop : 0;
+                renderCurrentChapter();
+                if (sc) sc.scrollTop = prevScroll;
+            }
+        });
+
+        // 背景線 B（獨立）：載入次經 apocrypha_bible.js，不卡 66 卷正典
+        loadSiteApocryphaBible().then((apoData) => {
+            if (!apoData) return;
+            state.apoData = apoData;
+            if (state.bibleReady) {
+                if (!userChangedChapter && isApocryphaBookIdx(savedTargetPos.b)) {
+                    state.bookIdx = savedTargetPos.b;
+                    state.chapterStr = savedTargetPos.ch;
+                }
+                const sc = document.getElementById("scrollContent");
+                const prevScroll = sc ? sc.scrollTop : 0;
+                initReaderSelectors();
+                if (state.activeTab === "read") {
+                    renderCurrentChapter();
+                    if (sc) sc.scrollTop = prevScroll;
+                }
+            }
+        });
+
+        // 背景線 A（最優先）：僅並行載入 66 卷正典 web_bible.js ＋ bible.js
+        Promise.all([
+            loadSiteWebBible(),
+            LectionaryEngine.ensureBibleLoaded()
+        ]).then(([webData, cuvIndex]) => {
+			   
             state.webData = webData;
             state.cuvIndex = cuvIndex;
-            state.apoData = apoData;
+									
             state.bibleReady = true;
 
-		  
+            const sc = document.getElementById("scrollContent");
+            const prevScroll = sc ? sc.scrollTop : 0;
+            const sameAsInstant = state._instantShownPos === `${state.bookIdx}:${state.chapterStr}`;
+
             initReaderSelectors();
             renderCurrentChapter();
+            if (sameAsInstant && sc) sc.scrollTop = prevScroll;
             if (state.activeTab === "vocab") renderVocabList();
-        } catch (err) {
+        }).catch(() => {
             const bodyEl = document.getElementById("readerBody");
-            if (bodyEl) {
+            if (bodyEl && !state.bibleReady) {
                 bodyEl.innerHTML = `<div class="empty-hint">無法載入站內聖經檔案（請確認同目錄下具備 web_bible.js 與 bible.js）。</div>`;
             }
-        }
+        });
     };
 </script>
 
