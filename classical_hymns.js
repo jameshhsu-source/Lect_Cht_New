@@ -7,7 +7,6 @@
  * 3. 同時具備英文與中文歌名時顯示為「英文歌名 (中文歌名)」，僅其一則單獨顯示
  * 4. 未指定特定節期或聖日的詩歌，自動按歌名排序輪流分配至「常年期」各主日
  * 5. 點擊優先開啟指定 YouTube 影片連結；若檢測到影片失效，自動退回 YouTube 關鍵字搜尋
-																												  
  */
 class ClassicalHymnsManager {
     // =========================================================================
@@ -169,16 +168,6 @@ class ClassicalHymnsManager {
         });
         return rows;
     }
-
-																	 
-	   
-		 
-			 
-		   
-			
-   
-		
-  
 
     // 依「節期、節日」欄位文字比對所屬的大節期代碼與特定聖日名稱
     static classifySeasonAndDays(rawSeasonField) {
@@ -371,8 +360,6 @@ class ClassicalHymnsManager {
             if (!r || r.every(c => !c)) continue;
 
             const en = colMap.en >= 0 ? (r[colMap.en] || "").trim() : "";
-			   
-		 
 
             const zh = colMap.zh >= 0 ? (r[colMap.zh] || "").trim() : "";
             if (!en && !zh) continue;
@@ -411,7 +398,6 @@ class ClassicalHymnsManager {
             }
         }
 
-				
         const items = [];
 
         // 將去重後的曲目組裝為最終顯示格式與分類標籤
@@ -433,7 +419,6 @@ class ClassicalHymnsManager {
                 seasons: nonOrdinarySeasons,
                 holyDays: holyDaysArr,
                 isOrdinaryPool
-
             });
         }
 
@@ -492,8 +477,6 @@ class ClassicalHymnsManager {
 
     // 轉義 HTML 特殊字元
     static escapeHtml(str) {
-
-																	 
         return String(str || "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
@@ -581,7 +564,7 @@ class ClassicalHymnsManager {
         const baseTitle = title.split(" (")[0].trim();
         const ordinaryBucket = this.getOrdinaryBucketForTitle(baseTitle);
 
-		const isHolyDay = this.HOLY_DAY_RULES.some(rule =>
+        const isHolyDay = this.HOLY_DAY_RULES.some(rule =>
             rule.titles.some(d => baseTitle === d || baseTitle.includes(d))
         );
 
@@ -611,10 +594,6 @@ class ClassicalHymnsManager {
 
         const matched = this._hymns.filter(item => {
             // 1. 其他未分桶的大節期（如聖週平日）
-
-																			
-	
-																																									 
             if (season && item.seasons.includes(season)) {
                 return true;
             }

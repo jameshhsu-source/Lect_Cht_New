@@ -81,7 +81,7 @@
             text-decoration: underline;
         }
 
-        /* 三大主功能分頁切換列（精簡高度） */
+        /* 主功能分頁切換列 */
         .nav-tabs {
             display: flex;
             gap: 4px;
@@ -569,7 +569,7 @@
             color: #475569;
         }
 
-        /* 雙欄整章並列閱讀樣式（保留 V1.4 整章段落模式） */
+        /* 雙欄整章並列閱讀樣式 */
         .parallel-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1107,7 +1107,7 @@
         </div>
 
         <!-- 主功能切換分頁 -->
-        <div class="nav-tabs" role="tablist" aria-label="中英對照聖經">
+        <div class="nav-tabs">
             <button type="button" class="nav-tab-btn active" data-tab="read" onclick="switchTab('read')">聖經閱讀</button>
             <button type="button" class="nav-tab-btn" data-tab="vocab" onclick="switchTab('vocab')">單字庫</button>
             <button type="button" class="nav-tab-btn" data-tab="quiz" onclick="switchTab('quiz')">單字測驗</button>
@@ -1124,25 +1124,25 @@
             <div class="reader-bar">
                 <div class="reader-selects">
                     <select id="bookSelect" title="選擇聖經書卷" onchange="onBookChange()"><option value="1">1. 創世記 (Genesis)</option></select>
-                    <button type="button" id="topPrevChapBtn" class="top-chap-arrow" title="上一章" aria-label="上一章" onclick="stepChapter(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+                    <button type="button" id="topPrevChapBtn" class="top-chap-arrow" title="上一章" onclick="stepChapter(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
                     <select id="chapterSelect" title="選擇章數" onchange="onChapterChange()"><option value="1">第 1 章</option></select>
-                    <button type="button" id="topNextChapBtn" class="top-chap-arrow" title="下一章" aria-label="下一章" onclick="stepChapter(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+                    <button type="button" id="topNextChapBtn" class="top-chap-arrow" title="下一章" onclick="stepChapter(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
                 </div>
                 <div class="reader-tool-btns">
-                    <button type="button" id="langOrderBtn" class="pill-btn" onclick="toggleLangOrder()" title="顯示順序：中英對照（點擊切換）" aria-label="顯示順序：中英對照">中英</button>
-                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleChapterEnglishTts()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>朗讀本章</span></button>
-                    <button type="button" id="readerSpeedBtn" class="pill-btn speed-icon-btn" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）" aria-label="朗讀語速：中"></button>
-                    <button type="button" id="highlightToggleBtn" class="pill-btn active" aria-pressed="true" onclick="toggleWordHighlight()">單字標示</button>
+                    <button type="button" id="langOrderBtn" class="pill-btn" onclick="toggleLangOrder()" title="顯示順序：中英對照（點擊切換）">中英</button>
+                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleChapterEnglishTts()"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>朗讀本章</span></button>
+                    <button type="button" id="readerSpeedBtn" class="pill-btn speed-icon-btn" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）"></button>
+                    <button type="button" id="highlightToggleBtn" class="pill-btn active" onclick="toggleWordHighlight()">單字標示</button>
                     <button type="button" id="layoutToggleBtn" class="pill-btn" onclick="toggleReaderLayout()">雙欄整章</button>
                 </div>
             </div>
-            <div id="wordInspectCard" class="word-inspect-card" role="region" aria-live="polite"></div>
+            <div id="wordInspectCard" class="word-inspect-card"></div>
             <div id="readerShareBar" class="reader-share-bar">
                 <span id="readerShareLabel" class="reader-share-hint"></span>
                 <div class="reader-share-actions">
                     <button type="button" id="readerClearBtn" class="reader-clear-btn" onmousedown="event.preventDefault()" onclick="clearReaderSelection()">重選</button>
                     <button type="button" id="readerCopyBtn" class="reader-copy-btn" onmousedown="event.preventDefault()" onclick="copySelectedReaderVerses()">複製經文</button>
-                    <span class="reader-cal-pill" title="將所選經文與讀經心得記錄至今日日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>心得：</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedReaderNoteToCalendar('google'); return false;">Google</a><span class="reader-cal-sep">/</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedReaderNoteToCalendar('apple'); return false;">Apple</a></span>
+                    <span class="reader-cal-pill" title="將所選經文與讀經心得記錄至今日日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>心得：</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedReaderNoteToCalendar('google'); return false;">Google</a><span class="reader-cal-sep">/</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedReaderNoteToCalendar('apple'); return false;">Apple</a></span>
                 </div>
             </div>
             <div id="bibleSearchBar" class="bible-search-bar">
@@ -1172,8 +1172,8 @@
 
     <!-- 下方獨立捲動內容區 -->
     <div id="scrollContent" class="scroll-content">
-        <!-- 分頁一：66 卷聖經整章中英閱讀 -->
-        <section id="panel-read" class="tab-panel active" aria-label="聖經閱讀">
+        <!-- 分頁一：聖經整章中英閱讀 -->
+        <section id="panel-read" class="tab-panel active">
             <div id="mismatchBanner" class="mismatch-warning" style="display: none;"></div>
             <div id="readerBody"><div class="empty-hint">正在載入站內中英聖經資料庫...</div></div>
             <div class="chapter-nav-bar">
@@ -1183,7 +1183,7 @@
         </section>
 
         <!-- 全本經文關鍵字搜尋結果區 -->
-        <section id="panel-search" class="tab-panel" aria-label="經文搜尋結果">
+        <section id="panel-search" class="tab-panel">
             <div id="searchResultsMeta" class="search-results-meta" style="display:none;"></div>
             <div id="searchResultsBody"></div>
             <div id="searchPaginationBar" class="search-pagination-bar" style="display:none;">
@@ -1193,13 +1193,13 @@
             </div>
         </section>
         <!-- 分頁二：分級單字庫 -->
-        <section id="panel-vocab" class="tab-panel" aria-label="單字庫">
+        <section id="panel-vocab" class="tab-panel">
             <div id="vocabListContainer"></div>
             <button type="button" id="vocabLoadMoreBtn" class="load-more-btn" style="display: none;" onclick="loadMoreVocab()">顯示更多單字</button>
         </section>
 
         <!-- 分頁三：四選一單字測驗（中選英） -->
-        <section id="panel-quiz" class="tab-panel" aria-label="單字測驗">
+        <section id="panel-quiz" class="tab-panel">
             <div id="quizContainer" class="quiz-box"></div>
         </section>
 
@@ -1215,7 +1215,7 @@
 <script src="bible_vocab.js"></script>
 
 <script>
-    // 依教會年大節期同步設定主卡片淡色背景（與三代經課首頁維持一致視覺氛圍）
+    // 教會年節期對應卡片淡色背景
     const SEASON_BG_MAP = {
         "Advent": "#eef4ff",
         "Christmas": "#fdfaf0",
@@ -1227,7 +1227,7 @@
         "Ordinary Time": "#eef8f1"
     };
 
-    // 聖經 66 卷中英文書名與和合本簡稱對照
+    // 聖經正典與次經書卷中英文書名及簡稱對照
     const BIBLE_BOOKS = [
         ["創世記", "Genesis", "創"], ["出埃及記", "Exodus", "出"], ["利未記", "Leviticus", "利"],
         ["民數記", "Numbers", "民"], ["申命記", "Deuteronomy", "申"], ["約書亞記", "Joshua", "書"],
@@ -1260,8 +1260,8 @@
     const BOOK_ZH_TO_INDEX = new Map(BIBLE_BOOKS.map((b, idx) => [b[0], idx + 1]));
     BOOK_ZH_TO_INDEX.set("所羅門智慧書", 69);
     function isApocryphaBookIdx(bIdx) { return bIdx > 66 && bIdx <= BIBLE_BOOKS.length; }
-    const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-    const STOP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+    const SPEAKER_SVG = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    const STOP_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
 
     const STORAGE_KEY_LEVELS = "lect_bible_en_levels_v1";
     const STORAGE_KEY_READER_POS = "lect_bible_en_pos_v1";
@@ -1417,7 +1417,6 @@
         btn.textContent = zhFirst ? "中英" : "英中";
         const fullLabel = zhFirst ? "中英對照" : "英中對照";
         btn.title = `顯示順序：${fullLabel}（點擊切換）`;
-        btn.setAttribute("aria-label", `顯示順序：${fullLabel}`);
     }
 
     function toggleLangOrder() {
@@ -1466,7 +1465,7 @@
         box.innerHTML = BibleVocabManager.LEVELS.map(lvl => {
             const isOn = state.activeLevels.has(lvl.key);
             const meta = getLevelBadgeMeta(lvl.key);
-            return `<button type="button" class="level-pill ${meta.pillCls}${isOn ? " active" : ""}" aria-pressed="${isOn}" onclick="toggleLevel('${lvl.key}')">${escapeHtml(meta.text)}</button>`;
+            return `<button type="button" class="level-pill ${meta.pillCls}${isOn ? " active" : ""}" onclick="toggleLevel('${lvl.key}')">${escapeHtml(meta.text)}</button>`;
         }).join("");
     }
 
@@ -1553,7 +1552,7 @@
         }
     }
 
-    // 動態載入站內既有的 web_bible.js（不重複建立 script 標籤）
+    // 按需動態載入 web_bible.js
     function loadSiteWebBible() {
         if (window.WEB_BIBLE_DATA && typeof window.WEB_BIBLE_DATA === "object") {
             return Promise.resolve(window.WEB_BIBLE_DATA);
@@ -1680,16 +1679,13 @@
         if (!state.bibleReady || !state.webData || !state.cuvIndex) return;
         item._exampleSearched = true;
 
-
-		   
         const escaped = String(item.word || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         if (!escaped) return;
         const pat = new RegExp("\\b" + escaped + "\\b", "i");
         for (let b = 1; b <= 66; b++) {
-			
             const bookChaps = state.webData[String(b)];
             if (!bookChaps) continue;
-		  
+
             for (const chStr of Object.keys(bookChaps)) {
                 const evList = bookChaps[chStr];
                 if (!Array.isArray(evList)) continue;
@@ -1703,14 +1699,10 @@
                         item.exampleZh = aligned ? (cuvMap.get(i + 1) || "") : "";
                         item.ref = `${BIBLE_BOOKS[b - 1][0]} ${chStr}:${i + 1}`;
                         return;
-		  
                     }
                 }
-		  
             }
-		 
         }
-	 
     }
 
     // 初始化書卷與章數下拉選單（依「舊約 → 次經 → 新約」分組），並建立全本順序索引
@@ -1724,12 +1716,8 @@
         const ntOpts = [];
 
         for (let i = 1; i <= 39; i++) {
-								   
             const [zhName, enName] = BIBLE_BOOKS[i - 1];
             otOpts.push(`<option value="${i}">${i}. ${escapeHtml(zhName)} (${escapeHtml(enName)})</option>`);
-													
-							  
-													  
             getBookChapterNums(i).forEach(cStr => state.chapterKeys.push([i, cStr]));
         }
         for (let i = 67; i <= BIBLE_BOOKS.length; i++) {
@@ -1765,7 +1753,6 @@
         const chapSel = document.getElementById("chapterSelect");
         if (!chapSel || !state.webData) return;
         const chNums = getBookChapterNums(state.bookIdx);
-																				
         if (!chNums.includes(state.chapterStr)) {
             state.chapterStr = chNums[0] || "1";
         }
@@ -1836,7 +1823,6 @@
         const btn = document.getElementById("highlightToggleBtn");
         if (btn) {
             btn.classList.toggle("active", state.highlightWords);
-            btn.setAttribute("aria-pressed", String(state.highlightWords));
         }
         if (!state.highlightWords) closeWordInspectCard();
         if (state.bibleReady) renderCurrentChapter();
@@ -1899,7 +1885,7 @@
         }
     }
 
-    // 渲染目前選定的聖經章節（自動偵測 9 個節數差異章節並切換顯示提醒）
+    // 渲染目前選定的聖經章節（若中英節數不同自動改以雙欄呈現）
     function renderCurrentChapter(highlightVerseNum = null, resetScroll = false) {
         if (!state.bibleReady || !state.webData) return;
 
@@ -1943,7 +1929,6 @@
             }).join(" ");
 
             const enColHtml = `
-	
                     <div class="parallel-col">
                         <h4>英文 · WEB</h4>
                         <p class="parallel-passage">${enHtml}</p>
@@ -2033,7 +2018,7 @@
         renderCurrentChapter(vNum);
     }
 
-    // 挑選最適合讀經的繁體中文語音（與三代經課首頁同款評分邏輯）
+    // 挑選繁體中文朗讀語音
     function pickChineseVoice() {
         if (!("speechSynthesis" in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
@@ -2077,7 +2062,7 @@
         return enVoices.slice().sort((a, b) => score(b) - score(a))[0];
     }
 
-    // 讀取、切換與渲染五段純圖示朗讀語速（與三代經課首頁共用記憶設定）
+    // 朗讀語速讀取、切換與圖示更新
     function loadSavedSpeedPref() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY_TTS_SPEED);
@@ -2096,7 +2081,7 @@
     }
 
     function buildSpeedGaugeSvg(step) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" stroke-width="1.65" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 ${step.ax} ${step.ay}" stroke-width="1.8"/><line x1="12" y1="18" x2="${step.nx}" y2="${step.ny}" stroke-width="1.8"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" stroke-width="1.65" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 ${step.ax} ${step.ay}" stroke-width="1.8"/><line x1="12" y1="18" x2="${step.nx}" y2="${step.ny}" stroke-width="1.8"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>`;
     }
 
     function syncSpeedBtn() {
@@ -2105,7 +2090,6 @@
         const step = TTS_SPEED_STEPS[state.ttsSpeedIdx] || TTS_SPEED_STEPS[2];
         btn.innerHTML = buildSpeedGaugeSvg(step);
         btn.title = `朗讀語速：${step.label}（點擊切換）`;
-        btn.setAttribute("aria-label", `朗讀語速：${step.label}`);
     }
 
     function cycleTtsSpeed() {
@@ -2375,7 +2359,7 @@
         }
     }
 
-    // 切換單節選取狀態（不需按 Shift，直接點擊即可單選或多選）
+    // 切換單節或多節選取狀態
     function toggleReaderVerseSelection(vNum) {
         if (!Number.isInteger(vNum) || vNum <= 0) return;
         document.querySelectorAll(".verse-card.jumped").forEach(el => el.classList.remove("jumped"));
@@ -2390,7 +2374,7 @@
         syncReaderShareBar();
     }
 
-    // 將文字寫入系統剪貼簿（含隱藏 textarea 降級備援）
+    // 複製文字至剪貼簿（含隱藏 textarea 備援）
     function copyTextToClipboard(text) {
         const fallback = (str) => {
             try {
@@ -2417,7 +2401,6 @@
     // 依目前「中英／英中」模式組裝所選經文的出處與分享文字
     function buildSelectedReaderSharePayload() {
         if (!state.bibleReady || state.selectedVerses.size === 0) return null;
-																 
         const sorted = Array.from(state.selectedVerses).sort((a, b) => a - b);
         const bookMeta = BIBLE_BOOKS[state.bookIdx - 1];
         if (!bookMeta) return null;
@@ -2750,7 +2733,7 @@
                     </button>
                 `).join("")}
             </div>
-            <div id="quizFeedbackBox" class="quiz-feedback" aria-live="polite"></div>
+            <div id="quizFeedbackBox" class="quiz-feedback"></div>
         `;
     }
 
@@ -2871,8 +2854,6 @@
             }
         }, { passive: false });
     })();
-
-    // 頁面啟動流程：套用節期淡色背景、載入單字庫與站內中英聖經資料
 
     // 全本聖經關鍵字搜尋：整個詞優先、分散開符合顯示於後，每頁固定 30 節
     function isSearchQueryValid(q) {
@@ -3200,7 +3181,7 @@
         renderCurrentChapter(Number(verseNum) || null, false);
     }
 
-    // 內建預設首屏章節（創世記第 1 章，直接擷取自站內 web_bible.js 與 bible.js 原文）
+    // 內建預設首屏章節（創世記第 1 章）
     const PRESET_GENESIS_1_EN = [
         "In the beginning, God created the heavens and the earth.",
         "The earth was formless and empty. Darkness was on the surface of the deep and God’s Spirit was hovering over the surface of the waters.",
@@ -3294,7 +3275,7 @@
         }
     }
 
-    // 第 0 秒首屏渲染：優先秒開上次讀的那一章（localStorage 快取），無快取時秒開內建創世記第 1 章
+    // 首屏即時渲染：優先顯示上次閱讀章節快取，無快取時顯示創世記第 1 章
     function renderInstantFirstPaint() {
         const bodyEl = document.getElementById("readerBody");
         if (!bodyEl || state.bibleReady) return;
@@ -3362,10 +3343,9 @@
         window.onChapterChange = function() { userChangedChapter = true; return origOnChapterChange.apply(this, arguments); };
         window.stepChapter = function() { userChangedChapter = true; return origStepChapter.apply(this, arguments); };
 
-        // 第 0 秒：立刻渲染快取章節（或預設創世記第 1 章）
+        // 先渲染首屏快取章節，再於背景並行載入單字庫、次經與正典經文
         renderInstantFirstPaint();
 
-        // 背景線 C（獨立）：載入 Google Sheet 單字庫，不卡聖經閱讀
         const vocabPromise = (typeof BibleVocabManager !== "undefined" && typeof BibleVocabManager.loadVocab === "function")
             ? BibleVocabManager.loadVocab().catch(() => [])
             : Promise.resolve([]);
@@ -3384,7 +3364,6 @@
             }
         });
 
-        // 背景線 B（獨立）：載入次經 apocrypha_bible.js，不卡 66 卷正典
         loadSiteApocryphaBible().then((apoData) => {
             if (!apoData) return;
             state.apoData = apoData;
@@ -3403,15 +3382,12 @@
             }
         });
 
-        // 背景線 A（最優先）：僅並行載入 66 卷正典 web_bible.js ＋ bible.js
         Promise.all([
             loadSiteWebBible(),
             LectionaryEngine.ensureBibleLoaded()
         ]).then(([webData, cuvIndex]) => {
-			   
             state.webData = webData;
             state.cuvIndex = cuvIndex;
-									
             state.bibleReady = true;
 
             const sc = document.getElementById("scrollContent");

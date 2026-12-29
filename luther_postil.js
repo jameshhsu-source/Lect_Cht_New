@@ -1,7 +1,7 @@
 /**
  * 馬丁路德講道集金句引擎 (Martin Luther's Church Postil Quote Loader)
  * 支援直接讀取 Google Sheet（一般分享連結或發佈為 CSV 連結皆可），
- * 完全依「節期或節日」標籤分配（放棄經文章節配對），一天只顯示一句並平均分配：
+ * 依「節期或節日」標籤分配，一天顯示一句並平均輪替：
  * 規則：
  * 1. 特定節日當天優先顯示該節日專屬金句（一天一句，跨年不重複輪替），避開常年期／留白補充池。
  * 2. 非「常年期」之各大節期（將臨期、聖誕期、顯現期、預苦期、聖週、復活期）凡遇主日，優先分配該節期自有金句。
@@ -163,7 +163,7 @@ class LutherPostilManager {
         return rows;
     }
 
-    // 將二維表格正規化為金句陣列（相容既有 3~4 欄與精簡 2~3 欄格式，完全忽略舊版「相關經文範圍」欄）
+    // 將二維表格正規化為金句陣列（自動辨識標題列與 2～4 欄格式）
     static normalizeRows(rows) {
         if (!rows || rows.length === 0) return [];
 
@@ -211,7 +211,7 @@ class LutherPostilManager {
                 const c0 = (r[0] || "").trim();
                 const c1 = (r[1] || "").trim();
                 const c2 = (r[2] || "").trim();
-                // 相容無標題列之 [金句, 節期或節日, 出處] 與舊版 [節期節日, 經文範圍, 金句, 出處]
+                // 無標題列時依字串長度辨識欄位順序
                 if (c0.length > 25 && c1.length <= 20) {
                     quoteVal = c0;
                     tagVal = c1;
@@ -384,7 +384,7 @@ class LutherPostilManager {
         return candidates[deck[posInRound]];
     }
 
-    // 相容備援：按曆日洗牌不放回輪替
+    // 依日期字串作決定性洗牌抽籤（備援用）
     static pickDeterministicForDate(candidates, dateStr) {
         const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (m) {
@@ -836,7 +836,7 @@ class LutherPostilManager {
         return this.pickDeterministicForDate(pool, dateStr);
     }
 
-    // 相容舊介面：回傳單筆或空陣列（確保任何外部呼叫皆最多一筆）
+    // 取得當日金句陣列（最多一筆）
     static getQuotesForEvent(dataItem, targetDateObj) {
         const picked = this.pickQuoteForDate(dataItem, targetDateObj);
         return picked ? [picked] : [];

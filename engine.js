@@ -4,7 +4,6 @@
  * 站內和合本／次經經文索引查詢與站內閱讀連結轉換。
  */
 class LectionaryEngine {
-
     // 回傳加減指定天數後的新 Date 物件（不修改原物件）
     static addDays(dateObj, days) {
         let d = new Date(dateObj.valueOf());
@@ -14,8 +13,8 @@ class LectionaryEngine {
 
     // 判斷兩個 Date 物件是否為同一曆日（忽略時分秒）
     static isSameDay(d1, d2) {
-        return d1.getFullYear() === d2.getFullYear() && 
-               d1.getMonth() === d2.getMonth() && 
+        return d1.getFullYear() === d2.getFullYear() &&
+               d1.getMonth() === d2.getMonth() &&
                d1.getDate() === d2.getDate();
     }
 
@@ -67,7 +66,7 @@ class LectionaryEngine {
     static getCycle(dt) {
         const advent1 = this.calculateAdvent1(dt.getFullYear());
         const litYear = dt < advent1 ? dt.getFullYear() - 1 : dt.getFullYear();
-        return ["A", "B", "C"][(litYear - 2025 + 300) % 3]; 
+        return ["A", "B", "C"][(litYear - 2025 + 300) % 3];
     }
 
     // 依節期與特定聖日回傳對應的禮儀代表色名稱
@@ -414,9 +413,6 @@ class LectionaryEngine {
         const bookData = index[abbr];
         if (!bookData) return [];
 
-																 
-														  
-
         const verses = [];
         const seenSeq = new Set();
         let prevSeq = null;
@@ -563,7 +559,7 @@ class LectionaryEngine {
             else if (dt >= anchors.advent1 && dt <= this.addDays(anchors.advent1, 21)) {
                 const idx = Math.floor(this.diffDays(anchors.advent1, dt) / 7);
                 events.push(["Advent", `${ords[idx]} Sunday`, `將臨期${zh_ords[idx]}主日`]);
-            } 
+            }
             else {
                 const prev_xmas = m === 1 ? new Date(dt.getFullYear() - 1, 11, 25) : new Date(dt.getFullYear(), 11, 25);
                 if ((dt > prev_xmas && dt < anchors.epiphany) || (dt > new Date(dt.getFullYear(), 11, 25) && dt <= new Date(dt.getFullYear(), 11, 31))) {

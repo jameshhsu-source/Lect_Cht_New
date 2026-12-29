@@ -15,12 +15,10 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="icon-192.png">
     <style>
-        /* 頁面基礎版面與主容器（對齊 quick_start.html 與 about_church_year.html） */
+        /* 頁面基礎版面與主容器 */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-							 
-							  
-							
+
             line-height: 1.8;
             color: #333;
             background-color: #f8fafc;
@@ -34,23 +32,8 @@
             padding: 40px;
             border-radius: 12px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-													
         }
-					  
-						  
-										   
-								  
-					  
-								
-								 
-											 
-		 
-			
-						   
-					  
-							   
-							  
-		 
+
         .back-link {
             display: inline-block;
             margin-bottom: 18px;
@@ -58,11 +41,8 @@
             text-decoration: none;
             font-weight: bold;
             font-size: 0.95rem;
-								
-						   
         }
         .back-link:hover {
-						   
             text-decoration: underline;
         }
         h1 {
@@ -78,64 +58,11 @@
             color: #475569;
             font-size: 0.98rem;
             margin-bottom: 26px;
-							   
-								
-							   
-						   
         }
         .intro-box strong {
             color: #0f172a;
         }
-					 
-							
-							  
-													  
-										   
-							   
-							 
-						   
-							   
-		 
-					
-						  
-												  
-					 
-							 
-		 
-					
-													   
-									  
-							   
-							 
-							   
-		 
-				   
-						   
-							   
-							 
-						   
-							 
-		 
-				   
-						   
-							   
-						   
-							
-		 
-        .part-heading {
-            color: #2563eb;
-            margin-top: 36px;
-            margin-bottom: 14px;
-            border-left: 5px solid #3b82f6;
-            padding-left: 11px;
-            font-size: 1.24rem;
-            font-weight: 700;
-            line-height: 1.4;
-								
-							  
-											   
-							   
-        }
+
         .season-card {
             background-color: #ffffff;
             border: 1px solid #e2e8f0;
@@ -164,7 +91,6 @@
         .badge-green { background-color: #22c55e; color: #ffffff; border: 1px solid #16a34a; }
         .badge-purple { background-color: #a855f7; color: #ffffff; border: 1px solid #9333ea; }
         .badge-red { background-color: #ef4444; color: #ffffff; border: 1px solid #dc2626; }
-        .badge-dark { background-color: #1e293b; color: #ffffff; border: 1px solid #0f172a; }
 
         .season-theme {
             font-weight: 700;
@@ -204,23 +130,6 @@
             font-weight: 700;
             color: #0f172a;
         }
-        .pin-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 5px;
-            margin: 8px 0;
-            font-size: 0.9rem;
-        }
-        .pin-item {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 6px 10px;
-            color: #334155;
-        }
-        .pin-item strong {
-            color: #0f172a;
-        }
         .footer-nav {
             text-align: left;
             margin-top: 40px;
@@ -232,58 +141,26 @@
                 padding: 0;
             }
             .container {
-								  
-							  
                 border-radius: 0;
                 padding: 22px 16px 32px;
-									  
-						   
-							  
-							 
+
                 box-shadow: none;
-									   
             }
             .season-card {
                 padding: 14px 14px;
-								  
-						   
             }
-								   
-										 
-													  
-																																												
-										
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-							 
-								   
     <a href="index.html" class="back-link" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
 
     <h1>全年讀經說明</h1>
 
     <div class="intro-box">
         這是<strong>以教會年為骨幹</strong>的全年讀經計畫：自<strong>將臨期第一主日</strong>開始，至隔年<strong>基督君王主日後週六</strong>結束，一年內讀完整本聖經。以下是書卷安排的邏輯說明。
-        <!-- <div class="core-quote">
-            設計核心：把「四福音書」分散在四大救恩節期領航，再用「舊約」與「新約書信」去呼應當季的救恩主題。
-        </div>
-        <div class="stats-row">
-            <div class="stat-pill">
-                <span class="stat-num">舊約 37 卷（748 章）</span>
-                <span class="stat-lbl">每日 1～3 章・歷史與先知</span>
-            </div>
-            <div class="stat-pill">
-                <span class="stat-num">新約 27 卷（260 章）</span>
-                <span class="stat-lbl">每日 0～2 章・福音與書信</span>
-            </div>
-            <div class="stat-pill">
-                <span class="stat-num">詩篇 150 ＋ 箴言 31</span>
-                <span class="stat-lbl">約隔日 1 段・禱告與智慧</span>
-            </div>
-        </div> -->
     </div>
 
     <!-- 1. 將臨期 -->
@@ -406,98 +283,9 @@
         </ul>
     </div>
 
- <!--    <div class="part-heading">二、詩篇 ＋ 箴言章</div>
-
-    <div class="season-card psalms">
-        <div class="season-top">
-            <span class="badge badge-dark">詩篇  ＋ 箴言</span>
-            <span class="season-theme">全年的禱告呼吸與日常敬虔智慧</span>
-        </div>
-        <ul class="book-list">
-            <li><span class="book-name">7 大核心聖日「釘選」專屬禮儀詩篇</span>：平日由《詩篇 1》依序讀至《詩篇 150》，但遇到 7 個重要禮儀聖日時，會自動抽調最契合當日崇拜主題的詩篇（日常順序輪到時則自動跳過不重讀）：
-                <div class="pin-grid">
-                    <div class="pin-item"><strong>平安夜（12/24）</strong>：詩篇 96（向耶和華唱新歌、普世歡騰迎主）</div>
-                    <div class="pin-item"><strong>聖誕節（12/25）</strong>：詩篇 98（救恩向萬邦顯明、全地歡呼）</div>
-                    <div class="pin-item"><strong>聖灰日</strong>：詩篇 51（大衛悔罪詩，預苦期悔改起點）</div>
-                    <div class="pin-item"><strong>受難日</strong>：詩篇 22（十架受苦彌賽亞詩）</div>
-                    <div class="pin-item"><strong>復活節</strong>：詩篇 118（匠人所棄的石頭成了房角的頭塊石頭）</div>
-                    <div class="pin-item"><strong>聖靈降臨主日</strong>：詩篇 104（發出聖靈使萬物受造、地面更新）</div>
-                    <div class="pin-item"><strong>基督君王主日</strong>：詩篇 93（耶和華作王，以威嚴能力為衣）</div>
-                </div>
-            </li>
-            <li><span class="book-name">超長詩篇自動拆段減負</span>：6 首超過 40 節的長詩（詩篇 18、78、89、105、106、107）各拆為上下 2 段；全本最長的《詩篇 119》（176 節）以每 16 節為單位拆為 11 段，避免單日份量暴增。</li>
-            <li><span class="book-name">箴言 31 章全年等距穿插</span>：不把 31 章格言擠在同一個月消化，而是每隔約 11～14 天（每讀約 5 段詩篇）穿插 1 章《箴言》，讓處世與敬畏神的智慧均勻滋養整年。</li>
-            <li><span class="book-name">每日約 10～15 分鐘的均衡步調</span>：各節期皆以等距演算法自動因應每年復活節早晚伸縮配速，全年平均每天約 3.3 段（約 2,800 字），讓個人靈修與教會共讀都能輕鬆持之以恆。</li>
-        </ul>
-    </div> -->
-
     <div class="footer-nav">
         <a href="index.html" class="back-link" style="margin-bottom: 0;" onclick="if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { history.back(); return false; }">← 返回三代經課</a>
     </div>
 </div>
-
-							   
-								 
-		
-									 
-									  
-																														  
-							 
-								
-								   
-								  
-							  
-								   
-								
-								   
-									  
-		  
-									  
-								
-								
-								
-								
-								
-							   
-		  
-							   
-																				   
-													   
-							
-
-											 
-																																
-														
-																																													  
-																									
-																														
-						   
-				 
-			 
-		 
-
-										 
-									
-																									
-								  
-										 
-																 
-									  
-							  
-													 
-							 
-												   
-						 
-											  
-							  
-												 
-						   
-																										  
-							  
-		 
-																	 
-		 
-		 
-
 </body>
 </html>

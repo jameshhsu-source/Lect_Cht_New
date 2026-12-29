@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="icon-192.png">
     <style>
-        /* 頁面基礎版面與主容器（對齊 about_church_year.html 閱讀體驗與節期色票） */
+        /* 頁面基礎版面與主容器 */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             line-height: 1.8;
@@ -139,7 +139,7 @@
             background-color: #0f766e;
         }
 
-        /* 高擬真「迷你介面示意卡（UI Mockup）」外框與內部真實元件樣式 */
+        /* 介面示意卡外框與容器樣式 */
         .mockup-frame {
             margin: 14px 0 18px;
             background-color: #f1f5f9;
@@ -708,7 +708,7 @@
 
     <p class="intro-lead">歡迎使用「中文三代經課」！它整合了<strong>主日／節日崇拜經課</strong>、<strong>全年讀經計畫與今日經句</strong>、<strong>傳統聖詩與現代詩歌</strong>、<strong>馬丁路德金句</strong>，以及<strong>中英對照聖經</strong>，方便您日常靈修、主日預備以及聖經查詢。</p>
 
-    <nav class="toc-nav" aria-label="章節導覽">
+    <nav class="toc-nav">
         <a href="#sec-1">一、認識主畫面</a>
         <a href="#sec-2">二、讀經與語音朗讀</a>
         <a href="#sec-3">三、選節複製與日曆紀錄</a>
@@ -726,7 +726,7 @@
             <div class="mk-header">
                 <div class="mk-title">三代經課</div>
                 <div class="mk-right-col">
-                    <div class="mk-guide-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>功能簡介</div>
+                    <div class="mk-guide-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>功能簡介</div>
                     <div class="mk-nav"><span class="num-tag">1</span>中英對照聖經 ｜ 關於教會年</div>
                 </div>
             </div>
@@ -741,8 +741,8 @@
             <div class="mk-day-heading">將臨期第四主日</div>
             <div class="mk-sec-bar">
                 <span><span class="num-tag">4</span>經課經文</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>
             </div>
             <div class="mk-list">
                 <div><span>以賽亞書 7:10-16</span></div>
@@ -752,8 +752,8 @@
             </div>
             <div class="mk-sec-bar">
                 <span><span class="num-tag">5</span>全年讀經</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>
-                <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>
+                <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>
             </div>
             <div class="mk-list">
                 <div><span>以賽亞書 65</span>、<span>以賽亞書 66</span></div>
@@ -785,7 +785,7 @@
 
     <!-- ==================== 第二章 ==================== -->
     <h2 id="sec-2">二、 讀經與語音朗讀</h2>
-    <p>點擊首頁任一經文（或標題旁的 <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>／<span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>），即會在站內打開全畫面經文視窗：</p>
+    <p>點擊首頁任一經文（或標題旁的 <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span>／<span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span>），即會在站內打開全畫面經文視窗：</p>
 
     <div class="mockup-frame">
         <div class="mockup-window season-advent">
@@ -825,7 +825,7 @@
     </div>
 
     <ul>
-        <li><strong>點經文連結或是點喇叭圖示朗讀</strong>：點經文連結會靜音開啟並定位到該段；點 <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span> 或 <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span> 則可開始語音朗讀(您的設備需要有語音功能)。</li>
+        <li><strong>點經文連結或是點喇叭圖示朗讀</strong>：點經文連結會靜音開啟並定位到該段；點 <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>中文</span> 或 <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>英文</span> 則可開始語音朗讀(您的設備需要有語音功能)。</li>
         <li><span class="num-tag">1</span><strong>切換語言顯示</strong>：點擊可循環切換 <code>中文</code> → <code>英文</code> → <code>中英對照</code>。</li>
         <li><span class="num-tag">2</span><strong>調整語速</strong>：點擊儀表板圖示可循環切換朗讀速度。</li>
         <li><span class="num-tag">3</span><strong>暫停與續播</strong>：隨時可暫停或繼續；若關閉視窗再重開朗讀，會自動從上次停下的那一節接續播放。</li>
@@ -898,7 +898,7 @@
                 <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;">
                     <span class="num-tag" style="width:17px;height:17px;font-size:0.68rem;">3</span>
                     <span class="mk-tts-pill">中英</span>
-                    <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>朗讀本章</span>
+                    <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>朗讀本章</span>
                     <span class="mk-tts-pill" style="background:#e2e8f0;color:#0f172a;">單字標示</span>
                     <span class="mk-tts-pill">雙欄整章</span>
                 </div>
@@ -909,7 +909,7 @@
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
                     <span class="num-tag amber" style="width:17px;height:17px;font-size:0.68rem;">4</span>
                     <strong>covenant</strong>
-                    <span class="mk-tts-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+                    <span class="mk-tts-pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
                     <span style="color:#64748b;font-style:italic;">noun</span>
                     <span class="mk-lvl-tag-theo">神學</span>
                     <span style="font-weight:600;">盟約；聖約</span>

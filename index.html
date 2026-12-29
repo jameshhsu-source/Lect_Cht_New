@@ -28,7 +28,7 @@
         #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
         .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
         .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
-        .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }        
+        .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }
         .header-area { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px; gap: 10px; }
         h2 { color: #0f172a; margin: 0; }
         .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
@@ -97,10 +97,7 @@
             color: #334155;
             margin-bottom: 4px;
         }
-							  
-						   
-						 
-		 
+
         .daily-verse-body {
             line-height: 1.7;
             color: #334155;
@@ -139,7 +136,6 @@
         }
         .tts-speed-btn {
             padding: 0 9px;
-						   
         }
         .tts-speed-btn svg {
             width: 15px;
@@ -152,7 +148,6 @@
             border-color: #94a3b8;
             background-color: #f1f5f9;
             color: #1e293b;
-							 
         }
         /* 區塊標題旁的中／英文語音朗讀按鈕樣式 */
         .section-title-tts {
@@ -379,7 +374,6 @@
             padding: 3px 10px;
             border-radius: 6px;
             margin: 18px 0 6px;
- 
             transition: background-color 0.2s ease;
         }
         .tts-interactive .tts-track-cue {
@@ -580,10 +574,10 @@
     <div class="header-area">
         <h2>三代經課</h2>
         <div class="header-right">
-            <a href="quick_start.html" class="guide-top-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>功能簡介</span></a>
+            <a href="quick_start.html" class="guide-top-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>功能簡介</span></a>
             <div class="header-nav">
                 <a href="bible_english.html" class="about-link">中英對照聖經</a>
-                <span class="header-nav-sep" aria-hidden="true">｜</span>
+                <span class="header-nav-sep">｜</span>
                 <a href="about_church_year.html" class="about-link">關於教會年</a>
             </div>
         </div>
@@ -599,8 +593,7 @@
                    onblur="onDateInputBlurOrCommit()"
                    onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();handleSearch();}"
                    title="可直接輸入年月日（如 2026-12-16 或 2026/12/16）">
-																																  
-            <span class="date-picker-icon" aria-hidden="true">
+            <span class="date-picker-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -608,7 +601,7 @@
                     <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
             </span>
-            <input type="date" id="datePickerNative" title="開啟日曆選擇日期" aria-label="開啟日曆選擇日期"
+            <input type="date" id="datePickerNative" title="開啟日曆選擇日期"
                    onfocus="prepareNativeDatePicker(this)"
                    onclick="prepareNativeDatePicker(this, true)"
                    onchange="syncFromNativePicker(this.value)">
@@ -619,7 +612,7 @@
         <button onclick="handleSearch()">查詢</button>
     </div>
     <div id="alertBox" class="alert"></div>
-    <div id="resultContent">載入引擎中...</div>    
+    <div id="resultContent">載入引擎中...</div>
     <div style="margin-top: 30px; text-align: center; font-size: 0.75rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 15px; line-height: 1.6;">
         <div style="margin-bottom: 8px;">
             產生<a href="#" onclick="downloadAnnualPlan('this'); return false;" class="footer-link">今年</a>/<a href="#" onclick="downloadAnnualPlan('next'); return false;" class="footer-link">明年</a>讀經計畫
@@ -631,7 +624,7 @@
 </div>
 
 <!-- 全畫面經文閱讀與語音朗讀視窗（支援中英對照切換與多節選取複製） -->
-<div id="ttsOverlay" class="tts-overlay" role="dialog" aria-modal="true" aria-label="目前經文內容">
+<div id="ttsOverlay" class="tts-overlay">
     <div class="tts-overlay-header">
         <div class="tts-overlay-header-inner">
             <div class="tts-overlay-left">
@@ -640,8 +633,8 @@
             </div>
             <div class="tts-overlay-right">
                 <button type="button" id="multiVerToggleBtn" class="version-toggle-btn" onmousedown="event.preventDefault()" onclick="toggleMultiVersion()">中文</button>
-                <button type="button" id="ttsSpeedBtn" class="tts-speed-btn" onmousedown="event.preventDefault()" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）" aria-label="朗讀語速：中"></button>
-                <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" aria-pressed="false" onclick="togglePauseTts()">暫停</button>
+                <button type="button" id="ttsSpeedBtn" class="tts-speed-btn" onmousedown="event.preventDefault()" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）"></button>
+                <button type="button" id="ttsPauseResumeBtn" class="tts-overlay-ctrl-btn" style="display: none;" onclick="togglePauseTts()">暫停</button>
             </div>
         </div>
         <div id="bilingualShareBar" class="bilingual-share-bar">
@@ -649,7 +642,7 @@
             <div class="bilingual-share-actions">
                 <button type="button" id="bilingualClearBtn" class="bilingual-clear-btn" style="display: none;" onmousedown="event.preventDefault()" onclick="clearBilingualSelection()">重選</button>
                 <button type="button" id="bilingualCopyBtn" class="bilingual-copy-btn" onmousedown="event.preventDefault()" onclick="copySelectedBilingualVerse()">複製經文</button>
-                <span class="bilingual-cal-pill" title="將所選經文與讀經心得記錄至今日日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>心得：</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedNoteToCalendar('google'); return false;">Google</a><span class="bilingual-cal-sep">/</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedNoteToCalendar('apple'); return false;">Apple</a></span>
+                <span class="bilingual-cal-pill" title="將所選經文與讀經心得記錄至今日日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>心得：</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedNoteToCalendar('google'); return false;">Google</a><span class="bilingual-cal-sep">/</span><a href="#" onmousedown="event.preventDefault()" onclick="recordSelectedNoteToCalendar('apple'); return false;">Apple</a></span>
             </div>
         </div>
     </div>
@@ -674,7 +667,7 @@
         "Pentecost": "聖靈降臨期", "Ordinary Time": "常年期"
     };
 
-    // 依大節期或特定節日禮儀代表色設定系統主卡片 (.card) 背景
+    // 節期與禮儀代表色對應卡片底色
     const seasonBgMap = {
         "Advent": "#eef4ff",        // 將臨期：淡藍色
         "Christmas": "#ffffff",     // 聖誕期：純白色
@@ -804,7 +797,7 @@
     }
 
     function buildSpeedGaugeSvg(step) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" stroke-width="1.65" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 ${step.ax} ${step.ay}" stroke-width="1.8"/><line x1="12" y1="18" x2="${step.nx}" y2="${step.ny}" stroke-width="1.8"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 18A8.2 8.2 0 0 1 20.2 18" stroke-width="1.65" opacity="0.3"/><path d="M3.8 18A8.2 8.2 0 0 1 ${step.ax} ${step.ay}" stroke-width="1.8"/><line x1="12" y1="18" x2="${step.nx}" y2="${step.ny}" stroke-width="1.8"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>`;
     }
 
     function syncTtsSpeedBtn() {
@@ -813,7 +806,6 @@
         const step = TTS_SPEED_STEPS[window._ttsSpeedIdx] || TTS_SPEED_STEPS[2];
         btn.innerHTML = buildSpeedGaugeSvg(step);
         btn.title = `朗讀語速：${step.label}（點擊切換）`;
-        btn.setAttribute('aria-label', `朗讀語速：${step.label}`);
     }
 
     function cycleTtsSpeed() {
@@ -842,12 +834,10 @@
         return window._overlayLangMode || 'zh';
     }
 
-    // 判斷目前是否已開啟「中英對照」模式
     function isBilingualWebOn() {
         return getOverlayLangMode() === 'bilingual';
     }
 
-    // 回傳複製按鈕的固定顯示名稱
     function getCopyBtnDefaultLabel() {
         return '複製經文';
     }
@@ -861,7 +851,6 @@
         const text = labelMap[mode] || '中文';
         btn.textContent = text;
         btn.title = `經文顯示：${text}（點擊切換）`;
-        btn.setAttribute('aria-label', `經文顯示：${text}`);
     }
 
     // 同步切換目前經文視窗的朗讀語系與主畫面對應按鈕狀態
@@ -1278,7 +1267,7 @@
         return blocks.join('\n\n');
     }
 
-    // 將文字寫入系統剪貼簿（優先使用 Clipboard API，受限時自動降級為隱藏 textarea 複製）
+    // 複製文字至剪貼簿（含隱藏 textarea 備援）
     function copyTextToClipboard(text) {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopyText(text));
@@ -1286,7 +1275,6 @@
         return Promise.resolve(fallbackCopyText(text));
     }
 
-    // 傳統 execCommand('copy') 剪貼簿備援函式
     function fallbackCopyText(text) {
         try {
             const ta = document.createElement('textarea');
@@ -1305,9 +1293,9 @@
     }
 
     // 語音朗讀按鈕 SVG 圖示與當日續播進度儲存鍵名
-    const TTS_ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-    const TTS_ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
-    const TTS_ICON_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+    const TTS_ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    const TTS_ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+    const TTS_ICON_STOP = '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
 
     const TTS_RESUME_STORAGE_KEY = 'lect_tts_resume_v1';
     window._ttsResumeFallback = null;
@@ -1473,8 +1461,8 @@
 
     // 產生區塊標題旁的中／英文語音朗讀按鈕與狀態文字 HTML
     function buildTtsButtonHTML(label, key) {
-        const zhBtn = `<button type="button" class="tts-btn" data-tts-key="${key}" data-tts-lang="zh" data-tts-short="中文" data-tts-label="${label}" onclick="toggleSectionTts(this)" title="中文朗讀${label}" aria-label="中文朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}<span>中文</span></button>`;
-        const enBtn = `<button type="button" class="tts-btn" data-tts-key="${key}-en" data-tts-lang="en" data-tts-short="英文" data-tts-label="${label}（英文）" onclick="toggleSectionTts(this)" title="英文朗讀${label}" aria-label="英文朗讀${label}" aria-pressed="false">${TTS_ICON_PLAY}<span>英文</span></button>`;
+        const zhBtn = `<button type="button" class="tts-btn" data-tts-key="${key}" data-tts-lang="zh" data-tts-short="中文" data-tts-label="${label}" onclick="toggleSectionTts(this)" title="中文朗讀${label}">${TTS_ICON_PLAY}<span>中文</span></button>`;
+        const enBtn = `<button type="button" class="tts-btn" data-tts-key="${key}-en" data-tts-lang="en" data-tts-short="英文" data-tts-label="${label}（英文）" onclick="toggleSectionTts(this)" title="英文朗讀${label}">${TTS_ICON_PLAY}<span>英文</span></button>`;
         return `${zhBtn}${enBtn}<span class="tts-status"></span>`;
     }
 
@@ -1495,7 +1483,6 @@
         if (!liveBtn) return null;
         const shortText = (liveBtn.dataset && liveBtn.dataset.ttsShort) || '中文';
         liveBtn.classList.toggle('playing', isPlaying);
-        liveBtn.setAttribute('aria-pressed', String(isPlaying));
         liveBtn.innerHTML = `${isPlaying ? TTS_ICON_STOP : TTS_ICON_PLAY}<span>${shortText}</span>`;
         const titleRow = liveBtn.closest('.section-title-tts');
         const statusEl = titleRow ? titleRow.querySelector('.tts-status') : liveBtn.nextElementSibling;
@@ -1524,20 +1511,14 @@
             pauseBtn.innerHTML = `${TTS_ICON_PAUSE}<span>暫停</span>`;
             pauseBtn.classList.remove('paused');
             pauseBtn.title = '暫停朗讀';
-            pauseBtn.setAttribute('aria-label', '暫停朗讀');
-            pauseBtn.setAttribute('aria-pressed', 'false');
         } else if (st.hasSpoken) {
             pauseBtn.innerHTML = `${TTS_ICON_PLAY}<span>繼續</span>`;
             pauseBtn.classList.add('paused');
             pauseBtn.title = '繼續朗讀';
-            pauseBtn.setAttribute('aria-label', '繼續朗讀');
-            pauseBtn.setAttribute('aria-pressed', 'true');
         } else {
             pauseBtn.innerHTML = `${TTS_ICON_PLAY}<span>朗讀</span>`;
             pauseBtn.classList.remove('paused');
             pauseBtn.title = '開始朗讀';
-            pauseBtn.setAttribute('aria-label', '開始朗讀');
-            pauseBtn.setAttribute('aria-pressed', 'false');
         }
     }
 
@@ -1624,7 +1605,6 @@
             pauseBtn.style.display = 'none';
             pauseBtn.classList.remove('paused');
             pauseBtn.innerHTML = `${TTS_ICON_PAUSE}<span>暫停</span>`;
-            pauseBtn.setAttribute('aria-pressed', 'false');
         }
         document.body.style.overflow = '';
     }
@@ -1715,7 +1695,6 @@
 
         if (!('speechSynthesis' in window)) return;
 
-	  
         const wasActivelySpeaking = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
 
         st.stepId++;
@@ -1752,9 +1731,6 @@
 
     // 停止目前語音朗讀、保存進度並關閉全畫面經文視窗
     function stopSectionTts() {
-																													 
-										
-		 
         const st = window._ttsState;
         const hadActive = Boolean(st.activeKey);
         const hadSpoken = Boolean(st.hasSpoken);
@@ -1838,7 +1814,7 @@
         return zhVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
     }
 
-	// 從瀏覽器可用語音清單中依權重評分挑選自然清晰的英文語音
+    // 從瀏覽器可用語音清單中依權重評分挑選自然清晰的英文語音
     function pickEnVoice() {
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
@@ -2033,12 +2009,11 @@
                 const bInfo = _webBookMap.get(u.book);
                 const enBook = bInfo ? bInfo.en : u.book;
                 const enBookLabel = enBook === 'Psalms' ? 'Psalm' : enBook;
-				const zhUnitLabel = u.book === '詩篇' ? '篇' : '章';
+                const zhUnitLabel = u.book === '詩篇' ? '篇' : '章';
                 const spokenEnBook = formatSpokenEnglishBook(enBook);
 
                 const passageId = `tts-node-${sessionId}-${++nodeSeq}`;
                 const zhHeading = u.expr ? `${u.book} ${u.expr}` : u.book;
-											  
                 const enHeading = u.expr ? `${zhHeading} (${enBookLabel} ${u.expr})` : `${zhHeading} (${enBook})`;
                 const showEnHeadNow = (getOverlayLangMode() === 'en' || getOverlayLangMode() === 'bilingual');
                 const passageHeading = showEnHeadNow ? enHeading : zhHeading;
@@ -2422,16 +2397,7 @@
             return;
         }
 
-									   
-							  
-							   
-							   
-	 
-				   
         if (window._bilingualSelectedSet.has(targetIdx)) {
-  
- 
-							
             window._bilingualSelectedSet.delete(targetIdx);
         } else {
             window._bilingualSelectedSet.add(targetIdx);
@@ -2672,11 +2638,6 @@
         const linkText = (anchorEl.textContent || '').trim();
         if (!linkText) return [];
 
-			 
-																															
-	   
-   
-
         let refs = LectionaryEngine.extractScriptureRefs(linkText);
         // 若點擊的是同一書卷後段省略書名之純數字連結（如「8-13」），往前找同列前一個帶書卷名的連結補齊書卷與章號
         if ((!refs || refs.length === 0) && /^\d/.test(linkText) && anchorEl.parentElement) {
@@ -2783,7 +2744,7 @@
         }
     });
 
-    // 監聽分頁背景切換：切至背景時保存朗讀進度；回到前景時重新申請螢幕常亮鎖並確認語音是否被系統中斷
+    // 監聽分頁背景切換：切至背景時保存朗讀進度；回到前景時重新申請螢幕常亮鎖並確認語音是否中斷
     document.addEventListener('visibilitychange', () => {
         const st = window._ttsState;
         if (!st.activeKey) return;
@@ -3201,7 +3162,7 @@
         document.getElementById('dateInput').value = initDateStr;
         const initPicker = document.getElementById('datePickerNative');
         if (initPicker) initPicker.value = initDateStr;
-        document.getElementById('keywordInput').value = ''; 
+        document.getElementById('keywordInput').value = '';
 
         handleSearch();
         if (hashScripture) {
@@ -3255,21 +3216,17 @@
         return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
 
-    // 點擊右側小日曆圖示時先同步文字框日期（手指直接點擊透明 date input 本體以讓 iOS 原生月曆穩定彈出）
+    // 開啟原生日期選擇器前同步輸入框日期
     function prepareNativeDatePicker(picker, tryShow = false) {
-																   
-															
         if (!picker) return;
         const textEl = document.getElementById('dateInput');
         const parsed = parseManualDateInput(textEl ? textEl.value : '');
         if (parsed && picker.value !== parsed) {
-													  
             picker.value = parsed;
         }
         if (tryShow && typeof picker.showPicker === 'function') {
             try { picker.showPicker(); } catch (e) {}
         }
-																		
     }
 
     // 從原生小日曆選完日期後，同步回文字框並立即自動查詢
@@ -3283,7 +3240,7 @@
         }
     }
 
-    // 手動輸入日期後按手機鍵盤右上角「✓」（或離開輸入框）時，若日期有變動則立即自動查詢
+    // 日期輸入完成或離開焦點時自動查詢
     function onDateInputBlurOrCommit() {
         const dateInputEl = document.getElementById('dateInput');
         const rawVal = dateInputEl ? dateInputEl.value.trim() : '';
@@ -3330,7 +3287,6 @@
             document.getElementById('resultContent').innerHTML = "<p>搜尋中...</p>";
             document.getElementById('seasonMeaningHeader').innerHTML = "";
 
-					  
             findClosestData(normalizedDate);
         } else if (keywordVal) {
             document.getElementById('resultContent').innerHTML = "<p>搜尋中...</p>";
@@ -3342,8 +3298,8 @@
     // 依節日或節期關鍵字，搜尋前後一年內距離本週最近的主日或特定聖日
     function searchByKeyword(keyword) {
         const today = new Date();
-        today.setHours(0, 0, 0, 0); 
-        const dayOfWeek = today.getDay(); 
+        today.setHours(0, 0, 0, 0);
+        const dayOfWeek = today.getDay();
         const mostRecentSunday = new Date(today);
         mostRecentSunday.setDate(today.getDate() - dayOfWeek);
 
@@ -3419,7 +3375,7 @@
         const origSeason = getLiturgicalSeasonKey(originalDate);
         let dayOfWeek = searchDate.getDay();
         let diffToSunday = dayOfWeek === 0 ? 0 : dayOfWeek;
-        searchDate.setDate(searchDate.getDate() - diffToSunday); 
+        searchDate.setDate(searchDate.getDate() - diffToSunday);
 
         // 若回推到上週日卻跨回前一個節期（如 12/26 退回將臨期、1/7 退回聖誕期、聖灰日後退回顯現期），
         // 改從查詢日逐日往前找本節期的起始聖日（聖誕節、主顯日或聖灰日）
@@ -3473,7 +3429,6 @@
             let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
             html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
 
-
             html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
 
             const scripts = dataItem.scriptures;
@@ -3484,7 +3439,7 @@
             }
 
             // 常年期雙軌舊約讀經（半連續式／呼應式）並列呈現
-            const hasDualTracks = (scripts.track_semi_continuous && scripts.track_semi_continuous.length > 0) || 
+            const hasDualTracks = (scripts.track_semi_continuous && scripts.track_semi_continuous.length > 0) ||
                                   (scripts.track_complementary && scripts.track_complementary.length > 0);
 
             if (hasDualTracks) {
@@ -3511,7 +3466,7 @@
             }
 
             html += `<div class="section-title">詩歌</div>`;
-            html += `<div class="data-list">`; 
+            html += `<div class="data-list">`;
 
             let hasHymns = false;
             let hymnsListHTML = '';
@@ -3544,7 +3499,7 @@
                 html += `<ul><li style="color:#94a3b8; list-style:none;">(無對應詩歌)</li></ul>`;
             }
 
-            html += `</div>`; 
+            html += `</div>`;
 
             if (typeof LutherPostilManager !== 'undefined') {
                 html += LutherPostilManager.renderSectionHTML(dataItem, targetDateObj);

@@ -171,15 +171,6 @@ class ModernHymnsManager {
     }
 
     // 依「節期、節日」欄位文字比對所屬的大節期代碼與特定聖日名稱
-	   
-		 
-			 
-		   
-			
-   
-		
-  
-
     static classifySeasonAndDays(rawSeasonField) {
         const text = String(rawSeasonField || "").trim();
         const seasons = new Set();
@@ -396,7 +387,6 @@ class ModernHymnsManager {
             }
         }
 
-				
         const items = [];
 
         // 組裝去重後的詩歌物件、常年期分配標記與備援 YouTube 搜尋關鍵字
@@ -419,7 +409,6 @@ class ModernHymnsManager {
                 seasons: nonOrdinarySeasons,
                 holyDays: holyDaysArr,
                 isOrdinaryPool
-
             });
         }
 
@@ -478,8 +467,6 @@ class ModernHymnsManager {
 
     // 轉義 HTML 特殊字元
     static escapeHtml(str) {
-
-																	 
         return String(str || "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
@@ -567,7 +554,7 @@ class ModernHymnsManager {
         const baseTitle = title.split(" (")[0].trim();
         const ordinaryBucket = this.getOrdinaryBucketForTitle(baseTitle);
 
-		const isHolyDay = this.HOLY_DAY_RULES.some(rule =>
+        const isHolyDay = this.HOLY_DAY_RULES.some(rule =>
             rule.titles.some(d => baseTitle === d || baseTitle.includes(d))
         );
 
@@ -597,10 +584,6 @@ class ModernHymnsManager {
 
         const matched = this._hymns.filter(item => {
             // 1. 其他未分桶的大節期（如聖週平日）
-
-																			
-	
-																																									 
             if (season && item.seasons.includes(season)) {
                 return true;
             }

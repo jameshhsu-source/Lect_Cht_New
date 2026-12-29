@@ -329,7 +329,7 @@ class DailyVerseManager {
         return candidates[deck[posInRound]];
     }
 
-    // 相容舊呼叫介面：若僅傳入 candidates 與 dateStr，預設按曆日洗牌不放回輪替
+    // 依日期字串作決定性洗牌抽籤（備援用）
     static pickDeterministicForDate(candidates, dateStr) {
         const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (m) {
