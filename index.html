@@ -16,40 +16,40 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <style>
         /* 基礎頁面版面、主卡片與查詢列樣式 */
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; line-height: 1.6; background-color: #f8fafc; color: #1e293b; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; font-size: 1.15rem; line-height: 1.72; background-color: #f8fafc; color: #1e293b; }
         .card { background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: background-color 0.35s ease; }
         .search-area { display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 20px; }
         .date-input-wrap { flex: 2; min-width: 0; position: relative; display: flex; align-items: center; }
-        #dateInput { width: 100%; min-width: 0; padding: 10px 38px 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        #dateInput { width: 100%; min-width: 0; padding: 10px 38px 10px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1.05rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
         .date-picker-icon { position: absolute; right: 4px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #475569; border-radius: 4px; pointer-events: none; }
         .date-input-wrap:hover .date-picker-icon { color: #0f172a; }
         #datePickerNative { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0; z-index: 2; -webkit-appearance: none; appearance: none; }
         #datePickerNative::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; padding: 0; }
-        #keywordInput { flex: 1; min-width: 0; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
-        .search-area button { padding: 10px 12px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
+        #keywordInput { flex: 1; min-width: 0; padding: 10px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1.05rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
+        .search-area button { padding: 10px 14px; background-color: rgba(15, 23, 42, 0.06); color: #334155; border: none; border-radius: 6px; cursor: pointer; font-size: 1.05rem; font-weight: 600; flex-shrink: 0; }
         .search-area button:hover { background-color: rgba(15, 23, 42, 0.11); }
-        .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.95rem; display: none; }
-        .header-area { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px; gap: 10px; }
-        h2 { color: #0f172a; margin: 0; }
-        .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-        .guide-top-link { display: inline-flex; align-items: center; gap: 3px; color: #64748b; text-decoration: none; font-size: 0.74rem; line-height: 1.25; letter-spacing: 0.02em; transition: color 0.15s ease; }
-        .guide-top-link svg { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.85; }
+        .alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 15px; font-size: 1.05rem; display: none; }
+        .header-area { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; gap: 10px; }
+        h2 { color: #0f172a; margin: 0; font-size: 1.6rem; line-height: 1.25; }
+        .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+        .guide-top-link { display: inline-flex; align-items: center; gap: 3px; color: #64748b; text-decoration: none; font-size: 0.88rem; line-height: 1.3; letter-spacing: 0.02em; transition: color 0.15s ease; }
+        .guide-top-link svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.85; }
         .guide-top-link:hover { color: #2563eb; text-decoration: underline; }
         .header-nav { display: flex; align-items: baseline; gap: 6px; line-height: 1.35; }
-        .header-nav-sep { color: #cbd5e1; font-size: 0.8em; user-select: none; }
-        .about-link { color: #333; text-decoration: none; font-size: 0.85em; }
+        .header-nav-sep { color: #cbd5e1; font-size: 0.9rem; user-select: none; }
+        .about-link { color: #333; text-decoration: none; font-size: 0.98rem; }
         .about-link:hover { text-decoration: underline; }
 
         /* 節期意義標頭、各區塊標題與詩歌列表樣式 */
-        .season-meaning-header { font-size: 0.95rem; color: #64748b; margin-bottom: 20px; line-height: 1.8; }
+        .season-meaning-header { font-size: 1.1rem; color: #64748b; margin-bottom: 20px; line-height: 1.75; }
 
-        .section-title { font-weight: bold; color: #334155; margin-top: 20px; background: rgba(15, 23, 42, 0.045); padding: 5px 10px; border-radius: 4px; }
-        .data-list { padding-left: 20px; margin-top: 10px; }
-        .meta { margin-top: 20px; font-size: 0.95rem; border-top: 1px dashed #cbd5e1; padding-top: 15px; }
+        .section-title { font-weight: bold; font-size: 1.15rem; color: #334155; margin-top: 22px; background: rgba(15, 23, 42, 0.045); padding: 6px 10px; border-radius: 4px; }
+        .data-list { padding-left: 16px; margin-top: 10px; font-size: 1.18rem; line-height: 1.75; }
+        .meta { margin-top: 20px; font-size: 1.05rem; border-top: 1px dashed #cbd5e1; padding-top: 15px; }
         a { color: #2563eb; text-decoration: none; word-break: break-all; }
         .hymn-list { margin-top: 5px; }
         .hymn-list ul { list-style: none; padding-left: 0px; margin: 5px 0; }
-        .hymn-list li { margin-bottom: 4px; word-break: normal; overflow-wrap: break-word; }
+        .hymn-list li { margin-bottom: 6px; word-break: normal; overflow-wrap: break-word; }
         .hymn-list a { word-break: normal; overflow-wrap: break-word; }
 
         /* 節期色塊標籤連結樣式 */
@@ -64,7 +64,7 @@
         /* 完讀日曆同步列樣式 */
         .cal-sync-line {
             margin-top: 10px;
-            font-size: 0.9rem;
+            font-size: 1.02rem;
             color: #475569;
             display: flex;
             flex-wrap: wrap;
@@ -83,24 +83,24 @@
 
         /* 全年讀經下方「今日經句」內嵌區塊樣式 */
         .daily-verse-block {
-            margin-top: 12px;
-            padding-top: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
             border-top: 1px dashed #cbd5e1;
-            font-size: 0.95rem;
             color: #1e293b;
         }
         .daily-verse-header {
             display: flex;
             align-items: center;
             gap: 4px;
+            font-size: 1.08rem;
             font-weight: 600;
             color: #334155;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
-
         .daily-verse-body {
-            line-height: 1.7;
-            color: #334155;
+            font-size: 1.28rem;
+            line-height: 1.72;
+            color: #1e293b;
             overflow-wrap: break-word;
         }
 
@@ -120,10 +120,10 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 28px;
-            font-size: 0.8rem;
+            height: 31px;
+            font-size: 0.88rem;
             font-weight: 500;
-            padding: 0 10px;
+            padding: 0 11px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
             background-color: rgba(255, 255, 255, 0.9);
@@ -160,13 +160,13 @@
             align-items: center;
             justify-content: center;
             gap: 3px;
-            height: 24px;
-            padding: 0 8px;
+            height: 27px;
+            padding: 0 9px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
             background-color: rgba(255, 255, 255, 0.9);
             color: #475569;
-            font-size: 0.76rem;
+            font-size: 0.85rem;
             font-weight: 600;
             line-height: 1;
             cursor: pointer;
@@ -192,7 +192,7 @@
         .tts-status {
             flex: 1;
             min-width: 0;
-            font-size: 0.78rem;
+            font-size: 0.86rem;
             font-weight: 400;
             color: #64748b;
             margin-left: 2px;
@@ -203,7 +203,7 @@
         .daily-plan-guide-link {
             margin-left: auto;
             flex-shrink: 0;
-            font-size: 0.82rem;
+            font-size: 0.92rem;
             font-weight: 500;
             color: #64748b;
             text-decoration: none;
@@ -271,7 +271,7 @@
             color: #000000;
             text-decoration: underline;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 1.02rem;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -281,7 +281,7 @@
         .tts-overlay-meta {
             flex: 1;
             min-width: 0;
-            font-size: 0.85rem;
+            font-size: 0.92rem;
             color: #64748b;
             text-align: left;
             padding-left: 10px;
@@ -298,13 +298,13 @@
             align-items: center;
             justify-content: center;
             gap: 4px;
-            height: 28px;
-            padding: 0 11px;
+            height: 31px;
+            padding: 0 12px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
             background-color: rgba(255, 255, 255, 0.9);
             color: #334155;
-            font-size: 0.82rem;
+            font-size: 0.88rem;
             font-weight: 600;
             line-height: 1;
             cursor: pointer;
@@ -323,14 +323,14 @@
                 padding: 10px 12px;
             }
             .tts-overlay-back {
-                font-size: 0.9rem;
+                font-size: 0.96rem;
             }
             .tts-overlay-left {
                 gap: 8px;
             }
             .tts-overlay-meta {
                 padding-left: 8px;
-                font-size: 0.8rem;
+                font-size: 0.86rem;
             }
             .tts-overlay-right {
                 gap: 5px;
@@ -355,20 +355,20 @@
             flex: 1;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding: 20px 16px 45vh;
+            padding: 16px 12px 45vh;
         }
         .tts-overlay-content {
             max-width: 600px;
             margin: 0 auto;
             background-color: rgba(255, 255, 255, 0.88);
             border-radius: 12px;
-            padding: 18px 16px;
+            padding: 16px 14px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.04);
         }
         .tts-track-cue {
             display: inline-block;
             font-weight: 700;
-            font-size: 0.92rem;
+            font-size: 1.08rem;
             color: #334155;
             background-color: #e2e8f0;
             padding: 3px 10px;
@@ -389,10 +389,10 @@
         }
         .tts-passage-title {
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 1.38rem;
             color: #0f172a;
-            margin: 20px 0 10px;
-            padding: 4px 8px 6px;
+            margin: 22px 0 10px;
+            padding: 4px 6px 6px;
             border-bottom: 1px solid #cbd5e1;
             border-radius: 4px 4px 0 0;
             scroll-margin-top: 12px;
@@ -413,13 +413,13 @@
             background-color: #fef3c7;
         }
         .tts-verse-item {
-            padding: 7px 10px;
-            margin-bottom: 4px;
+            padding: 8px 8px;
+            margin-bottom: 6px;
             border-radius: 6px;
             border-left: 3px solid transparent;
-            font-size: 1.05rem;
-            line-height: 1.75;
-            color: #334155;
+            font-size: 1.55rem;
+            line-height: 1.72;
+            color: #1e293b;
             scroll-margin-top: 12px;
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
@@ -438,9 +438,11 @@
             font-weight: 500;
         }
         .tts-verse-num {
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.9rem;
+            font-weight: 700;
             color: #64748b;
+            line-height: 0;
+            vertical-align: super;
             margin-right: 4px;
         }
         .tts-verse-item.active .tts-verse-num {
@@ -449,11 +451,11 @@
 
         /* WEB 英文對照列與頂部選節複製列樣式 */
         .bilingual-web-line {
-            margin-top: 2px;
-            font-size: 0.94rem;
-            line-height: 1.55;
-            color: #475569;
-            font-style: italic;
+            margin-top: 6px;
+            font-size: 1.38rem;
+            line-height: 1.6;
+            color: #334155;
+            font-style: normal;
         }
         .tts-en-only .tts-verse-item.has-web .tts-zh-text {
             display: none;
@@ -461,8 +463,8 @@
         .tts-en-only .tts-verse-item.has-web .bilingual-web-line {
             display: inline;
             margin-top: 0;
-            font-size: 1.02rem;
-            line-height: 1.7;
+            font-size: 1.48rem;
+            line-height: 1.68;
             color: inherit;
             font-style: normal;
         }
@@ -483,7 +485,7 @@
         .bilingual-share-hint {
             flex: 1;
             min-width: 0;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             color: #475569;
             white-space: nowrap;
             overflow: hidden;
@@ -501,7 +503,7 @@
             border: 1px solid #cbd5e1;
             background-color: #ffffff;
             color: #475569;
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 500;
             cursor: pointer;
             line-height: 1.3;
@@ -517,7 +519,7 @@
             border: 1px solid #cbd5e1;
             background-color: #f1f5f9;
             color: #334155;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             line-height: 1.3;
@@ -541,7 +543,7 @@
             border: 1px solid #cbd5e1;
             background-color: #f1f5f9;
             color: #334155;
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 600;
             line-height: 1.3;
             white-space: nowrap;
@@ -564,6 +566,39 @@
         .bilingual-cal-sep {
             color: #94a3b8;
             font-weight: 400;
+        }
+
+        /* 手機窄螢幕緊湊邊距：減少外框與雙層卡片留白，把橫向空間留給經文與內容 */
+        @media (max-width: 640px) {
+            body {
+                margin: 0 auto;
+                padding: 0;
+            }
+            .card {
+                border-radius: 0;
+                box-shadow: none;
+                padding: 16px 14px 24px;
+                min-height: 100vh;
+                box-sizing: border-box;
+            }
+            .data-list {
+                padding-left: 8px;
+            }
+            .tts-overlay-body {
+                padding: 8px 0 45vh;
+            }
+            .tts-overlay-content {
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px 10px;
+                background-color: rgba(255, 255, 255, 0.92);
+            }
+            .tts-passage-title {
+                padding: 4px 6px 6px;
+            }
+            .tts-verse-item {
+                padding: 7px 6px;
+            }
         }
     </style>
 </head>
@@ -613,8 +648,8 @@
     </div>
     <div id="alertBox" class="alert"></div>
     <div id="resultContent">載入引擎中...</div>
-    <div style="margin-top: 30px; text-align: center; font-size: 0.75rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 15px; line-height: 1.6;">
-        <div style="margin-bottom: 8px;">
+    <div style="margin-top: 30px; text-align: center; font-size: 0.84rem; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 15px; line-height: 1.65;">
+        <div style="margin-bottom: 8px; font-size: 0.94rem;">
             產生<a href="#" onclick="downloadAnnualPlan('this'); return false;" class="footer-link">今年</a>/<a href="#" onclick="downloadAnnualPlan('next'); return false;" class="footer-link">明年</a>讀經計畫
         </div>
         經課經文編排源自 CCT：<br>
@@ -2021,6 +2056,7 @@
                 htmlParts.push(`<div id="${passageId}" class="tts-passage-title" data-tts-idx="${firstChapIdx}" data-zh-heading="${escapeTtsHtml(zhHeading)}" data-en-heading="${escapeTtsHtml(enHeading)}">${escapeTtsHtml(passageHeading)}</div>`);
 
                 let lastChap = null;
+                let prevDisplayChap = null;
                 let matchedTarget = null;
                 // 逐節加入章次播報提示、經文佇列項目與畫面節次 DOM
                 verses.forEach((v, vIdx) => {
@@ -2063,9 +2099,16 @@
                     const verseQueueIdx = queue.length;
                     const vColonMatch = String(v.ref || '').match(/:(\d+)/);
                     const vTailMatch = String(shortNum || '').match(/(\d+)\s*$/);
-                    const parsedVerseNum = (typeof v.verse === 'number' && !Number.isNaN(v.verse))
-                        ? v.verse
-                        : (vColonMatch ? Number(vColonMatch[1]) : (vTailMatch ? Number(vTailMatch[1]) : null));
+                    const parsedVerseNum = (typeof v.num === 'number' && !Number.isNaN(v.num))
+                        ? v.num
+                        : ((typeof v.verse === 'number' && !Number.isNaN(v.verse))
+                            ? v.verse
+                            : (vColonMatch ? Number(vColonMatch[1]) : (vTailMatch ? Number(vTailMatch[1]) : null)));
+                    const isCrossChapStart = prevDisplayChap !== null && String(v.chap) !== String(prevDisplayChap);
+                    prevDisplayChap = v.chap;
+                    const displayVerseNum = parsedVerseNum !== null
+                        ? (isCrossChapStart ? `${v.chap}:${parsedVerseNum}` : String(parsedVerseNum))
+                        : shortNum;
                     const zhVerseLbl = v.ref;
                     const enVerseLbl = `${enBookLabel} ${v.chap}:${parsedVerseNum ?? ''}`;
                     queue.push({
@@ -2083,7 +2126,7 @@
                     });
 
                     htmlParts.push(
-                        `<div id="${verseId}" class="tts-verse-item" data-tts-idx="${verseQueueIdx}"><span class="tts-verse-num">${escapeTtsHtml(shortNum)}</span> <span class="tts-zh-text">${escapeTtsHtml(v.text)}</span></div>`
+                        `<div id="${verseId}" class="tts-verse-item" data-tts-idx="${verseQueueIdx}"><sup class="tts-verse-num">${escapeTtsHtml(displayVerseNum)}</sup><span class="tts-zh-text">${escapeTtsHtml(v.text)}</span></div>`
                     );
 
                     if (!matchedTarget && targetFirstVerseRef && v.ref === targetFirstVerseRef) {
@@ -3427,7 +3470,7 @@
             }
 
             let displayTitle = dataItem.title.replace(" (", "<span style='display: inline-block;'> (") + (dataItem.title.includes(" (") ? "</span>" : "");
-            html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.25rem; line-height: 1.4;">${displayTitle}</h3>`;
+            html += `<h3 style="margin: 0; margin-bottom: 15px; color: #1e293b; font-size: 1.42rem; line-height: 1.4;">${displayTitle}</h3>`;
 
             html += `<div class="section-title section-title-tts"><span>經課經文</span>${buildTtsButtonHTML('經課經文', `lect-${index}`)}</div><div class="data-list">`;
 

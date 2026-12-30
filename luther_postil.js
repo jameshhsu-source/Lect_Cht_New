@@ -862,7 +862,7 @@ class LutherPostilManager {
             inner = matched.map(item => {
                 const quoteHTML = this.escapeHTML(item.quote).replace(/\n/g, "<br>");
                 const sourceHTML = item.source
-                    ? `<div style="font-size: 0.85rem; color: #64748b; margin-top: 2px;">— ${this.escapeHTML(item.source)}</div>`
+                    ? `<div style="font-size: 0.98rem; color: #64748b; margin-top: 4px;">— ${this.escapeHTML(item.source)}</div>`
                     : "";
                 return `<div style="margin-bottom: 8px;">${quoteHTML}${sourceHTML}</div>`;
             }).join("");
