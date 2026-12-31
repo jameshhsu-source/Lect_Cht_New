@@ -756,6 +756,10 @@ class DailyVerseManager {
             .replace(/"/g, "&quot;");
     }
 
+    static escapeAttrMultiline(str) {
+        return this.escapeHTML(String(str || "").replace(/\r\n?/g, "\n")).replace(/\n/g, "&#10;");
+    }
+
     // 渲染附加於「全年讀經」區塊末尾的「今日經句」HTML
     static renderInlineHTML(events, targetDateObj, seasonZh) {
         const picked = this.pickVerseForDate(events, targetDateObj, seasonZh);
@@ -771,12 +775,15 @@ class DailyVerseManager {
             `;
         }
 
-        const verseHTML = this.escapeHTML(picked.verse).replace(/\n/g, "<br>");
+        const cleanVerse = String(picked.verse).replace(/\r\n?/g, "\n").trim();
+        const verseHTML = this.escapeHTML(cleanVerse).replace(/\n/g, "<br>");
+        const copyAttr = this.escapeAttrMultiline(cleanVerse);
 
         return `
             <div class="daily-verse-block">
                 <div class="daily-verse-header">
                     <span class="daily-verse-label">今日經句</span>
+                    <button type="button" class="inline-copy-btn" data-default-label="複製經文" data-copy-text="${copyAttr}" onmousedown="event.preventDefault()" onclick="copyInlineTextBtn(this)" title="複製今日經句">複製經文</button>
                 </div>
                 <div class="daily-verse-body">${verseHTML}</div>
             </div>

@@ -22,8 +22,9 @@
         .date-input-wrap { flex: 2; min-width: 0; position: relative; display: flex; align-items: center; }
         #dateInput { width: 100%; min-width: 0; padding: 10px 60px 10px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1.05rem; box-sizing: border-box; background-color: rgba(255, 255, 255, 0.85); }
         .date-step-btns { position: absolute; right: 35px; top: 3px; bottom: 3px; width: 24px; display: flex; flex-direction: column; z-index: 3; }
-        .date-step-btn { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; border: none; background: transparent; color: #64748b; border-radius: 4px; cursor: pointer; line-height: 1; touch-action: manipulation; user-select: none; }
-        .date-step-btn:hover, .date-step-btn:active { background-color: rgba(15, 23, 42, 0.07); color: #0f172a; }
+        .date-step-btn { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; border: none; outline: none; background: transparent; color: #64748b; border-radius: 4px; cursor: pointer; line-height: 1; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+        .date-step-btn:active { background-color: rgba(15, 23, 42, 0.09); color: #0f172a; }
+        @media (hover: hover) and (pointer: fine) { .date-step-btn:hover { background-color: rgba(15, 23, 42, 0.07); color: #0f172a; } }
         .date-step-btn svg { width: 13px; height: 13px; display: block; pointer-events: none; }
         .date-picker-icon { position: absolute; right: 4px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #475569; border-radius: 4px; pointer-events: none; }
         .date-input-wrap:hover .date-picker-icon { color: #0f172a; }
@@ -95,7 +96,7 @@
         .daily-verse-header {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
             font-size: 1.08rem;
             font-weight: 600;
             color: #334155;
@@ -185,6 +186,44 @@
             background-color: #e2e8f0;
             border-color: #94a3b8;
             color: #1e293b;
+        }
+        .inline-copy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 27px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+            outline: none;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .inline-copy-btn:hover {
+                border-color: #94a3b8;
+                background-color: #f1f5f9;
+                color: #1e293b;
+            }
+        }
+        .inline-copy-btn:active,
+        .inline-copy-btn.copied {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .tts-overlay-cal-sync {
+            margin-top: 12px;
+            padding: 0 8px;
         }
         .tts-btn svg {
             width: 13px;
@@ -603,6 +642,9 @@
             .tts-verse-item {
                 padding: 7px 6px;
             }
+            .tts-overlay-cal-sync {
+                padding: 0 6px;
+            }
         }
     </style>
 </head>
@@ -633,10 +675,10 @@
                    onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();handleSearch();}"
                    title="可直接輸入年月日（如 2026-12-16 或 2026/12/16）">
             <div class="date-step-btns">
-                <button type="button" class="date-step-btn" onmousedown="event.preventDefault()" onclick="stepDateByDays(-1)" title="前一天">
+                <button type="button" class="date-step-btn" onmousedown="event.preventDefault()" onclick="stepDateByDays(-1, this)" title="前一天">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"></polyline></svg>
                 </button>
-                <button type="button" class="date-step-btn" onmousedown="event.preventDefault()" onclick="stepDateByDays(1)" title="下一天">
+                <button type="button" class="date-step-btn" onmousedown="event.preventDefault()" onclick="stepDateByDays(1, this)" title="下一天">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
             </div>
@@ -1337,6 +1379,26 @@
         } catch (e) {
             return false;
         }
+    }
+
+    // 一鍵複製主畫面「今日經句」或「馬丁路德金句」內容並顯示短暫完成回饋
+    async function copyInlineTextBtn(btn) {
+        if (!btn) return;
+        if (typeof btn.blur === 'function') btn.blur();
+        const text = btn.getAttribute('data-copy-text') || '';
+        if (!text) return;
+        const defaultLabel = btn.getAttribute('data-default-label') || '複製';
+        const ok = await copyTextToClipboard(text);
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        btn.textContent = ok ? '已複製' : '複製失敗';
+        btn.classList.toggle('copied', Boolean(ok));
+        btn._copyTimer = setTimeout(() => {
+            btn._copyTimer = null;
+            if (btn.isConnected) {
+                btn.textContent = defaultLabel;
+                btn.classList.remove('copied');
+            }
+        }, 1500);
     }
 
     // 語音朗讀按鈕 SVG 圖示與當日續播進度儲存鍵名
@@ -2216,6 +2278,10 @@
                 setTtsBtnVisual(btn, false, isEnTts ? '查無對應英文經文' : '查無對應和合本經文', btnKey);
             }
             return;
+        }
+
+        if (btnKey.replace(/-en$/, '') === 'daily') {
+            htmlParts.push('<div class="cal-sync-line tts-overlay-cal-sync"><span>讀完記錄至 <a href="#" onclick="addToGoogleCalendar(); return false;">Google</a> / <a href="#" onclick="addToAppleCalendar(); return false;">Apple</a> 日曆</span></div>');
         }
 
         const contentEl = document.getElementById('ttsOverlayContent');
@@ -3296,7 +3362,8 @@
     }
 
     // 點擊日期框內上下箭頭時加減天數並立即更新顯示
-    function stepDateByDays(deltaDays) {
+    function stepDateByDays(deltaDays, btnEl) {
+        if (btnEl && typeof btnEl.blur === 'function') btnEl.blur();
         const dateInputEl = document.getElementById('dateInput');
         const baseStr = parseManualDateInput(dateInputEl ? dateInputEl.value : '') ||
             parseManualDateInput(getActiveRenderedDateKey()) ||
@@ -3413,7 +3480,7 @@
             renderData(closestEvents, closestDate);
             alertBox.style.display = 'block';
             const isPastOrToday = closestDate <= today;
-            const timeText = isPastOrToday ? '最近一次' : '即將到來';
+            const timeText = isPastOrToday ? '最近一次' : '最鄰近';
             alertBox.innerHTML = `為您找到${timeText}的「${keyword}」日期：<strong>${dateStr}</strong>`;
             alertBox.style.backgroundColor = '#dbeafe';
             alertBox.style.color = '#1e40af';

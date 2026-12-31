@@ -851,23 +851,40 @@ class LutherPostilManager {
             .replace(/"/g, "&quot;");
     }
 
+    static escapeAttrMultiline(str) {
+        return this.escapeHTML(String(str || "").replace(/\r\n?/g, "\n")).replace(/\n/g, "&#10;");
+    }
+
     // 渲染主畫面「馬丁路德金句」區塊的 HTML（無配對資料時顯示預設提示）
     static renderSectionHTML(dataItem, targetDateObj) {
         const matched = this.getQuotesForEvent(dataItem, targetDateObj);
         let inner = "";
+        let copyBtnHTML = "";
 
         if (matched.length === 0) {
             inner = `<div style="color:#94a3b8;">[陸續更新中...]</div>`;
         } else {
+            const copyBlocks = [];
             inner = matched.map(item => {
-                const quoteHTML = this.escapeHTML(item.quote).replace(/\n/g, "<br>");
-                const sourceHTML = item.source
-                    ? `<div style="font-size: 0.98rem; color: #64748b; margin-top: 4px;">— ${this.escapeHTML(item.source)}</div>`
+                const cleanQuote = String(item.quote || "").replace(/\r\n?/g, "\n").trim();
+                const cleanSource = item.source
+                    ? String(item.source).replace(/\r\n?/g, " ").replace(/\s+/g, " ").trim()
+                    : "";
+                copyBlocks.push(cleanSource ? `${cleanQuote}\n— ${cleanSource}` : cleanQuote);
+                const quoteHTML = this.escapeHTML(cleanQuote).replace(/\n/g, "<br>");
+                const sourceHTML = cleanSource
+                    ? `<div style="font-size: 0.98rem; color: #64748b; margin-top: 4px;">— ${this.escapeHTML(cleanSource)}</div>`
                     : "";
                 return `<div style="margin-bottom: 8px;">${quoteHTML}${sourceHTML}</div>`;
             }).join("");
+            const copyAttr = this.escapeAttrMultiline(copyBlocks.join("\n\n"));
+            copyBtnHTML = `<button type="button" class="inline-copy-btn" data-default-label="複製金句" data-copy-text="${copyAttr}" onmousedown="event.preventDefault()" onclick="copyInlineTextBtn(this)" title="複製馬丁路德金句">複製金句</button>`;
         }
 
-        return `<div class="section-title">馬丁路德金句</div><div class="data-list">${inner}</div>`;
+        const titleHTML = copyBtnHTML
+            ? `<div class="section-title section-title-tts"><span>馬丁路德金句</span>${copyBtnHTML}</div>`
+            : `<div class="section-title">馬丁路德金句</div>`;
+
+        return `${titleHTML}<div class="data-list">${inner}</div>`;
     }
 }
